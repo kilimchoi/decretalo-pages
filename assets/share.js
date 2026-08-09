@@ -16,9 +16,10 @@
       unavailableBody:
         "Es posible que su creador lo haya hecho privado o eliminado.",
       ctaLabel: "App Decrétalo",
-      ctaTitle: "Crea tus propias afirmaciones",
-      ctaBody: "Graba tu voz, elige tu estilo y compártelas desde Decrétalo.",
-      ctaButton: "Crear la mía",
+      ctaTitle: "Crea tu propio subliminal",
+      ctaBody:
+        "Descarga Decrétalo para grabar tus afirmaciones con tu voz y compartirlas.",
+      ctaButton: "Descargar la app",
       privacy: "Privacidad",
       support: "Soporte",
       pageTitle: "Subliminal compartido | Decrétalo",
@@ -34,10 +35,10 @@
       unavailableTitle: "This video is no longer available",
       unavailableBody: "Its creator may have made it private or deleted it.",
       ctaLabel: "Decrétalo app",
-      ctaTitle: "Create your own affirmations",
+      ctaTitle: "Create your own subliminal",
       ctaBody:
-        "Record your voice, choose a style, and share it from Decrétalo.",
-      ctaButton: "Create mine",
+        "Download Decrétalo to record affirmations in your own voice and share them.",
+      ctaButton: "Download the app",
       privacy: "Privacy",
       support: "Support",
       pageTitle: "Shared subliminal | Decrétalo",
