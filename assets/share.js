@@ -23,6 +23,8 @@
       privacy: "Privacidad",
       support: "Soporte",
       pageTitle: "Subliminal compartido | Decrétalo",
+      pageDescription:
+        "Escucha una creación subliminal compartida desde la comunidad de Decrétalo.",
     },
     en: {
       skip: "Skip to content",
@@ -42,6 +44,8 @@
       privacy: "Privacy",
       support: "Support",
       pageTitle: "Shared subliminal | Decrétalo",
+      pageDescription:
+        "Listen to a subliminal creation shared from the Decrétalo community.",
     },
   };
 
@@ -58,6 +62,9 @@
 
   document.documentElement.lang = language;
   document.title = copy.pageTitle;
+  document
+    .querySelector('meta[name="description"]')
+    .setAttribute("content", copy.pageDescription);
   document.querySelectorAll("[data-copy]").forEach((node) => {
     const key = node.dataset.copy;
     if (copy[key]) {
@@ -74,9 +81,13 @@
   const downloadLink = document.querySelector("[data-download-link]");
   if (downloadLink && language === "en") {
     downloadLink.href = "../download/";
+    document.querySelector("[data-privacy-link]").href = "../en/privacy/";
+    document.querySelector("[data-support-link]").href = "../en/support/";
   }
 
   const video = document.querySelector("[data-shared-video]");
+  const videoCard = document.querySelector(".video-card");
+  const videoStage = document.querySelector("[data-video-stage]");
   const loading = document.querySelector("[data-video-loading]");
   const error = document.querySelector("[data-video-error]");
   const creationId = new URLSearchParams(window.location.search)
@@ -84,6 +95,8 @@
     ?.trim();
 
   const showUnavailable = () => {
+    videoCard.classList.add("is-unavailable");
+    videoStage.classList.add("is-unavailable");
     loading.hidden = true;
     error.hidden = false;
     video.removeAttribute("src");
