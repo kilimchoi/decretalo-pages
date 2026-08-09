@@ -14,6 +14,7 @@ Después de publicar este repositorio con GitHub Pages, usa estas URL en App Sto
 - Support URL: `https://decretalo.app/en/support/`
 - Download iOS/Android: `https://decretalo.app/download/`
 - Descarga iOS/Android: `https://decretalo.app/descargar/`
+- Video subliminal compartido: `https://decretalo.app/share/?id=<creation-id>`
 - Google Play: `https://play.google.com/store/apps/details?id=com.decretalo.app`
 
 The download page is English by default at `/download/`. Spanish copy is available directly at `/descargar/`; no country or IP detection is used.
@@ -28,6 +29,9 @@ Mientras el DNS de `decretalo.app` termina de propagarse, las páginas también 
 - `https://kilimchoi.github.io/decretalo-pages/en/support/`
 - `https://kilimchoi.github.io/decretalo-pages/descargar/`
 - `https://kilimchoi.github.io/decretalo-pages/download/`
+- `https://kilimchoi.github.io/decretalo-pages/share/?id=<creation-id>`
+
+La página `/share/` valida el identificador de la creación y reproduce el video desde el endpoint público de Comunidad. Si la creación deja de ser pública, el reproductor muestra un estado no disponible.
 
 ## Personalizar antes de publicar
 
