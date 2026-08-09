@@ -116,7 +116,10 @@ a {
   border: 1px solid var(--purple-line);
   border-radius: 1.6rem;
   box-shadow: 0 24px 60px rgba(4, 1, 18, 0.45);
+  margin-inline: auto;
+  max-width: 23rem;
   overflow: hidden;
+  width: 100%;
 }
 
 .video-stage {
@@ -130,9 +133,18 @@ a {
     #090412;
   display: flex;
   justify-content: center;
-  max-height: 66svh;
-  min-height: 23rem;
+  min-height: 0;
   position: relative;
+  width: 100%;
+}
+
+.video-stage.is-unavailable {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+.video-stage.is-unavailable video {
+  display: none;
 }
 
 .video-stage video {
@@ -156,6 +168,14 @@ a {
   padding: 2rem;
   position: absolute;
   text-align: center;
+}
+
+.video-stage.is-unavailable .video-error {
+  inset: auto;
+  min-height: clamp(14rem, 35vw, 17rem);
+  padding: clamp(2rem, 6vw, 3rem) 1.5rem;
+  position: static;
+  width: 100%;
 }
 
 .video-loading {
@@ -293,6 +313,12 @@ a {
 
   .share-button {
     width: 100%;
+  }
+}
+
+@media (min-width: 700px) {
+  .video-card:not(.is-unavailable) {
+    width: min(23rem, 38svh);
   }
 }
 
