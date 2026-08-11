@@ -111,20 +111,19 @@ a {
   margin: 0.75rem auto 0;
 }
 
-.video-card {
+.audio-card {
   background: rgba(20, 8, 50, 0.8);
   border: 1px solid var(--purple-line);
   border-radius: 1.6rem;
   box-shadow: 0 24px 60px rgba(4, 1, 18, 0.45);
   margin-inline: auto;
-  max-width: 23rem;
+  max-width: 29rem;
   overflow: hidden;
   width: 100%;
 }
 
-.video-stage {
+.audio-stage {
   align-items: center;
-  aspect-ratio: 9 / 16;
   background: radial-gradient(
       circle at 50% 32%,
       rgba(121, 74, 214, 0.34),
@@ -132,34 +131,59 @@ a {
     ),
     #090412;
   display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
   justify-content: center;
-  min-height: 0;
+  min-height: 18rem;
+  padding: 2rem 1.35rem;
   position: relative;
   width: 100%;
 }
 
-.video-stage.is-unavailable {
-  aspect-ratio: auto;
+.audio-stage.is-unavailable {
   min-height: 0;
 }
 
-.video-stage.is-unavailable video {
+.audio-stage.is-unavailable audio,
+.audio-stage.is-unavailable .audio-mark,
+.audio-stage.is-unavailable .audio-kicker {
   display: none;
 }
 
-.video-stage video {
-  background: #000;
-  height: 100%;
-  object-fit: contain;
+.audio-stage audio {
+  display: block;
+  margin-top: 0.35rem;
+  max-width: 24rem;
   width: 100%;
 }
 
-.video-stage video:not([src]) {
+.audio-stage audio:not([src]) {
   visibility: hidden;
 }
 
-.video-loading,
-.video-error {
+.audio-mark {
+  align-items: center;
+  background: linear-gradient(135deg, #ffe28b, #f4b52b);
+  border-radius: 50%;
+  box-shadow: 0 14px 40px rgba(244, 181, 43, 0.28);
+  color: #25103f;
+  display: flex;
+  font-size: 2.2rem;
+  height: 5rem;
+  justify-content: center;
+  width: 5rem;
+}
+
+.audio-kicker {
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  margin: 0;
+}
+
+.audio-loading,
+.audio-error {
   align-items: center;
   display: flex;
   flex-direction: column;
@@ -170,7 +194,7 @@ a {
   text-align: center;
 }
 
-.video-stage.is-unavailable .video-error {
+.audio-stage.is-unavailable .audio-error {
   inset: auto;
   min-height: clamp(14rem, 35vw, 17rem);
   padding: clamp(2rem, 6vw, 3rem) 1.5rem;
@@ -178,7 +202,7 @@ a {
   width: 100%;
 }
 
-.video-loading {
+.audio-loading {
   color: var(--muted);
   gap: 0.9rem;
 }
@@ -192,7 +216,7 @@ a {
   width: 2.5rem;
 }
 
-.video-error {
+.audio-error {
   background: linear-gradient(
     180deg,
     rgba(24, 11, 65, 0.65),
@@ -200,8 +224,8 @@ a {
   );
 }
 
-.video-error[hidden],
-.video-loading[hidden] {
+.audio-error[hidden],
+.audio-loading[hidden] {
   display: none;
 }
 
@@ -210,13 +234,13 @@ a {
   font-size: 2.4rem;
 }
 
-.video-error h2 {
+.audio-error h2 {
   font-size: 1.45rem;
   line-height: 1.2;
   margin: 0.7rem 0 0;
 }
 
-.video-error p {
+.audio-error p {
   color: var(--muted);
   line-height: 1.5;
   margin: 0.7rem 0 0;
@@ -317,7 +341,7 @@ a {
 }
 
 @media (min-width: 700px) {
-  .video-card:not(.is-unavailable) {
+  .audio-card:not(.is-unavailable) {
     width: min(23rem, 38svh);
   }
 }

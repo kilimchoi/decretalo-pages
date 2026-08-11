@@ -13,13 +13,21 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data:; media-src https:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
     />
-    <title>Subliminal compartido | Decrétalo</title>
+    <title>Audio de afirmaciones compartido | Decrétalo</title>
     <meta
       name="description"
-      content="Escucha una creación subliminal compartida desde la comunidad de Decrétalo."
+      content="Escucha un audio de afirmaciones compartido desde la comunidad de Decrétalo."
     />
+    <meta property="og:type" content="music.song" />
+    <meta property="og:title" content="Audio de afirmaciones compartido | Decrétalo" />
+    <meta
+      property="og:description"
+      content="Escucha un audio de afirmaciones compartido desde la comunidad de Decrétalo."
+    />
+    <meta property="og:image" content="https://decretalo.app/assets/decretalo-hero.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../assets/decretalo-logo.png" />
-    <link rel="stylesheet" href="../assets/share.css?v=2" />
+    <link rel="stylesheet" href="../assets/share.css?v=3" />
   </head>
   <body>
     <a class="skip-link" href="#main" data-copy="skip">Saltar al contenido</a>
@@ -38,39 +46,40 @@
         </p>
         <h1 data-copy="title">Escucha esta afirmación</h1>
         <p data-copy="subtitle">
-          Una creación subliminal compartida desde Decrétalo.
+          Un audio de afirmaciones compartido desde Decrétalo.
         </p>
       </section>
 
-      <section class="video-card" aria-labelledby="player-heading">
+      <section class="audio-card" aria-labelledby="player-heading">
         <h2 id="player-heading" class="visually-hidden" data-copy="playerLabel">
-          Reproductor del video subliminal
+          Reproductor del audio de afirmaciones
         </h2>
 
-        <div class="video-stage" data-video-stage>
-          <video
-            data-shared-video
+        <div class="audio-stage" data-audio-stage>
+          <div class="audio-mark" aria-hidden="true">✦</div>
+          <p class="audio-kicker" data-copy="audioKicker">AFIRMACIONES</p>
+          <audio
+            data-shared-audio
             controls
-            playsinline
             preload="metadata"
-            aria-label="Video subliminal compartido"
-            data-copy-aria-label="videoLabel"
-          ></video>
+            aria-label="Audio de afirmaciones compartido"
+            data-copy-aria-label="audioLabel"
+          ></audio>
 
           <div
-            class="video-loading"
-            data-video-loading
+            class="audio-loading"
+            data-audio-loading
             role="status"
             aria-live="polite"
           >
             <span class="spinner" aria-hidden="true"></span>
-            <span data-copy="loading">Preparando tu video…</span>
+            <span data-copy="loading">Preparando el audio…</span>
           </div>
 
-          <div class="video-error" data-video-error hidden role="alert">
+          <div class="audio-error" data-audio-error hidden role="alert">
             <span class="error-icon" aria-hidden="true">✦</span>
             <h2 data-copy="unavailableTitle">
-              Este video ya no está disponible
+              Este audio ya no está disponible
             </h2>
             <p data-copy="unavailableBody">
               Es posible que su creador lo haya hecho privado o eliminado.
@@ -86,11 +95,11 @@
       >
         <div>
           <p class="share-cta-title" data-copy="ctaTitle">
-            Crea tu propio subliminal
+            Crea tu propio audio de afirmaciones
           </p>
           <p data-copy="ctaBody">
-            Descarga Decrétalo para grabar tus afirmaciones con tu voz y
-            compartirlas.
+            Descarga Decrétalo para crear afirmaciones con tu voz o una voz
+            con IA y compartirlas.
           </p>
         </div>
         <a
@@ -110,6 +119,6 @@
       <a href="../support/" data-support-link data-copy="support">Soporte</a>
     </footer>
 
-    <script src="../assets/share.js?v=2" defer></script>
+    <script src="../assets/share.js?v=3" defer></script>
   </body>
 </html>

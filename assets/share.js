@@ -8,44 +8,46 @@
       skip: "Saltar al contenido",
       eyebrow: "CREACIÓN DE LA COMUNIDAD",
       title: "Escucha esta afirmación",
-      subtitle: "Una creación subliminal compartida desde Decrétalo.",
-      playerLabel: "Reproductor del video subliminal",
-      videoLabel: "Video subliminal compartido",
-      loading: "Preparando tu video…",
-      unavailableTitle: "Este video ya no está disponible",
+      subtitle: "Un audio de afirmaciones compartido desde Decrétalo.",
+      playerLabel: "Reproductor del audio de afirmaciones",
+      audioLabel: "Audio de afirmaciones compartido",
+      audioKicker: "AFIRMACIONES",
+      loading: "Preparando el audio…",
+      unavailableTitle: "Este audio ya no está disponible",
       unavailableBody:
         "Es posible que su creador lo haya hecho privado o eliminado.",
       ctaLabel: "App Decrétalo",
-      ctaTitle: "Crea tu propio subliminal",
+      ctaTitle: "Crea tu propio audio de afirmaciones",
       ctaBody:
-        "Descarga Decrétalo para grabar tus afirmaciones con tu voz y compartirlas.",
+        "Descarga Decrétalo para crear afirmaciones con tu voz o una voz con IA y compartirlas.",
       ctaButton: "Descargar la app",
       privacy: "Privacidad",
       support: "Soporte",
-      pageTitle: "Subliminal compartido | Decrétalo",
+      pageTitle: "Audio de afirmaciones compartido | Decrétalo",
       pageDescription:
-        "Escucha una creación subliminal compartida desde la comunidad de Decrétalo.",
+        "Escucha un audio de afirmaciones compartido desde la comunidad de Decrétalo.",
     },
     en: {
       skip: "Skip to content",
       eyebrow: "COMMUNITY CREATION",
       title: "Listen to this affirmation",
-      subtitle: "A subliminal creation shared from Decrétalo.",
-      playerLabel: "Subliminal video player",
-      videoLabel: "Shared subliminal video",
-      loading: "Preparing your video…",
-      unavailableTitle: "This video is no longer available",
+      subtitle: "An affirmation audio shared from Decrétalo.",
+      playerLabel: "Affirmation audio player",
+      audioLabel: "Shared affirmation audio",
+      audioKicker: "AFFIRMATIONS",
+      loading: "Preparing the audio…",
+      unavailableTitle: "This audio is no longer available",
       unavailableBody: "Its creator may have made it private or deleted it.",
       ctaLabel: "Decrétalo app",
-      ctaTitle: "Create your own subliminal",
+      ctaTitle: "Create your own affirmation audio",
       ctaBody:
-        "Download Decrétalo to record affirmations in your own voice and share them.",
+        "Download Decrétalo to create affirmations with your voice or an AI voice and share them.",
       ctaButton: "Download the app",
       privacy: "Privacy",
       support: "Support",
-      pageTitle: "Shared subliminal | Decrétalo",
+      pageTitle: "Shared affirmation audio | Decrétalo",
       pageDescription:
-        "Listen to a subliminal creation shared from the Decrétalo community.",
+        "Listen to an affirmation audio shared from the Decrétalo community.",
     },
   };
 
@@ -64,6 +66,12 @@
   document.title = copy.pageTitle;
   document
     .querySelector('meta[name="description"]')
+    .setAttribute("content", copy.pageDescription);
+  document
+    .querySelector('meta[property="og:title"]')
+    .setAttribute("content", copy.pageTitle);
+  document
+    .querySelector('meta[property="og:description"]')
     .setAttribute("content", copy.pageDescription);
   document.querySelectorAll("[data-copy]").forEach((node) => {
     const key = node.dataset.copy;
@@ -85,22 +93,22 @@
     document.querySelector("[data-support-link]").href = "../en/support/";
   }
 
-  const video = document.querySelector("[data-shared-video]");
-  const videoCard = document.querySelector(".video-card");
-  const videoStage = document.querySelector("[data-video-stage]");
-  const loading = document.querySelector("[data-video-loading]");
-  const error = document.querySelector("[data-video-error]");
+  const audio = document.querySelector("[data-shared-audio]");
+  const audioCard = document.querySelector(".audio-card");
+  const audioStage = document.querySelector("[data-audio-stage]");
+  const loading = document.querySelector("[data-audio-loading]");
+  const error = document.querySelector("[data-audio-error]");
   const creationId = new URLSearchParams(window.location.search)
     .get("id")
     ?.trim();
 
   const showUnavailable = () => {
-    videoCard.classList.add("is-unavailable");
-    videoStage.classList.add("is-unavailable");
+    audioCard.classList.add("is-unavailable");
+    audioStage.classList.add("is-unavailable");
     loading.hidden = true;
     error.hidden = false;
-    video.removeAttribute("src");
-    video.load();
+    audio.removeAttribute("src");
+    audio.load();
   };
 
   if (!creationId || !CREATION_ID_PATTERN.test(creationId)) {
@@ -111,13 +119,13 @@
   const mediaUrl = `${API_BASE_URL}/api/community/creations/${encodeURIComponent(
     creationId
   )}/share`;
-  video.addEventListener(
+  audio.addEventListener(
     "loadedmetadata",
     () => {
       loading.hidden = true;
     },
     { once: true }
   );
-  video.addEventListener("error", showUnavailable, { once: true });
-  video.src = mediaUrl;
+  audio.addEventListener("error", showUnavailable, { once: true });
+  audio.src = mediaUrl;
 })();
