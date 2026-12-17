@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /share/
+Disallow: /es/download/
+
+Sitemap: https://decretalo.app/sitemap.xml

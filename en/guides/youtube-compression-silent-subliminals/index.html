@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0718">
+    <title>Does YouTube Compression Ruin 17.5 kHz Silent Subliminals? | Decrétalo</title>
+    <meta name="description" content="Yes — lossy Opus/MP3 streaming and 44.1 kHz re-encoding often strip 17.5 kHz silent subliminals. Learn the Nyquist math, codec cutoffs, and why single-pass 48 kHz / 256 kbps rendering preserves ultrasonic carriers.">
+    <link rel="canonical" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
+    <link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
+    <link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
+    <link rel="alternate" hreflang="x-default" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Decrétalo">
+    <meta property="og:title" content="Does YouTube Compression Ruin 17.5 kHz Silent Subliminals? | Decrétalo">
+    <meta property="og:description" content="A clear DSP breakdown of ultrasonic subliminal carriers (16–19 kHz), psychoacoustic low-pass filters, and 48 kHz / 256 kbps encoding.">
+    <meta property="og:url" content="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
+    <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../../../assets/decretalo-logo.png">
+    <link rel="stylesheet" href="../../../assets/styles.css?v=20261216">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "headline": "Does YouTube Compression Ruin 17.5 kHz Silent Ultrasonic Subliminals?",
+            "inLanguage": "en",
+            "datePublished": "2026-12-16",
+            "dateModified": "2026-12-16",
+            "author": { "@type": "Organization", "name": "Decrétalo Audio Team" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does YouTube compression destroy 17.5 kHz silent subliminals?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, frequently. Psychoacoustic codecs used by streaming platforms and YouTube-to-MP3 rippers aggressively attenuate or low-pass frequencies above 16 kHz to save bandwidth, turning modulated ultrasonic speech into silence or distortion."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does 48 kHz / 256 kbps AAC keep ultrasonic carriers intact where 44.1 kHz / 160 kbps fails?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "At 44.1 kHz, Nyquist is 22.05 kHz and standard 160 kbps AAC encoders roll off around 16–18 kHz. Rendering at 48 kHz (24 kHz Nyquist) and 256 kbps AAC pushes tonal partial retention past ~20.5 kHz in a single pass, giving 16 kHz, 17.5 kHz, and 19 kHz carriers clean headroom."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body data-campaign="guide_en_youtube_ultrasonic" data-root-prefix="../../../">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="../../" aria-label="Decrétalo home">
+          <img class="brand-logo" src="../../../assets/decretalo-logo.png" width="38" height="38" alt="Decrétalo logo">
+          <span>Decrétalo</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+        </button>
+        <div class="nav-links" id="primary-nav" data-nav-links>
+          <a href="../../subliminal-maker/">Subliminal Maker</a>
+          <a href="../../affirmation-script-generator/">Free Generator</a>
+          <a aria-current="page" href="../">Guides</a>
+          <a href="../../alternatives/thinkup-and-subliminal-app-alternatives/">Compare</a>
+          <a href="../../../es/guias/subliminales-silenciosos-ultrasonicos/" class="nav-lang" hreflang="es" lang="es">ES</a>
+          <a href="../../../download/" class="nav-cta">Download Decrétalo</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" class="article-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="../">Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>YouTube Compression &amp; 17.5 kHz Subliminals</span>
+      </nav>
+
+      <article>
+        <header class="article-header">
+          <p class="eyebrow">Audio DSP · Silent Subliminals</p>
+          <h1>Does YouTube Compression Ruin 17.5 kHz Silent Subliminals?</h1>
+          <p class="lead">If you stream silent ultrasonic subliminals on YouTube — or rip them through an online MP3 converter — psychoacoustic compression often strips away the exact frequency band carrying your affirmations.</p>
+          <div class="article-meta">
+            <span>Updated: December 16, 2026</span>
+            <span>Read time: 5 min</span>
+          </div>
+        </header>
+
+        <div class="tldr-box">
+          <div class="tldr-label">Short answer</div>
+          <p><strong>Yes.</strong> Silent ultrasonic subliminals amplitude-modulate speech onto a high-frequency carrier (commonly <strong>16 kHz, 17.5 kHz, or 19 kHz</strong>). Lossy streaming codecs and 128–160 kbps MP3/AAC encoders use psychoacoustic low-pass filtering that aggressively attenuates or deletes audio above ~16 kHz. To keep ultrasonic carriers intact, tracks must be modulated in a <strong>single final render pass at 48 kHz and 256 kbps AAC</strong> (or uncompressed WAV/FLAC).</p>
+        </div>
+
+        <figure class="diagram-card">
+          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Frequency spectrum comparison showing 16 kHz low-pass cutoff on 128-160 kbps MP3/YouTube versus intact 16-19 kHz carriers at 48 kHz 256 kbps AAC">
+            <rect x="0" y="0" width="740" height="230" rx="12" fill="#0b0718"/>
+            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">Retained High-Frequency Spectrum After Encoding (0 Hz → 24 kHz)</text>
+            <line x1="24" y1="186" x2="716" y2="186" stroke="rgba(247,243,238,0.16)" stroke-width="1"/>
+            <text x="24" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">0 kHz</text>
+            <text x="250" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">8 kHz</text>
+            <text x="466" y="206" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 kHz</text>
+            <text x="524" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">17.5 kHz</text>
+            <text x="615" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">20.5 kHz</text>
+            <text x="688" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">24 kHz</text>
+            <text x="24" y="68" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">Typical YouTube-to-MP3 / Default AAC (44.1 kHz · 128–160 kbps)</text>
+            <rect x="24" y="78" width="445" height="24" rx="6" fill="rgba(182,174,201,0.22)"/>
+            <rect x="469" y="78" width="247" height="24" rx="6" fill="rgba(229,72,77,0.12)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
+            <text x="480" y="94" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Low-pass cutoff (~16 kHz): carrier stripped</text>
+            <text x="24" y="134" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo Single-Pass Render (48 kHz · 256 kbps AAC)</text>
+            <rect x="24" y="144" width="596" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
+            <rect x="469" y="144" width="151" height="24" rx="4" fill="#F4B844"/>
+            <text x="478" y="160" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="700">16–19 kHz preserved</text>
+          </svg>
+          <figcaption>Measured retention ceiling: 48 kHz / 256 kbps AAC holds modulated speech partials past ~20.5 kHz, whereas default 160 kbps / 44.1 kHz encoding rolls off around 16–18 kHz.</figcaption>
+        </figure>
+
+        <div class="prose">
+          <h2>Three technical reasons streaming breaks silent subliminals</h2>
+
+          <h3>1. Psychoacoustic encoders throw away what adults barely hear</h3>
+          <p>Lossy codecs (MP3, low-bitrate AAC, and Opus streaming) exist to shrink file sizes by discarding frequencies assumed to be perceptually unimportant. Because adult hearing naturally rolls off between 15 kHz and 18 kHz, encoders aggressively low-pass or noise-substitute signals at 17.5 kHz. Even if the original creator uploaded a clean WAV file, transcoding + downloading via a YouTube-to-MP3 site introduces double generation loss.</p>
+
+          <h3>2. 44.1 kHz sample rates don't leave enough sideband headroom</h3>
+          <p>When you amplitude-modulate speech onto a 16 kHz or 17.5 kHz carrier, the speech bandwidth creates sidebands above the carrier. At 44.1 kHz (Nyquist ceiling 22.05 kHz), there are only 4.55 kHz above 17.5 kHz before high frequencies fold back down into the audible range as harsh metallic aliasing. Running the mix at <strong>48 kHz</strong> raises Nyquist to 24 kHz and keeps the upper sideband clean.</p>
+
+          <h3>3. Two-pass mobile apps re-encode your ultrasonic mix</h3>
+          <p>If an app modulates an ultrasonic track on your phone and then re-encodes the file during export or cloud upload, that second lossy pass wipes out the delicate carrier. In <strong>Decrétalo</strong>, ultrasonic modulation (<code>16 kHz</code>, <code>17.5 kHz</code>, or <code>19 kHz</code>) runs inside the same final render pass at <strong>48 kHz / 256 kbps AAC</strong>, constraining voice bandwidth cleanly above the intelligible floor without aliasing.</p>
+
+          <h2>Hardware note: Bluetooth vs. wired vs. audible masking</h2>
+          <ul>
+            <li><strong>Wired headphones / studio monitors:</strong> Best choice if you specifically want true 16–19 kHz ultrasonic playback, since many basic Bluetooth codecs (like SBC) also roll off high treble.</li>
+            <li><strong>AirPods, Bluetooth earbuds, or phone speakers:</strong> Use Decrétalo's <strong>audible subliminal blend</strong> (tucking your voice softly down to -22 dB beneath ambient music with L/R stereo phase offset). Your affirmations stay inside the normal audible band so every pair of earbuds and speakers reproduces them faithfully.</li>
+            <li><strong>Keep volume comfortable:</strong> Never crank an ultrasonic track to max volume thinking you need to "hear" it — acoustic energy still reaches your inner ear even above conscious hearing.</li>
+          </ul>
+        </div>
+
+        <div class="cta-banner">
+          <div>
+            <p class="eyebrow">Skip Audacity &amp; Nyquist plugins</p>
+            <h2>Render clean 48 kHz ultrasonic or audible subliminals on iOS &amp; Android.</h2>
+            <p>Write or generate your own script, record in your own voice, pick 16 / 17.5 / 19 kHz or -22 dB audible blend, and loop privately inside Decrétalo.</p>
+          </div>
+          <div class="cta-banner-actions">
+            <a class="button primary" href="../../../download/">Download Decrétalo</a>
+            <a class="button secondary" href="../../subliminal-maker/">Full DSP specs</a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+        <p>© 2026 Decrétalo Team · <a href="../../">Home</a> · <a href="../">All Guides</a> · <a href="../../privacy/">Privacy</a></p>
+        <p><a href="mailto:decretalo26@gmail.com">decretalo26@gmail.com</a></p>
+      </div>
+    </footer>
+
+    <script src="../../../assets/site.js?v=20261216" defer></script>
+  </body>
+</html>
