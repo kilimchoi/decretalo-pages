@@ -172,6 +172,7 @@
     if (!root) return;
 
     const lang = getPageLang();
+    const rootPrefix = document.body?.dataset?.rootPrefix || "./";
     const canvas = root.querySelector("[data-studio-canvas]");
     const captionKicker = root.querySelector("[data-caption-kicker]");
     const captionText = root.querySelector("[data-caption-text]");
@@ -180,6 +181,44 @@
     const rightMeta = root.querySelector("[data-canvas-meta-right]");
     const voiceMeter = root.querySelector("[data-meter-voice]");
     const entMeter = root.querySelector("[data-meter-entrainment]");
+    const playBtn = root.querySelector("[data-studio-play]");
+    const playLabel = root.querySelector("[data-studio-play-label]");
+    const playIcon = root.querySelector("[data-studio-play-icon]");
+    const volumeInput = root.querySelector("[data-studio-volume]");
+    const audioStatus = root.querySelector("[data-studio-audio-status]");
+    const studioDot = root.querySelector(".studio-dot");
+
+    const PLAY_SVG =
+      '<path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>';
+    const STOP_SVG =
+      '<rect x="3.5" y="3.5" width="9" height="9" rx="1.8" fill="currentColor"/>';
+
+    const audioCopy =
+      lang === "en"
+        ? {
+            play: "Play live sample",
+            stop: "Stop audio",
+            loading: "Loading studio audio…",
+            idle: "Real Decrétalo soundbed + live Web Audio DSP",
+            unsupported: "Live audio preview unavailable in this browser",
+            liveByPreset: {
+              ultrasonic: "Live · Theta Drift + 17.5 kHz carrier + 6 Hz Theta",
+              audible: "Live · Soft Rain + 2 Hz Delta sleep bed",
+              isochronic: "Live · Lunar Hum + 6 Hz Isochronic (no headphones)",
+            },
+          }
+        : {
+            play: "Escuchar muestra",
+            stop: "Detener audio",
+            loading: "Cargando audio de estudio…",
+            idle: "Fondo real de Decrétalo + DSP en vivo",
+            unsupported: "Audio en vivo no disponible en este navegador",
+            liveByPreset: {
+              ultrasonic: "En vivo · Theta Drift + portadora 17.5 kHz + 6 Hz",
+              audible: "En vivo · Soft Rain + base Delta 2 Hz",
+              isochronic: "En vivo · Lunar Hum + pulso 6 Hz (sin audífonos)",
+            },
+          };
 
     const scripts =
       lang === "en"
@@ -229,6 +268,7 @@
               right: "Repeat: 8x · Lossless pass",
               voice: "17.5 kHz",
               entrainment: "6 Hz Theta",
+              bedFile: "theta-drift.mp3",
             },
             audible: {
               spec: "48 kHz · -18 dB",
@@ -236,6 +276,7 @@
               right: "L/R phase offset · 2x repeat",
               voice: "-18.0 dB",
               entrainment: "2 Hz Delta",
+              bedFile: "soft-rain-tone.mp3",
             },
             isochronic: {
               spec: "No headphones",
@@ -243,6 +284,7 @@
               right: "Works over room speakers",
               voice: "-12.0 dB",
               entrainment: "6 Hz Pulse",
+              bedFile: "lunar-hum.mp3",
             },
           }
         : {
@@ -252,6 +294,7 @@
               right: "Velocidad: 8x · Render directo",
               voice: "17.5 kHz",
               entrainment: "6 Hz Theta",
+              bedFile: "theta-drift.mp3",
             },
             audible: {
               spec: "48 kHz · -18 dB",
@@ -259,6 +302,7 @@
               right: "Desfase estéreo L/R · 2x",
               voice: "-18.0 dB",
               entrainment: "2 Hz Delta",
+              bedFile: "soft-rain-tone.mp3",
             },
             isochronic: {
               spec: "Sin audífonos",
@@ -266,12 +310,278 @@
               right: "Funciona en altavoz",
               voice: "-12.0 dB",
               entrainment: "Pulso 6 Hz",
+              bedFile: "lunar-hum.mp3",
             },
           };
 
     let currentScript = "affirmations";
     let currentDsp = "ultrasonic";
     let activeSegment = 0;
+
+    // Live Web Audio preview state (created only on explicit user click)
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let timeData = null;
+    let activeGraph = null;
+    let isPlaying = false;
+    let switchToken = 0;
+    const bedBufferCache = new Map();
+
+    function getVolumeScalar() {
+      const raw = volumeInput ? Number(volumeInput.value) : 60;
+      const clamped = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 60));
+      return Math.pow(clamped / 100, 1.4);
+    }
+
+    function updateAudioUI(statusOverride) {
+      if (playBtn) {
+        playBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+      }
+      if (playLabel) {
+        playLabel.textContent = isPlaying ? audioCopy.stop : audioCopy.play;
+      }
+      if (playIcon) {
+        playIcon.innerHTML = isPlaying ? STOP_SVG : PLAY_SVG;
+      }
+      if (studioDot) {
+        studioDot.classList.toggle("is-playing", isPlaying);
+      }
+      if (audioStatus) {
+        audioStatus.textContent =
+          statusOverride ||
+          (isPlaying ? audioCopy.liveByPreset[currentDsp] : audioCopy.idle);
+        audioStatus.classList.toggle("is-live", isPlaying && !statusOverride);
+      }
+    }
+
+    function ensureAudioEngine() {
+      if (audioCtx) return audioCtx;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      audioCtx = new AudioCtx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.8;
+      timeData = new Uint8Array(analyser.fftSize);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      return audioCtx;
+    }
+
+    async function loadBedBuffer(bedFile) {
+      if (!audioCtx || !bedFile) return null;
+      if (bedBufferCache.has(bedFile)) return bedBufferCache.get(bedFile);
+      try {
+        const res = await fetch(`${rootPrefix}assets/audio/${bedFile}`);
+        if (!res.ok) return null;
+        const raw = await res.arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(raw);
+        bedBufferCache.set(bedFile, decoded);
+        return decoded;
+      } catch {
+        return null;
+      }
+    }
+
+    function teardownGraph(graph, immediate) {
+      if (!graph || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const fadeSec = immediate ? 0.02 : 0.14;
+      try {
+        graph.gain.gain.cancelScheduledValues(now);
+        graph.gain.gain.setTargetAtTime(0.0001, now, fadeSec / 3);
+      } catch {
+        // Ignore parameter scheduling errors on closing context.
+      }
+      const stopAt = now + fadeSec + 0.04;
+      graph.nodes.forEach((node) => {
+        try {
+          if (typeof node.stop === "function") node.stop(stopAt);
+        } catch {
+          // Node may already have stopped.
+        }
+      });
+      window.setTimeout(() => {
+        try {
+          graph.gain.disconnect();
+        } catch {
+          // Ignore disconnect errors.
+        }
+      }, Math.round((fadeSec + 0.1) * 1000));
+    }
+
+    function createStereoBinaural(ctx, dest, baseHz, beatHz, level) {
+      const nodes = [];
+      const leftOsc = ctx.createOscillator();
+      const rightOsc = ctx.createOscillator();
+      leftOsc.type = "sine";
+      rightOsc.type = "sine";
+      leftOsc.frequency.value = baseHz;
+      rightOsc.frequency.value = baseHz + beatHz;
+
+      const mixGain = ctx.createGain();
+      mixGain.gain.value = level;
+
+      if (typeof ctx.createStereoPanner === "function") {
+        const panL = ctx.createStereoPanner();
+        const panR = ctx.createStereoPanner();
+        panL.pan.value = -1;
+        panR.pan.value = 1;
+        leftOsc.connect(panL).connect(mixGain);
+        rightOsc.connect(panR).connect(mixGain);
+      } else {
+        const merger = ctx.createChannelMerger(2);
+        leftOsc.connect(merger, 0, 0);
+        rightOsc.connect(merger, 0, 1);
+        merger.connect(mixGain);
+      }
+
+      mixGain.connect(dest);
+      leftOsc.start();
+      rightOsc.start();
+      nodes.push(leftOsc, rightOsc);
+      return nodes;
+    }
+
+    function createIsochronicPulse(ctx, dest, carrierHz, pulseHz, level) {
+      const nodes = [];
+      const carrier = ctx.createOscillator();
+      carrier.type = "sine";
+      carrier.frequency.value = carrierHz;
+
+      // Raised-cosine envelope: 0.5 + 0.5 * sin(2*pi*pulseHz*t) => smooth 0..1 pulse
+      const envGain = ctx.createGain();
+      envGain.gain.value = 0;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = pulseHz;
+
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = level * 0.5;
+
+      const dcOffset = ctx.createConstantSource();
+      dcOffset.offset.value = level * 0.5;
+
+      lfo.connect(lfoDepth).connect(envGain.gain);
+      dcOffset.connect(envGain.gain);
+      carrier.connect(envGain).connect(dest);
+
+      carrier.start();
+      lfo.start();
+      dcOffset.start();
+      nodes.push(carrier, lfo, dcOffset);
+      return nodes;
+    }
+
+    function createFallbackPad(ctx, dest) {
+      const padGain = ctx.createGain();
+      padGain.gain.value = 0.08;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "sine";
+      o2.type = "sine";
+      o1.frequency.value = 130.81;
+      o2.frequency.value = 196.0;
+      o1.connect(padGain);
+      o2.connect(padGain);
+      padGain.connect(dest);
+      o1.start();
+      o2.start();
+      return [o1, o2];
+    }
+
+    async function mountPresetAudio(presetKey) {
+      const token = ++switchToken;
+      const ctx = ensureAudioEngine();
+      if (!ctx) {
+        isPlaying = false;
+        updateAudioUI(audioCopy.unsupported);
+        return;
+      }
+
+      if (ctx.state === "suspended") {
+        await ctx.resume();
+      }
+
+      const preset = dspPresets[presetKey];
+      if (!preset) return;
+
+      if (!bedBufferCache.has(preset.bedFile)) {
+        updateAudioUI(audioCopy.loading);
+      }
+      const bedBuffer = await loadBedBuffer(preset.bedFile);
+      if (token !== switchToken || !isPlaying) return;
+
+      const prevGraph = activeGraph;
+      const groupGain = ctx.createGain();
+      const now = ctx.currentTime;
+      groupGain.gain.setValueAtTime(0.0001, now);
+      groupGain.connect(masterGain);
+
+      const nodes = [];
+
+      if (bedBuffer) {
+        const bedSource = ctx.createBufferSource();
+        bedSource.buffer = bedBuffer;
+        bedSource.loop = true;
+        const bedGain = ctx.createGain();
+        bedGain.gain.value = presetKey === "isochronic" ? 0.58 : 0.72;
+        bedSource.connect(bedGain).connect(groupGain);
+        bedSource.start();
+        nodes.push(bedSource);
+      } else {
+        nodes.push(...createFallbackPad(ctx, groupGain));
+      }
+
+      if (presetKey === "ultrasonic") {
+        // Volume-capped 17.5 kHz ultrasonic reference carrier (safe amplitude)
+        const carrier = ctx.createOscillator();
+        carrier.type = "sine";
+        carrier.frequency.value = Math.min(17500, ctx.sampleRate * 0.45);
+        const carrierGain = ctx.createGain();
+        carrierGain.gain.value = 0.045;
+        carrier.connect(carrierGain).connect(groupGain);
+        carrier.start();
+        nodes.push(carrier);
+        nodes.push(...createStereoBinaural(ctx, groupGain, 200, 6, 0.045));
+      } else if (presetKey === "audible") {
+        nodes.push(...createStereoBinaural(ctx, groupGain, 200, 2, 0.055));
+      } else if (presetKey === "isochronic") {
+        nodes.push(...createIsochronicPulse(ctx, groupGain, 440, 6, 0.075));
+      }
+
+      activeGraph = { gain: groupGain, nodes };
+      groupGain.gain.setTargetAtTime(1.0, now, 0.05);
+      masterGain.gain.setTargetAtTime(
+        Math.max(0.0001, getVolumeScalar() * 0.85),
+        now,
+        0.04
+      );
+
+      if (prevGraph) {
+        teardownGraph(prevGraph, false);
+      }
+
+      updateAudioUI();
+      startIfAllowed();
+    }
+
+    function stopStudioAudio(immediate) {
+      switchToken++;
+      isPlaying = false;
+      if (activeGraph) {
+        teardownGraph(activeGraph, immediate);
+        activeGraph = null;
+      }
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.03);
+      }
+      updateAudioUI();
+    }
 
     function renderCaption() {
       const data = scripts[currentScript];
@@ -315,11 +625,35 @@
         });
         applyDspUI();
         drawFrame(phase);
+        if (isPlaying) {
+          mountPresetAudio(currentDsp);
+        }
       });
+    });
+
+    playBtn?.addEventListener("click", () => {
+      if (isPlaying) {
+        stopStudioAudio(false);
+      } else {
+        isPlaying = true;
+        updateAudioUI(audioCopy.loading);
+        mountPresetAudio(currentDsp);
+      }
+    });
+
+    volumeInput?.addEventListener("input", () => {
+      if (masterGain && audioCtx && isPlaying) {
+        masterGain.gain.setTargetAtTime(
+          Math.max(0.0001, getVolumeScalar() * 0.85),
+          audioCtx.currentTime,
+          0.03
+        );
+      }
     });
 
     renderCaption();
     applyDspUI();
+    updateAudioUI();
 
     if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
@@ -356,7 +690,40 @@
       ctx.lineTo(width, midY);
       ctx.stroke();
 
-      if (currentDsp === "isochronic") {
+      if (isPlaying && analyser && timeData) {
+        analyser.getByteTimeDomainData(timeData);
+
+        // Background preset hint trace
+        ctx.strokeStyle = "rgba(182, 174, 201, 0.25)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 3) {
+          const nx = x / width;
+          const env = Math.sin(nx * Math.PI);
+          const y =
+            midY +
+            Math.sin(nx * (currentDsp === "ultrasonic" ? 64 : 18) - t * 2.2) *
+              (height * 0.16) *
+              env;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Live Web Audio waveform
+        ctx.strokeStyle = "#F4B844";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const step = timeData.length / width;
+        for (let x = 0; x < width; x++) {
+          const sample = (timeData[Math.floor(x * step)] - 128) / 128;
+          const boosted = Math.max(-1, Math.min(1, sample * 2.6));
+          const y = midY + boosted * (height * 0.42);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (currentDsp === "isochronic") {
         // Distinct rhythmic isochronic pulses + voice envelope
         const bars = 42;
         const step = width / bars;
@@ -438,7 +805,7 @@
     }
 
     function loop(now) {
-      if (!inView || document.hidden || reducedMotion) {
+      if (!inView || document.hidden || (reducedMotion && !isPlaying)) {
         rafId = null;
         return;
       }
@@ -456,7 +823,12 @@
 
     function startIfAllowed() {
       drawFrame(phase);
-      if (!reducedMotion && inView && !document.hidden && rafId === null) {
+      if (
+        (!reducedMotion || isPlaying) &&
+        inView &&
+        !document.hidden &&
+        rafId === null
+      ) {
         lastCaptionTick = performance.now();
         rafId = window.requestAnimationFrame(loop);
       }
@@ -474,7 +846,15 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) startIfAllowed();
+      if (document.hidden) {
+        if (isPlaying) stopStudioAudio(true);
+      } else {
+        startIfAllowed();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (isPlaying) stopStudioAudio(true);
     });
 
     window.addEventListener("resize", () => drawFrame(phase), {

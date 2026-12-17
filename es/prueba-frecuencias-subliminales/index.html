@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0718">
+    <title>Prueba de frecuencias ultrasónicas (16–19 kHz) y tonos isocrónicos gratis | Decrétalo</title>
+    <meta name="description" content="Comprueba en vivo si tus audífonos reproducen portadoras subliminales de 16, 17.5 y 19 kHz con espectrómetro FFT en tiempo real, y escucha ondas Delta (2 Hz), Theta (6 Hz) y Alpha (10 Hz) sin audífonos.">
+    <link rel="canonical" href="https://decretalo.app/es/prueba-frecuencias-subliminales/">
+    <link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/">
+    <link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <link rel="alternate" hreflang="x-default" href="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Decrétalo">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:title" content="Prueba de frecuencias ultrasónicas (16–19 kHz) y tonos isocrónicos | Decrétalo">
+    <meta property="og:description" content="Test gratuito en navegador con Web Audio API: prueba tus audífonos en 14, 16, 17.5 y 19 kHz con analizador FFT y compara tonos isocrónicos vs. binaurales en vivo.">
+    <meta property="og:url" content="https://decretalo.app/es/prueba-frecuencias-subliminales/">
+    <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../../assets/decretalo-logo.png">
+    <link rel="apple-touch-icon" href="../../assets/decretalo-logo.png">
+    <link rel="stylesheet" href="../../assets/styles.css?v=20261217b">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Laboratorio de frecuencias ultrasónicas y ondas cerebrales de Decrétalo",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "es",
+            "url": "https://decretalo.app/es/prueba-frecuencias-subliminales/",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Si no escucho el tono de 17.5 kHz significa que mis audífonos no sirven?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No necesariamente. La audición adulta suele caer de forma natural entre 15 kHz y 17 kHz, aunque unos audífonos con cable pueden seguir reproduciendo la señal. Sin embargo, muchos auriculares Bluetooth económicos (códec SBC) y altavoces de teléfono sí recortan por encima de 16 kHz. En ese caso, la mezcla audible suavizada (-18 dB a -22 dB) garantiza que tus afirmaciones lleguen intactas."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Es seguro subir el volumen al máximo si no escucho el tono de 17.5 o 19 kHz?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Aunque no percibas conscientemente una frecuencia de 17.5 kHz o 19 kHz, la energía acústica sigue entrando en el oído interno y puede causar fatiga auditiva. Esta herramienta limita la ganancia interna por seguridad y recomendamos mantener siempre un volumen moderado."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cuál es la diferencia audible entre tonos isocrónicos y ondas binaurales en este test?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "El modo isocrónico pulsa una portadora de 440 Hz al ritmo elegido (2, 6 o 10 veces por segundo), por lo que el pulso se percibe con claridad incluso en el altavoz de tu celular o laptop sin audífonos. El modo binaural envía 200 Hz al oído izquierdo y 202–210 Hz al derecho, por lo que requiere auriculares estéreo."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body data-campaign="freq_lab_es" data-root-prefix="../../">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <header class="site-header">
+      <nav class="nav" aria-label="Navegación principal">
+        <a class="brand" href="../../" aria-label="Inicio de Decrétalo">
+          <img class="brand-logo" src="../../assets/decretalo-logo.png" width="38" height="38" alt="Logo de Decrétalo">
+          <span>Decrétalo</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="nav-links" id="primary-nav" data-nav-links>
+          <a href="../creador-de-subliminales/">Subliminales</a>
+          <a href="../generador-de-decretos/">Generador gratis</a>
+          <a href="../guias/">Guías</a>
+          <a href="../../en/ultrasonic-frequency-test/" class="nav-lang" hreflang="en" lang="en">EN</a>
+          <a href="../../descargar/" class="nav-cta">Descargar Decrétalo</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" class="lab-shell">
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <a href="../../">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href="../creador-de-subliminales/">Subliminales</a>
+        <span aria-hidden="true">/</span>
+        <span>Prueba de frecuencias ultrasónicas</span>
+      </nav>
+
+      <header class="article-header">
+        <p class="eyebrow">Laboratorio de audio gratis · Web Audio API</p>
+        <h1>Prueba de frecuencias ultrasónicas (16–19 kHz) y tonos isocrónicos</h1>
+        <p class="lead">Comprueba en vivo hasta qué frecuencia responden tus audífonos y tu oído con un espectrómetro FFT en tiempo real, y escucha la diferencia real entre tonos isocrónicos (sin audífonos) y ondas binaurales sobre los fondos de estudio de Decrétalo.</p>
+      </header>
+
+      <div class="safety-callout" role="note" aria-label="Aviso de seguridad auditiva">
+        <div class="safety-callout-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3.2 17 16H3L10 3.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            <path d="M10 8v3.5M10 13.8h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p><strong>Cuida tus oídos antes de pulsar Reproducir:</strong> mantén el volumen de tu dispositivo en un nivel bajo-moderado. La energía acústica de 16–19 kHz llega al oído interno aunque no la escuches conscientemente (esta prueba limita la ganancia máxima por seguridad). No escuches frecuencias de relajación al conducir y consulta a un médico si tienes antecedentes de epilepsia sensible a estímulos rítmicos.</p>
+      </div>
+
+      <section class="lab-grid" data-frequency-lab aria-label="Laboratorio interactivo de frecuencias">
+        <!-- Panel 1: Ultrasonic Hardware & Hearing Check -->
+        <article class="lab-panel" aria-label="Prueba de portadoras ultrasónicas">
+          <div class="lab-panel-head">
+            <div>
+              <div class="lab-panel-kicker">01 · Diagnóstico ultrasónico</div>
+              <h2>Comprobador de 14 a 19 kHz + FFT en vivo</h2>
+            </div>
+            <span class="lab-live-pill" data-ultra-pill>En pausa · Pulsa reproducir</span>
+          </div>
+
+          <div class="spectrum-canvas-wrap">
+            <canvas class="spectrum-canvas" data-ultra-canvas width="520" height="164" aria-label="Espectrómetro FFT en tiempo real de 0 a 24 kHz"></canvas>
+            <div class="spectrum-legend">
+              <span class="legend-item"><span class="legend-swatch is-cutoff" aria-hidden="true"></span>Corte MP3/YouTube (~16 kHz)</span>
+              <span class="legend-item"><span class="legend-swatch is-zone" aria-hidden="true"></span>Zona Decrétalo 48 kHz (16–19 kHz)</span>
+              <span data-ultra-rate>Muestreo esperado: 48.0 kHz</span>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">1. Empieza en 8 kHz (comprobar audio) y sube paso a paso</span>
+            <div class="lab-freq-grid" role="group" aria-label="Frecuencias de prueba">
+              <button type="button" class="freq-tile" data-ultra-freq="8000" aria-pressed="true">
+                <strong>8 kHz</strong>
+                <span>Audio check</span>
+                <span class="freq-badge" data-freq-badge>Sin probar</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="14000" aria-pressed="false">
+                <strong>14 kHz</strong>
+                <span>Agudo alto</span>
+                <span class="freq-badge" data-freq-badge>Sin probar</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="16000" aria-pressed="false">
+                <strong>16 kHz</strong>
+                <span>Límite MP3</span>
+                <span class="freq-badge" data-freq-badge>Sin probar</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="17500" aria-pressed="false">
+                <strong>17.5 kHz</strong>
+                <span>Ultrasónico</span>
+                <span class="freq-badge" data-freq-badge>Sin probar</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="19000" aria-pressed="false">
+                <strong>19 kHz</strong>
+                <span>Portadora alta</span>
+                <span class="freq-badge" data-freq-badge>Sin probar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-transport">
+            <div class="lab-transport-actions">
+              <button type="button" class="button primary" data-ultra-play aria-pressed="false">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-ultra-play-icon>
+                  <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+                </svg>
+                <span data-ultra-play-label>Reproducir tono</span>
+              </button>
+              <button type="button" class="button secondary" data-ultra-sweep aria-pressed="false">Barrido 8→19 kHz</button>
+            </div>
+
+            <div class="lab-volume-control">
+              <div class="lab-volume-meta">
+                <span>Nivel seguro (tope limitado)</span>
+                <strong data-ultra-volume-label>60%</strong>
+              </div>
+              <input class="studio-slider" type="range" min="0" max="100" value="60" data-ultra-volume aria-label="Nivel del tono ultrasónico">
+            </div>
+          </div>
+
+          <p class="lab-live-note" data-ultra-note aria-live="polite">Consejo: 8 kHz es claramente audible para comprobar tu audio primero — 17.5 y 19 kHz suenan en silencio para la mayoría de adultos y audífonos Bluetooth aunque veas el pico dorado en el FFT.</p>
+
+          <div class="diagnostic-box">
+            <p class="diagnostic-question" data-diag-question>¿Logras percibir el tono de 8 kHz ahora mismo?</p>
+            <div class="diagnostic-actions">
+              <button type="button" class="button secondary" data-diag-answer="heard">Sí, lo escucho</button>
+              <button type="button" class="button secondary" data-diag-answer="silent">No, silencio total</button>
+              <button type="button" class="button ghost" data-diag-reset>Reiniciar</button>
+            </div>
+            <div class="diagnostic-result" aria-live="polite">
+              <div class="diagnostic-result-title" data-diag-title>Empieza en 8 kHz para comprobar audio y sube paso a paso</div>
+              <p data-diag-body>Pulsa Reproducir en 8 kHz (audible en cualquier bocina o audífono) y luego prueba 14 kHz, 16 kHz y 17.5 kHz — o usa Barrido 8→19 kHz para oír tu corte exacto.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 2: Live Brainwave Entrainment & Soundbed Lab -->
+        <article class="lab-panel" aria-label="Laboratorio de tonos isocrónicos y binaurales">
+          <div class="lab-panel-head">
+            <div>
+              <div class="lab-panel-kicker">02 · Ondas cerebrales en vivo</div>
+              <h2>Isocrónico vs. Binaural + Fondos reales</h2>
+            </div>
+            <span class="lab-live-pill" data-brain-pill>En pausa · Pulsa reproducir</span>
+          </div>
+
+          <div class="spectrum-canvas-wrap">
+            <canvas class="spectrum-canvas" data-brain-canvas width="440" height="140" aria-label="Forma de onda en tiempo real de las frecuencias cerebrales"></canvas>
+            <div class="spectrum-legend">
+              <span>Modo isocrónico: pulso rítmico en altavoz</span>
+              <span>Binaural: desfase estéreo L/R</span>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">1. Tipo de modulación</span>
+            <div class="segmented" role="group" aria-label="Modo de ondas cerebrales">
+              <button type="button" data-brain-mode="isochronic" aria-pressed="true">Isocrónico (sin audífonos)</button>
+              <button type="button" data-brain-mode="binaural" aria-pressed="false">Binaural (audífonos)</button>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">2. Banda cerebral</span>
+            <div class="gen-chips" role="group" aria-label="Banda de frecuencia">
+              <button type="button" class="chip-btn" data-brain-band="delta" aria-pressed="false">Delta · 2 Hz (Sueño)</button>
+              <button type="button" class="chip-btn" data-brain-band="theta" aria-pressed="true">Theta · 6 Hz (SATS)</button>
+              <button type="button" class="chip-btn" data-brain-band="alpha" aria-pressed="false">Alpha · 10 Hz (Enfoque)</button>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">3. Fondo ambiental real de Decrétalo</span>
+            <div class="gen-chips" role="group" aria-label="Fondo ambiental">
+              <button type="button" class="chip-btn" data-brain-bed="none" aria-pressed="false">Solo tono</button>
+              <button type="button" class="chip-btn" data-brain-bed="theta-drift" aria-pressed="true">Theta Drift</button>
+              <button type="button" class="chip-btn" data-brain-bed="soft-rain" aria-pressed="false">Soft Rain</button>
+              <button type="button" class="chip-btn" data-brain-bed="lunar-hum" aria-pressed="false">Lunar Hum</button>
+            </div>
+          </div>
+
+          <div class="lab-readout-bar">
+            <span>Configuración activa:</span>
+            <strong data-brain-summary>Portadora 440 Hz pulsando a 6 Hz · Funciona en altavoz sin audífonos</strong>
+          </div>
+
+          <div class="lab-transport">
+            <button type="button" class="button primary" data-brain-play aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-brain-play-icon>
+                <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+              </svg>
+              <span data-brain-play-label>Escuchar mezcla</span>
+            </button>
+
+            <div class="lab-volume-control">
+              <div class="lab-volume-meta">
+                <span>Volumen de mezcla</span>
+                <strong data-brain-volume-label>55%</strong>
+              </div>
+              <input class="studio-slider" type="range" min="0" max="100" value="55" data-brain-volume aria-label="Volumen de la mezcla de ondas cerebrales">
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="cta-banner">
+        <div>
+          <p class="eyebrow">Mezcla tu propia voz sobre estas frecuencias</p>
+          <h2>Lleva tu configuración ideal al estudio completo de Decrétalo.</h2>
+          <p>Graba tus decretos o genera guiones de Afirmaciones y Yo Futuro, añade 16 / 17.5 / 19 kHz o mezcla audible hasta -22 dB y exporta en paso único a 48 kHz / 256 kbps AAC.</p>
+        </div>
+        <div class="cta-banner-actions">
+          <a class="button primary" data-store-link="ios" data-campaign="freq_lab_es_cta" href="https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425">Descargar en App Store</a>
+          <a class="button secondary" href="../generador-de-decretos/">Crear mi guión gratis</a>
+        </div>
+      </div>
+
+      <section class="prose">
+        <h2>Cómo interpretar el espectrómetro y tu resultado</h2>
+        <p>En la gráfica superior, la línea roja punteada marca los <strong>16 kHz</strong>: es el techo típico donde los convertidores de YouTube a MP3 (128–160 kbps) y muchos códecs Bluetooth básicos (SBC) recortan el audio. La banda dorada entre <strong>16 kHz y 19 kHz</strong> es precisamente donde trabajan las portadoras ultrasónicas de Decrétalo al renderizarse en paso único a <strong>48 kHz / 256 kbps AAC</strong>.</p>
+        <ul>
+          <li><strong>Si escuchas 17.5 kHz o 19 kHz:</strong> tus audífonos reproducen agudos ultrasónicos sin recortarlos. En Decrétalo puedes elegir 19 kHz (o 17.5 kHz a volumen cómodo) para evitar fatiga auditiva.</li>
+          <li><strong>Si escuchas 14–16 kHz pero 17.5 kHz suena en silencio:</strong> puede deberse tanto al límite natural del oído adulto como al recorte de Bluetooth. Con audífonos de cable la señal de 17.5 kHz sigue pasando; en Bluetooth o altavoz, la <strong>mezcla audible suavizada (-18 dB a -22 dB con desfase L/R)</strong> mantiene tus afirmaciones 100% intactas.</li>
+          <li><strong>Para dormir sin audífonos:</strong> cambia al panel derecho y selecciona <strong>Isocrónico + Delta (2 Hz) o Theta (6 Hz)</strong>. Notarás el pulso rítmico incluso desde el altavoz del celular sin necesitar auriculares.</li>
+        </ul>
+
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>¿Por qué esta herramienta no reproduce sonido automáticamente al abrirla?</summary>
+            <div class="faq-body">
+              <p>Por seguridad auditiva y respeto a los estándares modernos del navegador. Ningún oscilador se crea ni se enciende hasta que pulsas explícitamente el botón de reproducir, y el audio se detiene automáticamente si cambias de pestaña.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué pasa si el indicador muestra 44.1 kHz en lugar de 48.0 kHz?</summary>
+            <div class="faq-body">
+              <p>El navegador hereda la frecuencia de muestreo del dispositivo de salida actual (por ejemplo, unos audífonos Bluetooth en modo estándar). A 44.1 kHz el techo de Nyquist baja a 22.05 kHz; sigue permitiendo probar tonos puros, pero en un subliminal real conviene siempre renderizar a 48 kHz como hace Decrétalo para evitar aliasing en las bandas laterales.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Dónde puedo aprender más sobre subliminales ultrasónicos y tonos isocrónicos?</summary>
+            <div class="faq-body">
+              <p>Consulta nuestras guías técnicas: <a href="../guias/subliminales-silenciosos-ultrasonicos/">Subliminales silenciosos y ultrasónicos a 17.5 kHz</a> y <a href="../guias/tonos-isocronicos-vs-binaurales-subliminales/">Tonos isocrónicos vs. binaurales sin audífonos</a>.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../../">
+            <img class="brand-logo" src="../../assets/decretalo-logo.png" width="36" height="36" alt="" aria-hidden="true">
+            <span>Decrétalo</span>
+          </a>
+          <p>Audios de manifestación personalizados y estudio subliminal a 48 kHz para iOS y Android.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Producto</h3>
+          <ul>
+            <li><a href="../../descargar/">Descargar Decrétalo</a></li>
+            <li><a href="../creador-de-subliminales/">Creador de subliminales</a></li>
+            <li><a href="../generador-de-decretos/">Generador de decretos gratis</a></li>
+            <li><a href="../../en/ultrasonic-frequency-test/" hreflang="en" lang="en">English frequency test</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Guías técnicas</h3>
+          <ul>
+            <li><a href="../guias/subliminales-silenciosos-ultrasonicos/">Subliminales ultrasónicos</a></li>
+            <li><a href="../guias/tonos-isocronicos-vs-binaurales-subliminales/">Isocrónicos sin audífonos</a></li>
+            <li><a href="../guias/como-hacer-subliminales-con-tu-voz/">Subliminales con tu voz</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="../../support/">Soporte</a></li>
+            <li><a href="../../privacy/">Privacidad</a></li>
+            <li><a href="../../terms/">Términos</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Equipo de Decrétalo.</p>
+        <p><a href="mailto:decretalo26@gmail.com">decretalo26@gmail.com</a></p>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js?v=20261217b" defer></script>
+    <script src="../../assets/frequency-lab.js?v=20261217b" defer></script>
+  </body>
+</html>

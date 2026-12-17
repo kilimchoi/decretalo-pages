@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0718">
+    <title>Free 17.5 kHz Ultrasonic Subliminal &amp; Isochronic Frequency Test | Decrétalo</title>
+    <meta name="description" content="Test live if your headphones reproduce 16 kHz, 17.5 kHz, and 19 kHz silent subliminal carriers with a real-time FFT spectrum analyzer — plus audition Delta (2 Hz), Theta (6 Hz), and Alpha (10 Hz) isochronic vs. binaural tones.">
+    <link rel="canonical" href="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/">
+    <link rel="alternate" hreflang="x-default" href="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Decrétalo">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="es_MX">
+    <meta property="og:title" content="Free 17.5 kHz Ultrasonic Subliminal &amp; Isochronic Frequency Test | Decrétalo">
+    <meta property="og:description" content="Interactive Web Audio FFT lab: check 14–19 kHz ultrasonic headroom on your headphones and compare speaker-ready isochronic pulses vs. stereo binaural beats live.">
+    <meta property="og:url" content="https://decretalo.app/en/ultrasonic-frequency-test/">
+    <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../../assets/decretalo-logo.png">
+    <link rel="apple-touch-icon" href="../../assets/decretalo-logo.png">
+    <link rel="stylesheet" href="../../assets/styles.css?v=20261217b">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Decrétalo Ultrasonic Subliminal & Brainwave Frequency Lab",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "en",
+            "url": "https://decretalo.app/en/ultrasonic-frequency-test/",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "If I cannot hear 17.5 kHz, does that mean my headphones are broken?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Not necessarily. Adult hearing naturally rolls off between 15 kHz and 17 kHz even when wired headphones faithfully reproduce 17.5 kHz. However, many budget Bluetooth earbuds (using SBC) and phone speakers do low-pass above 16 kHz. For Bluetooth or speakers, Decrétalo's audible soft blend (-18 dB to -22 dB) ensures your affirmations arrive intact."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it safe to turn volume to 100% if I can't hear 17.5 kHz or 19 kHz?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Even when a 17.5 kHz or 19 kHz carrier sits above your conscious hearing threshold, high-frequency acoustic energy still enters your inner ear and can cause ear fatigue. This browser lab hard-caps internal gain for safety, and you should always keep device volume low to moderate."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the live difference between Isochronic tones and Binaural beats here?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Isochronic mode pulses a single 440 Hz sine carrier smoothly at 2, 6, or 10 times per second, so the rhythm works clearly over phone and laptop speakers without headphones. Binaural mode sends 200 Hz left and 202–210 Hz right, requiring stereo headphones."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body data-campaign="freq_lab_en" data-root-prefix="../../">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="../" aria-label="Decrétalo home">
+          <img class="brand-logo" src="../../assets/decretalo-logo.png" width="38" height="38" alt="Decrétalo logo">
+          <span>Decrétalo</span>
+        </a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="nav-links" id="primary-nav" data-nav-links>
+          <a href="../subliminal-maker/">Subliminal Maker</a>
+          <a href="../affirmation-script-generator/">Free Generator</a>
+          <a href="../guides/">Guides</a>
+          <a href="../alternatives/thinkup-and-subliminal-app-alternatives/">Compare</a>
+          <a href="../../es/prueba-frecuencias-subliminales/" class="nav-lang" hreflang="es" lang="es">ES</a>
+          <a href="../../download/" class="nav-cta">Download Decrétalo</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main" class="lab-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="../subliminal-maker/">Subliminal Maker</a>
+        <span aria-hidden="true">/</span>
+        <span>Ultrasonic Frequency Test</span>
+      </nav>
+
+      <header class="article-header">
+        <p class="eyebrow">Free browser audio lab · Live Web Audio API</p>
+        <h1>17.5 kHz Ultrasonic Subliminal &amp; Isochronic Frequency Test</h1>
+        <p class="lead">Check live how high your headphones and hearing reach across 14–19 kHz with a real-time FFT spectrum analyzer — then compare speaker-ready isochronic pulses against stereo binaural beats layered over real Decrétalo studio soundbeds.</p>
+      </header>
+
+      <div class="safety-callout" role="note" aria-label="Hearing safety notice">
+        <div class="safety-callout-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3.2 17 16H3L10 3.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            <path d="M10 8v3.5M10 13.8h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p><strong>Protect your ears before pressing Play:</strong> keep your device volume low to moderate. High-frequency acoustic energy at 16–19 kHz still reaches your inner ear even if you cannot consciously hear it (this lab hard-caps output amplitude for safety). Never listen to sleep brainwave tones while driving, and consult a physician if you have a history of seizure sensitivity to rhythmic stimuli.</p>
+      </div>
+
+      <section class="lab-grid" data-frequency-lab aria-label="Interactive frequency test lab">
+        <!-- Panel 1: Ultrasonic Hardware & Hearing Check -->
+        <article class="lab-panel" aria-label="Ultrasonic carrier test">
+          <div class="lab-panel-head">
+            <div>
+              <div class="lab-panel-kicker">01 · Ultrasonic hardware check</div>
+              <h2>14–19 kHz Carrier Test + Live FFT Spectrum</h2>
+            </div>
+            <span class="lab-live-pill" data-ultra-pill>Idle · Click Play</span>
+          </div>
+
+          <div class="spectrum-canvas-wrap">
+            <canvas class="spectrum-canvas" data-ultra-canvas width="520" height="164" aria-label="Real-time 0 to 24 kHz FFT frequency spectrum"></canvas>
+            <div class="spectrum-legend">
+              <span class="legend-item"><span class="legend-swatch is-cutoff" aria-hidden="true"></span>YouTube / MP3 cutoff (~16 kHz)</span>
+              <span class="legend-item"><span class="legend-swatch is-zone" aria-hidden="true"></span>Decrétalo 48 kHz zone (16–19 kHz)</span>
+              <span data-ultra-rate>Sample rate: 48.0 kHz</span>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">1. Start at 8 kHz (audible check), then step up</span>
+            <div class="lab-freq-grid" role="group" aria-label="Test frequencies">
+              <button type="button" class="freq-tile" data-ultra-freq="8000" aria-pressed="true">
+                <strong>8 kHz</strong>
+                <span>Sound check</span>
+                <span class="freq-badge" data-freq-badge>Tap to test</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="14000" aria-pressed="false">
+                <strong>14 kHz</strong>
+                <span>High treble</span>
+                <span class="freq-badge" data-freq-badge>Tap to test</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="16000" aria-pressed="false">
+                <strong>16 kHz</strong>
+                <span>MP3 ceiling</span>
+                <span class="freq-badge" data-freq-badge>Tap to test</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="17500" aria-pressed="false">
+                <strong>17.5 kHz</strong>
+                <span>Ultrasonic</span>
+                <span class="freq-badge" data-freq-badge>Tap to test</span>
+              </button>
+              <button type="button" class="freq-tile" data-ultra-freq="19000" aria-pressed="false">
+                <strong>19 kHz</strong>
+                <span>High carrier</span>
+                <span class="freq-badge" data-freq-badge>Tap to test</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-transport">
+            <div class="lab-transport-actions">
+              <button type="button" class="button primary" data-ultra-play aria-pressed="false">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-ultra-play-icon>
+                  <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+                </svg>
+                <span data-ultra-play-label>Play test tone</span>
+              </button>
+              <button type="button" class="button secondary" data-ultra-sweep aria-pressed="false">Sweep 8→19 kHz</button>
+            </div>
+
+            <div class="lab-volume-control">
+              <div class="lab-volume-meta">
+                <span>Safe gain (capped)</span>
+                <strong data-ultra-volume-label>60%</strong>
+              </div>
+              <input class="studio-slider" type="range" min="0" max="100" value="60" data-ultra-volume aria-label="Ultrasonic tone output level">
+            </div>
+          </div>
+
+          <p class="lab-live-note" data-ultra-note aria-live="polite">Tip: 8 kHz is clearly audible to verify sound first — 17.5 kHz and 19 kHz are silent to most adults and Bluetooth earbuds even while the amber FFT peak is live.</p>
+
+          <div class="diagnostic-box">
+            <p class="diagnostic-question" data-diag-question>Can you hear the 8 kHz tone right now?</p>
+            <div class="diagnostic-actions">
+              <button type="button" class="button secondary" data-diag-answer="heard">Yes, I hear it</button>
+              <button type="button" class="button secondary" data-diag-answer="silent">No, silent</button>
+              <button type="button" class="button ghost" data-diag-reset>Reset</button>
+            </div>
+            <div class="diagnostic-result" aria-live="polite">
+              <div class="diagnostic-result-title" data-diag-title>Start at 8 kHz to verify sound, then step up</div>
+              <p data-diag-body>Press Play at 8 kHz (clearly audible on every speaker and headphone), then test 14 kHz, 16 kHz, and 17.5 kHz — or hit Sweep 8→19 kHz to hear your exact cutoff.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 2: Live Brainwave Entrainment & Soundbed Lab -->
+        <article class="lab-panel" aria-label="Isochronic and binaural brainwave lab">
+          <div class="lab-panel-head">
+            <div>
+              <div class="lab-panel-kicker">02 · Live brainwave entrainment</div>
+              <h2>Isochronic vs. Binaural + Studio Beds</h2>
+            </div>
+            <span class="lab-live-pill" data-brain-pill>Idle · Click Play</span>
+          </div>
+
+          <div class="spectrum-canvas-wrap">
+            <canvas class="spectrum-canvas" data-brain-canvas width="440" height="140" aria-label="Real-time brainwave entrainment waveform"></canvas>
+            <div class="spectrum-legend">
+              <span>Isochronic: rhythmic pulse over speakers</span>
+              <span>Binaural: stereo L/R offset</span>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">1. Entrainment mode</span>
+            <div class="segmented" role="group" aria-label="Brainwave mode">
+              <button type="button" data-brain-mode="isochronic" aria-pressed="true">Isochronic (no headphones)</button>
+              <button type="button" data-brain-mode="binaural" aria-pressed="false">Binaural (headphones)</button>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">2. Brainwave band</span>
+            <div class="gen-chips" role="group" aria-label="Brainwave band">
+              <button type="button" class="chip-btn" data-brain-band="delta" aria-pressed="false">Delta · 2 Hz (Sleep)</button>
+              <button type="button" class="chip-btn" data-brain-band="theta" aria-pressed="true">Theta · 6 Hz (SATS)</button>
+              <button type="button" class="chip-btn" data-brain-band="alpha" aria-pressed="false">Alpha · 10 Hz (Focus)</button>
+            </div>
+          </div>
+
+          <div class="lab-control-group">
+            <span class="lab-control-label">3. Real Decrétalo ambient soundbed</span>
+            <div class="gen-chips" role="group" aria-label="Ambient soundbed">
+              <button type="button" class="chip-btn" data-brain-bed="none" aria-pressed="false">Tone only</button>
+              <button type="button" class="chip-btn" data-brain-bed="theta-drift" aria-pressed="true">Theta Drift</button>
+              <button type="button" class="chip-btn" data-brain-bed="soft-rain" aria-pressed="false">Soft Rain</button>
+              <button type="button" class="chip-btn" data-brain-bed="lunar-hum" aria-pressed="false">Lunar Hum</button>
+            </div>
+          </div>
+
+          <div class="lab-readout-bar">
+            <span>Active DSP signal:</span>
+            <strong data-brain-summary>440 Hz carrier pulsing at 6 Hz · Works over speakers (no headphones)</strong>
+          </div>
+
+          <div class="lab-transport">
+            <button type="button" class="button primary" data-brain-play aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-brain-play-icon>
+                <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+              </svg>
+              <span data-brain-play-label>Play brainwave mix</span>
+            </button>
+
+            <div class="lab-volume-control">
+              <div class="lab-volume-meta">
+                <span>Mix volume</span>
+                <strong data-brain-volume-label>55%</strong>
+              </div>
+              <input class="studio-slider" type="range" min="0" max="100" value="55" data-brain-volume aria-label="Brainwave mix volume">
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="cta-banner">
+        <div>
+          <p class="eyebrow">Layer your own voice onto these exact frequencies</p>
+          <h2>Mix your custom script inside Decrétalo Studio at 48 kHz.</h2>
+          <p>Record your own voice or generate Affirmations &amp; Future Self tracks, pick 16 / 17.5 / 19 kHz ultrasonic or -22 dB audible blend, and render in a single 48 kHz / 256 kbps AAC pass.</p>
+        </div>
+        <div class="cta-banner-actions">
+          <a class="button primary" data-store-link="ios" data-campaign="freq_lab_en_cta" href="https://apps.apple.com/us/app/decr%C3%A9talo-audio-manifestaci%C3%B3n/id6776760425">Download on App Store</a>
+          <a class="button secondary" href="../affirmation-script-generator/">Free script generator</a>
+        </div>
+      </div>
+
+      <section class="prose">
+        <h2>How to read your FFT spectrum &amp; hardware result</h2>
+        <p>On the live analyzer above, the dashed crimson line at <strong>16 kHz</strong> marks where typical 128–160 kbps MP3 encoders, YouTube-to-MP3 rippers, and basic Bluetooth SBC codecs aggressively roll off high frequencies. The amber band from <strong>16 kHz to 19 kHz</strong> is the preserved ultrasonic zone inside Decrétalo's single-pass <strong>48 kHz / 256 kbps AAC</strong> renderer.</p>
+        <ul>
+          <li><strong>Heard 17.5 kHz or 19 kHz:</strong> Your playback chain cleanly passes ultrasonic carriers above 16 kHz. Inside Decrétalo, choose 19 kHz (or 17.5 kHz at gentle volume) for quiet, fatigue-free sessions.</li>
+          <li><strong>Heard 14–16 kHz, silent at 17.5 kHz:</strong> Completely normal for adult hearing — and also common on Bluetooth earbuds or phone speakers. Wired headphones still transmit 17.5 kHz silently; on Bluetooth earbuds or speakers, choose Decrétalo's <strong>Audible Soft Blend (-18 dB to -22 dB + L/R phase offset)</strong> so your voice never gets stripped by codec roll-off.</li>
+          <li><strong>Want sleep frequencies without earbuds?</strong> Switch to Panel 2 and test <strong>Isochronic + Delta (2 Hz) or Theta (6 Hz)</strong>. Notice how the rhythmic 440 Hz pulse remains unmistakable over room speakers without wearing headphones.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Why doesn't audio start automatically when I open this page?</summary>
+            <div class="faq-body">
+              <p>For ear safety and browser audio policy. No oscillator starts until you explicitly click Play, output amplitude is hard-capped, and audio stops automatically if you switch tabs or leave the page.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why does my live sample rate say 44.1 kHz instead of 48.0 kHz?</summary>
+            <div class="faq-body">
+              <p>Your browser uses whatever hardware sample rate your current output device reports (some Bluetooth headsets default to 44.1 kHz). While pure test tones still work, modulating speech onto 17.5 kHz creates upper sidebands — which is why Decrétalo mixes and exports subliminals at 48 kHz (24 kHz Nyquist) to prevent aliasing.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Where can I read the full DSP breakdown behind ultrasonic &amp; isochronic tracks?</summary>
+            <div class="faq-body">
+              <p>Read our deep dives: <a href="../guides/youtube-compression-silent-subliminals/">Does YouTube Compression Ruin 17.5 kHz Silent Subliminals?</a> and <a href="../guides/isochronic-tones-subliminals-without-headphones/">Isochronic Tones vs. Binaural Beats Without Headphones</a>.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../">
+            <img class="brand-logo" src="../../assets/decretalo-logo.png" width="36" height="36" alt="" aria-hidden="true">
+            <span>Decrétalo</span>
+          </a>
+          <p>Personalized manifestation audio and 48 kHz subliminal studio for iOS and Android.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="../../download/">Download Decrétalo</a></li>
+            <li><a href="../subliminal-maker/">Subliminal Maker</a></li>
+            <li><a href="../affirmation-script-generator/">Free Script Generator</a></li>
+            <li><a href="../../es/prueba-frecuencias-subliminales/" hreflang="es" lang="es">Prueba en español</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Technical Guides</h3>
+          <ul>
+            <li><a href="../guides/youtube-compression-silent-subliminals/">YouTube &amp; 17.5 kHz Subliminals</a></li>
+            <li><a href="../guides/isochronic-tones-subliminals-without-headphones/">Isochronic Tones Without Headphones</a></li>
+            <li><a href="../guides/science-of-own-voice-affirmations/">Own-Voice Psychology</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="../support/">Support</a></li>
+            <li><a href="../privacy/">Privacy Policy</a></li>
+            <li><a href="../terms/">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Decrétalo Team.</p>
+        <p><a href="mailto:decretalo26@gmail.com">decretalo26@gmail.com</a></p>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js?v=20261217b" defer></script>
+    <script src="../../assets/frequency-lab.js?v=20261217b" defer></script>
+  </body>
+</html>

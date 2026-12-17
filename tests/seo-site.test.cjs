@@ -274,3 +274,269 @@ test("generator.js renders personalized Spanish and English scripts across goals
     }
   }
 });
+
+test("no HTML page renders a Google Play download button while App Store only is active", () => {
+  for (const file of ALL_HTML) {
+    const rel = path.relative(ROOT, file);
+    if (rel === "share/index.html") continue;
+    const html = fs.readFileSync(file, "utf8");
+    assert.ok(
+      !/data-store-link="android"|class="[^"]*google-play-button/.test(html),
+      `${rel}: unexpected Google Play download button found`
+    );
+  }
+});
+
+test("bundled studio ambient audio loops exist and are non-empty", () => {
+  for (const filename of ["theta-drift.mp3", "soft-rain-tone.mp3", "lunar-hum.mp3"]) {
+    const full = path.join(ROOT, "assets", "audio", filename);
+    assert.ok(fs.existsSync(full), `Missing audio asset: ${filename}`);
+    assert.ok(fs.statSync(full).size > 20_000, `Audio asset unexpectedly small: ${filename}`);
+  }
+});
+
+test("frequency-lab.js enforces ultrasonic gain safety cap, never autoplays, and updates ES/EN diagnostics", () => {
+  const labScript = fs.readFileSync(path.join(ROOT, "assets", "frequency-lab.js"), "utf8");
+
+  for (const lang of ["es", "en"]) {
+    let audioContextCreated = false;
+
+    const makeBtn = (attrs, extra = {}) => {
+      const listeners = {};
+      const state = { attrs: { ...attrs }, listeners, ...extra };
+      return {
+        ...state,
+        getAttribute(name) {
+          return state.attrs[name] ?? null;
+        },
+        setAttribute(name, val) {
+          state.attrs[name] = String(val);
+        },
+        addEventListener(ev, fn) {
+          listeners[ev] = fn;
+        },
+        click() {
+          listeners.click?.();
+        },
+        querySelector(sel) {
+          return extra.badge && sel === "[data-freq-badge]" ? extra.badge : null;
+        },
+      };
+    };
+
+    const makeBadge = () => ({
+      textContent: "",
+      classes: new Set(),
+      classList: {
+        add(...cs) {
+          cs.forEach((c) => this._set.add(c));
+        },
+        remove(...cs) {
+          cs.forEach((c) => this._set.delete(c));
+        },
+        _set: null,
+      },
+    });
+
+    const freqButtons = [8000, 14000, 16000, 17500, 19000].map((hz) => {
+      const badge = makeBadge();
+      badge.classList._set = badge.classes;
+      return makeBtn(
+        { "data-ultra-freq": String(hz), "aria-pressed": hz === 8000 ? "true" : "false" },
+        { badge }
+      );
+    });
+
+    const diagButtons = ["heard", "silent"].map((ans) =>
+      makeBtn({ "data-diag-answer": ans })
+    );
+    const diagResetBtn = makeBtn({});
+    const modeButtons = ["isochronic", "binaural"].map((m) =>
+      makeBtn({ "data-brain-mode": m, "aria-pressed": m === "isochronic" ? "true" : "false" })
+    );
+    const bandButtons = ["delta", "theta", "alpha"].map((b) =>
+      makeBtn({ "data-brain-band": b, "aria-pressed": b === "theta" ? "true" : "false" })
+    );
+    const bedButtons = ["none", "theta-drift", "soft-rain", "lunar-hum"].map((b) =>
+      makeBtn({ "data-brain-bed": b, "aria-pressed": b === "theta-drift" ? "true" : "false" })
+    );
+
+    const diagTitle = { textContent: "" };
+    const diagBody = { textContent: "" };
+    const diagQuestion = { textContent: "" };
+    const brainSummary = { textContent: "" };
+    const ultraRate = { textContent: "" };
+    const ultraVolLabel = { textContent: "" };
+    const brainVolLabel = { textContent: "" };
+    const ultraPlayBtn = makeBtn({ "aria-pressed": "false" });
+    const ultraSweepBtn = makeBtn({ "aria-pressed": "false" });
+    const ultraPill = {
+      textContent: "",
+      classList: { toggle() {} },
+    };
+    const ultraNote = {
+      textContent: "",
+      classList: { toggle() {} },
+    };
+
+    const root = {
+      querySelector(sel) {
+        const map = {
+          "[data-ultra-rate]": ultraRate,
+          "[data-ultra-play]": ultraPlayBtn,
+          "[data-ultra-sweep]": ultraSweepBtn,
+          "[data-ultra-pill]": ultraPill,
+          "[data-ultra-note]": ultraNote,
+          "[data-ultra-volume]": { value: "60", addEventListener() {} },
+          "[data-ultra-volume-label]": ultraVolLabel,
+          "[data-diag-question]": diagQuestion,
+          "[data-diag-reset]": diagResetBtn,
+          "[data-diag-title]": diagTitle,
+          "[data-diag-body]": diagBody,
+          "[data-brain-summary]": brainSummary,
+          "[data-brain-volume]": { value: "55", addEventListener() {} },
+          "[data-brain-volume-label]": brainVolLabel,
+        };
+        return map[sel] ?? null;
+      },
+      querySelectorAll(sel) {
+        if (sel === "[data-ultra-freq]") return freqButtons;
+        if (sel === "[data-diag-answer]") return diagButtons;
+        if (sel === "[data-brain-mode]") return modeButtons;
+        if (sel === "[data-brain-band]") return bandButtons;
+        if (sel === "[data-brain-bed]") return bedButtons;
+        return [];
+      },
+    };
+
+    let startedOscCount = 0;
+    const makeAudioParam = (initial = 0) => ({
+      value: initial,
+      setValueAtTime(v) {
+        this.value = v;
+      },
+      linearRampToValueAtTime(v) {
+        this.value = v;
+      },
+      exponentialRampToValueAtTime(v) {
+        this.value = v;
+      },
+      setTargetAtTime(v) {
+        this.value = v;
+      },
+      cancelScheduledValues() {},
+    });
+
+    const win = {
+      AudioContext: function FakeAudioContext() {
+        audioContextCreated = true;
+        this.sampleRate = 48000;
+        this.currentTime = 0;
+        this.state = "running";
+        this.destination = {};
+        this.resume = async () => {};
+        this.createAnalyser = () => ({
+          fftSize: 4096,
+          frequencyBinCount: 2048,
+          connect() {},
+          getByteFrequencyData() {},
+        });
+        this.createGain = () => ({
+          gain: makeAudioParam(0),
+          connect() {},
+          disconnect() {},
+        });
+        this.createOscillator = () => {
+          let started = false;
+          return {
+            type: "sine",
+            frequency: makeAudioParam(440),
+            connect() {},
+            start() {
+              started = true;
+              startedOscCount++;
+            },
+            stop() {
+              if (!started) {
+                throw new Error("InvalidStateError: cannot call stop without calling start first");
+              }
+            },
+          };
+        };
+      },
+      addEventListener() {},
+      setTimeout() {
+        return 1;
+      },
+      clearTimeout() {},
+    };
+
+    vm.runInNewContext(labScript, {
+      Uint8Array,
+      document: {
+        documentElement: { lang },
+        body: { dataset: { rootPrefix: "../../" } },
+        hidden: false,
+        querySelector(sel) {
+          return sel === "[data-frequency-lab]" ? root : null;
+        },
+        addEventListener() {},
+      },
+      window: win,
+    });
+
+    assert.equal(audioContextCreated, false, `${lang}: must never autoplay/create AudioContext on load`);
+    assert.ok(win.DecretaloFrequencyLab, `${lang}: helper should be exposed`);
+
+    // Clicking Play and Sweep must start oscillators before any stop() call
+    ultraPlayBtn.click();
+    assert.equal(audioContextCreated, true, `${lang}: clicking Play creates AudioContext`);
+    assert.equal(ultraPlayBtn.getAttribute("aria-pressed"), "true");
+    ultraSweepBtn.click();
+    assert.equal(ultraSweepBtn.getAttribute("aria-pressed"), "true", `${lang}: Sweep must activate cleanly`);
+    assert.ok(startedOscCount >= 2, `${lang}: Play and Sweep must both start oscillators`);
+    ultraSweepBtn.click();
+    assert.equal(ultraSweepBtn.getAttribute("aria-pressed"), "false", `${lang}: Sweep stops cleanly`);
+
+    const {
+      MAX_ULTRASONIC_GAIN,
+      MAX_AUDIBLE_CHECK_GAIN,
+      computeUltrasonicGain,
+      computeDiagnostic,
+    } = win.DecretaloFrequencyLab;
+    assert.ok(MAX_ULTRASONIC_GAIN <= 0.16, "ultrasonic gain cap must remain ear-safe");
+    assert.ok(MAX_AUDIBLE_CHECK_GAIN <= 0.10, "8 kHz audible check gain cap must remain gentle");
+    assert.equal(computeUltrasonicGain(0, 17500), 0);
+    assert.ok(computeUltrasonicGain(100, 8000) <= MAX_AUDIBLE_CHECK_GAIN);
+    assert.ok(computeUltrasonicGain(100, 17500) <= MAX_ULTRASONIC_GAIN);
+    assert.ok(computeUltrasonicGain(500, 17500) <= MAX_ULTRASONIC_GAIN);
+
+    // Silent at default 8 kHz -> prompts mute/system volume check
+    diagButtons[1].click();
+    assert.match(diagBody.textContent, /8 kHz/, `${lang}: silent 8 kHz should prompt volume/mute check`);
+
+    // Mark 8 kHz heard, then 17.5 kHz silent => Bluetooth/audible recommendation
+    diagButtons[0].click();
+    freqButtons[3].click();
+    diagButtons[1].click();
+    assert.match(diagBody.textContent, /-18 dB/i, `${lang}: should recommend audible blend on 17.5 kHz roll-off`);
+
+    // Select 19 kHz -> mark heard => confirms full ultrasonic pass-through
+    freqButtons[4].click();
+    diagButtons[0].click();
+    assert.match(diagTitle.textContent, /19 kHz/, `${lang}: should confirm 19 kHz pass-through`);
+
+    // Reset clears recorded results
+    diagResetBtn.click();
+    assert.equal(
+      diagTitle.textContent,
+      computeDiagnostic({}, lang).title,
+      `${lang}: reset should restore initial prompt`
+    );
+
+    // Switch to Binaural + Delta 2 Hz updates DSP summary readout
+    modeButtons[1].click();
+    bandButtons[0].click();
+    assert.match(brainSummary.textContent, /200 Hz.*202 Hz/, `${lang}: binaural Delta should show 200/202 Hz`);
+  }
+});

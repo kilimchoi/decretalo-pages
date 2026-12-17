@@ -28,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="assets/decretalo-logo.png">
     <link rel="apple-touch-icon" href="assets/decretalo-logo.png">
-    <link rel="stylesheet" href="assets/styles.css?v=20261216">
+    <link rel="stylesheet" href="assets/styles.css?v=20261217">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -191,6 +191,22 @@
                 </div>
               </div>
 
+              <div class="studio-audio-bar">
+                <button type="button" class="studio-play-btn" data-studio-play aria-pressed="false">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" data-studio-play-icon>
+                    <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+                  </svg>
+                  <span data-studio-play-label>Escuchar muestra</span>
+                </button>
+                <label class="studio-volume-wrap" aria-label="Volumen de la muestra">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3.5 8h3l4-3.5v11l-4-3.5h-3V8Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    <path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                  <input class="studio-slider" type="range" min="0" max="100" value="60" data-studio-volume aria-label="Volumen de la muestra">
+                </label>
+              </div>
+
               <div class="studio-modes" role="group" aria-label="Modo de mezcla subliminal">
                 <button type="button" class="chip-btn" data-dsp-btn="ultrasonic" aria-pressed="true">Ultrasónico 17.5 kHz</button>
                 <button type="button" class="chip-btn" data-dsp-btn="audible" aria-pressed="false">Voz suave -18 dB</button>
@@ -224,6 +240,13 @@
                   </div>
                   <span class="channel-meter tabular" data-meter-entrainment>6 Hz Theta</span>
                 </div>
+              </div>
+
+              <div class="studio-audio-footer">
+                <span class="studio-audio-status" data-studio-audio-status>Fondo real de Decrétalo + DSP en vivo</span>
+                <a class="studio-lab-link" href="es/prueba-frecuencias-subliminales/">
+                  <span>Test 17.5 kHz →</span>
+                </a>
               </div>
             </div>
           </div>
@@ -355,10 +378,17 @@
           <header class="section-header">
             <p class="eyebrow">Recursos gratuitos y guías</p>
             <h2>Aprende a crear decretos y subliminales que realmente funcionan.</h2>
-            <p>Guías técnicas y prácticas en español sobre voz propia, frecuencias cerebrales, SATS y audio subliminal sin mitos.</p>
+            <p>Herramientas interactivas y guías prácticas en español sobre voz propia, frecuencias cerebrales, SATS y audio subliminal sin mitos. <a href="es/guias/">Explorar todas las guías →</a></p>
           </header>
 
           <div class="guide-grid">
+            <a class="guide-card" href="es/prueba-frecuencias-subliminales/">
+              <span class="guide-kicker">Herramienta de audio gratis</span>
+              <h3>Prueba de frecuencias 17.5 kHz y tonos isocrónicos</h3>
+              <p>Verifica en vivo si tus audífonos reproducen portadoras ultrasónicas (16–19 kHz) y escucha ondas Delta, Theta y Alpha en tu navegador.</p>
+              <span class="guide-arrow">Abrir test de audio →</span>
+            </a>
+
             <a class="guide-card" href="es/generador-de-decretos/">
               <span class="guide-kicker">Herramienta gratis</span>
               <h3>Generador de decretos y afirmaciones</h3>
@@ -384,13 +414,6 @@
               <span class="guide-kicker">Frecuencias</span>
               <h3>Tonos isocrónicos vs. binaurales sin audífonos</h3>
               <p>Cómo usar ondas Delta, Theta y Alpha mientras duermes usando solo el altavoz del celular, sin audífonos incómodos.</p>
-              <span class="guide-arrow">Leer guía →</span>
-            </a>
-
-            <a class="guide-card" href="es/guias/ciencia-escuchar-tu-propia-voz/">
-              <span class="guide-kicker">Psicología</span>
-              <h3>Por qué funciona escuchar tu propia voz en afirmaciones</h3>
-              <p>Efecto de autorreferencia, Red Neuronal por Defecto y cómo superar la incomodidad inicial al escucharte grabado.</p>
               <span class="guide-arrow">Leer guía →</span>
             </a>
 
@@ -471,6 +494,7 @@
           <ul>
             <li><a href="descargar/">Descargar Decrétalo</a></li>
             <li><a href="es/creador-de-subliminales/">Creador de subliminales</a></li>
+            <li><a href="es/prueba-frecuencias-subliminales/">Test de frecuencias 17.5 kHz</a></li>
             <li><a href="es/generador-de-decretos/">Generador de decretos gratis</a></li>
             <li><a href="en/" hreflang="en" lang="en">English version</a></li>
           </ul>
@@ -504,6 +528,6 @@
       </div>
     </footer>
 
-    <script src="assets/site.js?v=20261216" defer></script>
+    <script src="assets/site.js?v=20261217" defer></script>
   </body>
 </html>

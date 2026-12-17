@@ -3,14 +3,14 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://decretalo.app/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://decretalo.app/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://decretalo.app/"/>
@@ -50,6 +50,18 @@
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/affirmation-script-generator/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/generador-de-decretos/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/es/prueba-frecuencias-subliminales/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/ultrasonic-frequency-test/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/</loc>

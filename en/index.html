@@ -27,7 +27,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../assets/decretalo-logo.png">
     <link rel="apple-touch-icon" href="../assets/decretalo-logo.png">
-    <link rel="stylesheet" href="../assets/styles.css?v=20261216">
+    <link rel="stylesheet" href="../assets/styles.css?v=20261217">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -183,6 +183,22 @@
                 </div>
               </div>
 
+              <div class="studio-audio-bar">
+                <button type="button" class="studio-play-btn" data-studio-play aria-pressed="false">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" data-studio-play-icon>
+                    <path d="M4.5 2.75 13 8l-8.5 5.25V2.75Z" fill="currentColor"/>
+                  </svg>
+                  <span data-studio-play-label>Play live sample</span>
+                </button>
+                <label class="studio-volume-wrap" aria-label="Sample preview volume">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3.5 8h3l4-3.5v11l-4-3.5h-3V8Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    <path d="M13.5 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                  </svg>
+                  <input class="studio-slider" type="range" min="0" max="100" value="60" data-studio-volume aria-label="Sample preview volume">
+                </label>
+              </div>
+
               <div class="studio-modes" role="group" aria-label="Subliminal mix preset">
                 <button type="button" class="chip-btn" data-dsp-btn="ultrasonic" aria-pressed="true">17.5 kHz Ultrasonic</button>
                 <button type="button" class="chip-btn" data-dsp-btn="audible" aria-pressed="false">Audible -18 dB</button>
@@ -216,6 +232,13 @@
                   </div>
                   <span class="channel-meter tabular" data-meter-entrainment>6 Hz Theta</span>
                 </div>
+              </div>
+
+              <div class="studio-audio-footer">
+                <span class="studio-audio-status" data-studio-audio-status>Real Decrétalo soundbed + live Web Audio DSP</span>
+                <a class="studio-lab-link" href="ultrasonic-frequency-test/">
+                  <span>17.5 kHz Test →</span>
+                </a>
               </div>
             </div>
           </div>
@@ -320,9 +343,17 @@
           <header class="section-header">
             <p class="eyebrow">Guides, tools &amp; comparisons</p>
             <h2>Clear engineering and practical guides for own-voice &amp; subliminal audio.</h2>
+            <p>Interactive browser tools plus engineering-backed articles. <a href="guides/">Browse all guides →</a></p>
           </header>
 
           <div class="guide-grid">
+            <a class="guide-card" href="ultrasonic-frequency-test/">
+              <span class="guide-kicker">Free audio tool</span>
+              <h3>17.5 kHz Ultrasonic &amp; Isochronic Frequency Test</h3>
+              <p>Check live if your headphones reproduce 16–19 kHz carriers and audition Delta, Theta, and Alpha tones right in your browser.</p>
+              <span class="guide-arrow">Open frequency test →</span>
+            </a>
+
             <a class="guide-card" href="affirmation-script-generator/">
               <span class="guide-kicker">Free tool</span>
               <h3>Affirmation &amp; Future Self script generator</h3>
@@ -349,13 +380,6 @@
               <h3>Why listening to your own voice works for affirmations</h3>
               <p>The self-reference effect, Default Mode Network activation, and why your recorded voice initially feels unfamiliar.</p>
               <span class="guide-arrow">Read guide →</span>
-            </a>
-
-            <a class="guide-card" href="subliminal-maker/">
-              <span class="guide-kicker">Feature deep dive</span>
-              <h3>Subliminal Maker for iPhone &amp; Android</h3>
-              <p>Explore every layer of Decrétalo's subliminal engine: safe own-voice scripts, 1x–32x speed, ultrasonic carriers, and sleep loops.</p>
-              <span class="guide-arrow">Explore features →</span>
             </a>
 
             <a class="guide-card" href="alternatives/thinkup-and-subliminal-app-alternatives/">
@@ -396,6 +420,7 @@
           <ul>
             <li><a href="../download/">Download Decrétalo</a></li>
             <li><a href="subliminal-maker/">Subliminal Maker</a></li>
+            <li><a href="ultrasonic-frequency-test/">17.5 kHz Frequency Test</a></li>
             <li><a href="affirmation-script-generator/">Free Script Generator</a></li>
             <li><a href="alternatives/thinkup-and-subliminal-app-alternatives/">App Comparisons</a></li>
             <li><a href="../" hreflang="es" lang="es">Versión en Español</a></li>
@@ -429,6 +454,6 @@
       </div>
     </footer>
 
-    <script src="../assets/site.js?v=20261216" defer></script>
+    <script src="../assets/site.js?v=20261217" defer></script>
   </body>
 </html>
