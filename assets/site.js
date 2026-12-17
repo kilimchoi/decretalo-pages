@@ -92,34 +92,24 @@
 
     const lang = getPageLang();
     const campaign = document.body?.dataset?.campaign || "site";
-    const isAndroid = /Android/i.test(ua);
     const isIOS =
       /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const platform = isAndroid ? "android" : "ios";
 
     const rootPrefix = document.body?.dataset?.rootPrefix || "./";
-    const storeHref = isAndroid || isIOS
-      ? buildStoreUrl(platform, `${campaign}_sticky`, lang)
+    const storeHref = isIOS
+      ? buildStoreUrl("ios", `${campaign}_sticky`, lang)
       : `${rootPrefix}${lang === "en" ? "download/" : "descargar/"}`;
 
     const copy =
       lang === "en"
         ? {
-            subtitle: isAndroid
-              ? "Free on Google Play"
-              : isIOS
-                ? "Free on App Store"
-                : "iOS & Android",
+            subtitle: "Available on App Store",
             cta: "Download",
             close: "Dismiss download banner",
           }
         : {
-            subtitle: isAndroid
-              ? "Gratis en Google Play"
-              : isIOS
-                ? "Gratis en App Store"
-                : "iOS y Android",
+            subtitle: "Disponible en App Store",
             cta: "Descargar",
             close: "Cerrar barra de descarga",
           };
