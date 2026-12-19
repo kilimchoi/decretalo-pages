@@ -138,6 +138,14 @@
   <url>
     <loc>https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/</loc>
     <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/robotic-affirmations-audio-loop/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/robotic-affirmations-audio-loop/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/robotic-affirmations-audio-loop/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/alternatives/thinkup-and-subliminal-app-alternatives/</loc>
