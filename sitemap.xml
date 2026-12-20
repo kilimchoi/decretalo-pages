@@ -138,6 +138,14 @@
   <url>
     <loc>https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/</loc>
     <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/</loc>
