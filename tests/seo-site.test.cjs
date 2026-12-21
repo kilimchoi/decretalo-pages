@@ -275,14 +275,29 @@ test("generator.js renders personalized Spanish and English scripts across goals
   }
 });
 
-test("no HTML page renders a Google Play download button while App Store only is active", () => {
-  for (const file of ALL_HTML) {
-    const rel = path.relative(ROOT, file);
-    if (rel === "share/index.html") continue;
-    const html = fs.readFileSync(file, "utf8");
-    assert.ok(
-      !/data-store-link="android"|class="[^"]*google-play-button/.test(html),
-      `${rel}: unexpected Google Play download button found`
+test("core download and landing pages render both App Store and Google Play buttons", () => {
+  const expectedDualStorePages = [
+    "index.html",
+    "en/index.html",
+    "descargar/index.html",
+    "download/index.html",
+    "es/creador-de-subliminales/index.html",
+    "en/subliminal-maker/index.html",
+    "es/generador-de-decretos/index.html",
+    "en/affirmation-script-generator/index.html",
+    "es/prueba-frecuencias-subliminales/index.html",
+    "en/ultrasonic-frequency-test/index.html",
+    "en/alternatives/thinkup-and-subliminal-app-alternatives/index.html",
+  ];
+
+  for (const rel of expectedDualStorePages) {
+    const html = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.match(html, /data-store-link="ios"/, `${rel}: missing App Store link`);
+    assert.match(html, /data-store-link="android"/, `${rel}: missing Google Play link`);
+    assert.match(
+      html,
+      /https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.decretalo\.app/,
+      `${rel}: missing Google Play store URL`
     );
   }
 });
