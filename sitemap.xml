@@ -133,7 +133,15 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/</loc>
