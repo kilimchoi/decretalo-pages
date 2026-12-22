@@ -1,0 +1,66 @@
+# Decrétalo
+
+> Decrétalo is a bilingual (English & Spanish) manifestation audio and subliminal maker app for iOS and Android. Users write or generate personalized scripts in two parallel styles — Affirmations ("Afirmaciones") and first-person Future Self memories ("Yo Futuro") — record in their own voice or use AI narration with word-synced read-along captions, and render audible masked subliminals (down to -22 dB with stereo L/R phase offset) or ultrasonic SSB subliminals (16 kHz / 17.5 kHz carriers) in a single pass at 48 kHz / 256 kbps AAC, with 1x–32x repeat speeds and Delta (2 Hz), Theta (6 Hz), and Alpha (10 Hz) entrainment in both binaural (200 Hz carrier, headphones) and isochronic (440 Hz carrier, speaker-ready) modes.
+
+Note: Audio tools and guides on decretalo.app support mindset, relaxation, and habit-building routines. They do not provide medical, clinical, or diagnostic advice.
+
+## Official Links
+
+- [Home (Spanish)](https://decretalo.app/): Main Spanish overview and download entry point.
+- [Home (English)](https://decretalo.app/en/): Main English overview and download entry point.
+- [Download (Spanish)](https://decretalo.app/descargar/): App Store & Google Play links (Spanish).
+- [Download (English)](https://decretalo.app/download/): App Store & Google Play links (English).
+- [Apple App Store](https://apps.apple.com/us/app/decr%C3%A9talo-audio-manifestaci%C3%B3n/id6776760425): Official iOS app listing.
+- [Google Play](https://play.google.com/store/apps/details?id=com.decretalo.app): Official Android app listing.
+- [Support (English)](https://decretalo.app/en/support/) | [Soporte (Spanish)](https://decretalo.app/support/)
+- [Privacy Policy](https://decretalo.app/en/privacy/) | [Terms](https://decretalo.app/en/terms/)
+- Contact: `decretalo26@gmail.com`
+
+## Core Product & Free Web Tools
+
+- [Subliminal Maker (EN)](https://decretalo.app/en/subliminal-maker/) | [Creador de subliminales (ES)](https://decretalo.app/es/creador-de-subliminales/): Full DSP specifications (`48 kHz / 256 kbps AAC`, `16 / 17.5 kHz` SSB carriers, `-22 dB` masking, `1x–32x` speeds, binaural vs. isochronic).
+- [Affirmation & Future Self Script Generator (EN)](https://decretalo.app/en/affirmation-script-generator/) | [Generador de decretos (ES)](https://decretalo.app/es/generador-de-decretos/): Free browser tool to generate custom Affirmations, Future Self, and robotic scripts.
+- [Ultrasonic & Isochronic Frequency Test (EN)](https://decretalo.app/en/ultrasonic-frequency-test/) | [Prueba de frecuencias subliminales (ES)](https://decretalo.app/es/prueba-frecuencias-subliminales/): Free browser FFT test (`8–19 kHz`) and live Delta/Theta/Alpha binaural vs. isochronic audition lab.
+
+## English Guides
+
+- [Guides Hub (EN)](https://decretalo.app/en/guides/): Full index of English audio DSP and manifestation guides.
+- [What Volume Should Subliminal Affirmations Be? (-16 to -22 dB vs. -35 dB)](https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/): Relative gain staging, amplitude-% to dB math, masking bed choices, and a 30-second ear calibration test.
+- [Do Sped-Up Subliminals Work? (1x–32x Guide)](https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/): Change Speed vs. Change Tempo, syllable-smear thresholds, and clean 48 kHz export.
+- [How to Make Subliminals on iPhone (No Audacity)](https://decretalo.app/en/guides/how-to-make-subliminals-on-iphone/): Free Voice Memos + GarageBand workflow vs. single-pass 48 kHz mobile rendering.
+- [How to Layer Affirmations Without Audacity](https://decretalo.app/en/guides/how-to-layer-affirmations-without-audacity/): Avoiding 0:00 comb filtering with staggered offsets, stereo L/R panning, and 2–3 layers.
+- [Own Voice vs. AI Text-to-Speech Subliminals](https://decretalo.app/en/guides/own-voice-vs-ai-tts-subliminals/): Self-reference effect, pronoun rules, and hybrid recording workflows.
+- [Overnight Subliminal Sleep Loop on Speakers](https://decretalo.app/en/guides/overnight-subliminal-sleep-loop-speakers/): Bedside placement, volume check, Do Not Disturb setup, and Delta/Theta isochronic loops.
+- [Binaural Beats vs. Isochronic Tones: 4 Myths](https://decretalo.app/en/guides/binaural-beats-vs-isochronic-tones-myths/): Acoustic facts, headphone requirements, and evidence nuances.
+- [Isochronic Tones vs. Binaural Beats Without Headphones](https://decretalo.app/en/guides/isochronic-tones-subliminals-without-headphones/): Why 440 Hz isochronic pulses work over nightstand speakers.
+- [Does YouTube Compression Ruin 17.5 kHz Silent Subliminals?](https://decretalo.app/en/guides/youtube-compression-silent-subliminals/): Lossy Opus/MP3 roll-off vs. single-pass 48 kHz / 256 kbps AAC.
+- [Science of Own-Voice Affirmations](https://decretalo.app/en/guides/science-of-own-voice-affirmations/): Self-reference processing, Default Mode Network, and bone-conduction familiarity.
+- [Neville Goddard SATS Audio Loop Guide](https://decretalo.app/en/guides/neville-goddard-sats-audio-loop/): 10–25s fulfilled-scene scripts, loop spacing, and Theta/Delta pairing.
+- [Self-Concept Affirmations in Your Own Voice](https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/): Believable identity scripts for daytime Alpha and overnight loops.
+- [Robotic Affirmations Audio Loop Guide](https://decretalo.app/en/guides/robotic-affirmations-audio-loop/): Neutral 2–4 line loops with pause timing for day and sleep.
+
+## App Comparisons & Billing Help (EN)
+
+- [Best Own-Voice Subliminal & Sleep Loop Apps (2026)](https://decretalo.app/en/alternatives/best-own-voice-subliminal-and-sleep-loop-apps/): Side-by-side comparison of Decrétalo, SelfMade, Hopium, LoopAffirm, Selfpause, My Sleep Affirmations, and free DIY GarageBand/Audacity.
+- [Best Manifestation Audio Apps in Spanish (2026)](https://decretalo.app/en/alternatives/best-manifestation-audio-apps-in-spanish/): Native Spanish vs. translated apps — Decrétalo, Alborear, Manifiesta, Sentiments, ThinkUp, and I Am.
+- [ThinkUp, Innertune, Selfpause, I Am & Subliminal App Alternatives](https://decretalo.app/en/alternatives/thinkup-and-subliminal-app-alternatives/): Side-by-side comparison across own-voice recording, Future Self scripts, frequencies, ultrasonic DSP, and bilingual support.
+- [How to Cancel Aya: Manifest Your Dream Self](https://decretalo.app/en/alternatives/how-to-cancel-aya-app/): Apple & Google Play cancellation and refund steps.
+- [How to Cancel Stella - Manifest Anything](https://decretalo.app/en/alternatives/how-to-cancel-stella-manifest-app/): Official cancellation, refund, and pricing guide.
+
+## Guías en Español
+
+- [Índice de guías (ES)](https://decretalo.app/es/guias/): Biblioteca completa en español sobre audio subliminal, frecuencias y voz propia.
+- [Escuchar afirmaciones al despertar con ondas Theta](https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/): Los primeros 20 minutos hipnopómpicos (Theta 6 Hz y Alpha 10 Hz), altavoz sin audífonos y guiones listos para grabar.
+- [Cómo hacer audios subliminales con tu propia voz](https://decretalo.app/es/guias/como-hacer-subliminales-con-tu-voz/): Paso a paso con guión limpio, nivel -16 a -22 dB y frecuencias cerebrales.
+- [Hacer audios subliminales en iPhone sin CapCut](https://decretalo.app/es/guias/hacer-audios-subliminales-iphone-capcut/): Flujo nativo gratis con Notas de Voz + GarageBand frente a render limpio a 48 kHz.
+- [Subliminales silenciosos y ultrasónicos (17.5 kHz)](https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/): Por qué YouTube y MP3 recortan altas frecuencias y cómo preservarlas a 48 kHz.
+- [Tonos isocrónicos vs. ondas binaurales sin audífonos](https://decretalo.app/es/guias/tonos-isocronicos-vs-binaurales-subliminales/): Diferencia acústica y configuración nocturna por altavoz.
+- [Ondas binaurales e isocrónicas: 4 mitos y verdad](https://decretalo.app/es/guias/mitos-ondas-binaurales-vs-isocronicas/): Evidencia, volumen seguro y errores comunes.
+- [Escuchar subliminales sin audífonos al dormir](https://decretalo.app/es/guias/escuchar-subliminales-sin-audifonos-dormir/): Distancia, volumen nocturno, Modo Avión y tonos isocrónicos Delta/Theta.
+- [Voz propia vs. voz IA en subliminales](https://decretalo.app/es/guias/voz-propia-vs-voz-ia-afirmaciones-subliminales/): Efecto de autorreferencia, regla de pronombres y flujo híbrido.
+- [Ciencia de escuchar tu propia voz](https://decretalo.app/es/guias/ciencia-escuchar-tu-propia-voz/): Procesamiento cognitivo y cómo superar el rechazo inicial a oírte grabado.
+- [Guión de manifestación del Yo Futuro](https://decretalo.app/es/guias/guion-manifestacion-yo-futuro/): Estructura sensorial en primera persona lista para grabar.
+- [Audio en bucle para SATS de Neville Goddard](https://decretalo.app/es/guias/sats-neville-goddard-audio-bucle/): Escenas breves de 15 segundos con pausas y ondas Theta/Delta.
+- [Audios de autoconcepto con voz propia](https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/): Frases creíbles sin rechazo mental para día y noche.
+- [Afirmaciones robóticas en audio en bucle](https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/): Repetición neutra con pausas para Alpha y Theta/Delta.
+- [Afirmaciones aceleradas y subliminales (1x–32x)](https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/): Tempo vs. pitch y elección de velocidad según objetivo.

@@ -34,6 +34,18 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://decretalo.app/#organization",
+            "name": "Decrétalo",
+            "url": "https://decretalo.app/",
+            "logo": "https://decretalo.app/assets/decretalo-logo.png",
+            "email": "decretalo26@gmail.com",
+            "sameAs": [
+              "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",
+              "https://play.google.com/store/apps/details?id=com.decretalo.app"
+            ]
+          },
+          {
             "@type": "SoftwareApplication",
             "name": "Decrétalo",
             "alternateName": ["Decrétalo: audios subliminales", "Subliminal Maker - Decrétalo"],
@@ -41,7 +53,12 @@
             "operatingSystem": "iOS, Android",
             "inLanguage": ["es", "en"],
             "url": "https://decretalo.app/",
+            "publisher": { "@id": "https://decretalo.app/#organization" },
             "downloadUrl": [
+              "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",
+              "https://play.google.com/store/apps/details?id=com.decretalo.app"
+            ],
+            "sameAs": [
               "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",
               "https://play.google.com/store/apps/details?id=com.decretalo.app"
             ],
@@ -85,7 +102,7 @@
                 "name": "¿Por qué Decrétalo renderiza los subliminales ultrasónicos a 48 kHz y 256 kbps?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "La compresión agresiva de YouTube o MP3 de bajo bitrate suele recortar frecuencias por encima de 16 kHz, destruyendo los subliminales silenciosos. Renderizar en un solo paso a 48 kHz / 256 kbps AAC preserva las portadoras ultrasónicas de 16 kHz, 16 kHz y 17.5 kHz."
+                  "text": "La compresión agresiva de YouTube o MP3 de bajo bitrate suele recortar frecuencias por encima de 16 kHz, destruyendo los subliminales silenciosos. Renderizar en un solo paso a 48 kHz / 256 kbps AAC preserva las portadoras ultrasónicas de 16 kHz y 17.5 kHz."
                 }
               }
             ]
@@ -379,7 +396,7 @@
             <article class="step-card">
               <div class="step-num">03 / MEZCLA</div>
               <h3>Ajusta música, frecuencias y modo subliminal</h3>
-              <p>Elige música de fondo, velocidad de repetición (1x a 32x), ondas Delta/Theta/Alpha (binaurales o isocrónicas) o portadora ultrasónica de hasta 19 kHz, y ponlo en bucle.</p>
+              <p>Elige música de fondo, velocidad de repetición (1x a 32x), ondas Delta/Theta/Alpha (binaurales o isocrónicas) o portadora ultrasónica de 16 o 17.5 kHz, y ponlo en bucle.</p>
             </article>
           </div>
         </div>
