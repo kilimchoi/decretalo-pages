@@ -935,9 +935,326 @@
     });
   }
 
+  function initGuideHubFilters() {
+    const hub = document.querySelector("[data-hub-root]");
+    if (!hub) return;
+
+    const buttons = Array.from(hub.querySelectorAll("[data-hub-filter]"));
+    const sections = Array.from(hub.querySelectorAll("[data-hub-section]"));
+    const cards = Array.from(hub.querySelectorAll("[data-hub-cat]"));
+    const countEl = hub.querySelector("[data-hub-count]");
+    if (!buttons.length || !cards.length) return;
+
+    const lang = getPageLang();
+
+    function applyFilter(filterKey) {
+      let visibleTotal = 0;
+      const isAll = filterKey === "all";
+
+      cards.forEach((card) => {
+        const cats = (card.getAttribute("data-hub-cat") || "").split(/\s+/);
+        const match = isAll || cats.includes(filterKey);
+        card.hidden = !match;
+        if (match) visibleTotal++;
+      });
+
+      sections.forEach((section) => {
+        const sectionCards = Array.from(
+          section.querySelectorAll("[data-hub-cat]")
+        );
+        const hasVisible = sectionCards.some((card) => !card.hidden);
+        section.hidden = !hasVisible;
+        section.classList.toggle("is-filtered", !isAll);
+      });
+
+      buttons.forEach((btn) => {
+        btn.setAttribute(
+          "aria-pressed",
+          btn.getAttribute("data-hub-filter") === filterKey ? "true" : "false"
+        );
+      });
+
+      if (countEl) {
+        countEl.textContent =
+          lang === "en"
+            ? `${visibleTotal} ${visibleTotal === 1 ? "resource" : "resources"}`
+            : `${visibleTotal} ${visibleTotal === 1 ? "recurso" : "recursos"}`;
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFilter(btn.getAttribute("data-hub-filter") || "all");
+      });
+    });
+
+    applyFilter("all");
+  }
+
+  function initArticleReadingEnhancements() {
+    if (typeof document.createElement !== "function") return;
+    const shell = document.querySelector(".article-shell");
+    const article = shell?.querySelector("article");
+    if (!shell || !article) return;
+
+    const lang = getPageLang();
+    const rootPrefix = document.body?.dataset?.rootPrefix || "../../../";
+
+    // 1) Subtle top reading progress hairline inside sticky header
+    const header = document.querySelector(".site-header");
+    let progressBar = null;
+    if (header && typeof header.appendChild === "function") {
+      const wrap = document.createElement("div");
+      wrap.className = "read-progress";
+      wrap.setAttribute("aria-hidden", "true");
+      progressBar = document.createElement("span");
+      wrap.appendChild(progressBar);
+      header.appendChild(wrap);
+
+      let ticking = false;
+      const updateProgress = () => {
+        ticking = false;
+        const max = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const ratio = Math.max(0, Math.min(1, (window.scrollY || 0) / max));
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          if (typeof window.requestAnimationFrame === "function") {
+            window.requestAnimationFrame(updateProgress);
+          } else {
+            updateProgress();
+          }
+        }
+      };
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      updateProgress();
+    }
+
+    // 2) Auto-generated "On this page" TOC rail (desktop) + collapsible (mobile)
+    const prose = article.querySelector(".prose");
+    const headings = prose
+      ? Array.from(prose.querySelectorAll("h2")).filter(
+          (h) => h.textContent && h.textContent.trim().length > 0
+        )
+      : [];
+
+    if (headings.length >= 3) {
+      const usedIds = new Set();
+      const slugify = (text) =>
+        text
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 48) || "section";
+
+      const items = headings.map((h, idx) => {
+        let id = h.id;
+        if (!id) {
+          const base = slugify(h.textContent.trim());
+          id = base;
+          let n = 2;
+          while (usedIds.has(id) || document.getElementById?.(id)) {
+            id = `${base}-${n++}`;
+          }
+          h.id = id;
+        }
+        usedIds.add(id);
+        return { id, label: h.textContent.trim(), heading: h, idx };
+      });
+
+      const tocTitle = lang === "en" ? "On this page" : "En esta guía";
+      const downloadHref = `${rootPrefix}${lang === "en" ? "download/" : "descargar/"}`;
+
+      const aside = document.createElement("aside");
+      aside.className = "article-toc";
+      aside.setAttribute("aria-label", tocTitle);
+
+      const listHtml = items
+        .map(
+          (it, idx) =>
+            `<li><a href="#${it.id}"${idx === 0 ? ' class="is-active"' : ""}>${it.label
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")}</a></li>`
+        )
+        .join("");
+
+      const ctaTitle =
+        lang === "en" ? "Build it in Decrétalo" : "Ármalo en Decrétalo";
+      const ctaBody =
+        lang === "en"
+          ? "Record your voice, add 48 kHz tones, and loop ad-free overnight."
+          : "Graba tu voz, suma ondas a 48 kHz y escúchalo en bucle sin anuncios.";
+      const ctaLabel =
+        lang === "en" ? "Download app" : "Descargar app";
+
+      aside.innerHTML = `
+        <div class="article-toc-inner">
+          <p class="article-toc-title">${tocTitle}</p>
+          <ul class="article-toc-list">${listHtml}</ul>
+          <div class="article-toc-cta">
+            <strong>${ctaTitle}</strong>
+            <p>${ctaBody}</p>
+            <a class="button primary" href="${downloadHref}">${ctaLabel}</a>
+          </div>
+        </div>
+      `;
+
+      const anchorBefore =
+        article.querySelector(".tldr-box") || article.querySelector(".article-header");
+      if (anchorBefore?.parentNode) {
+        anchorBefore.parentNode.insertBefore(aside, anchorBefore.nextSibling);
+      }
+
+      // Compute exact CSS grid rows so sticky TOC always ends cleanly above "Keep reading"
+      const col1Children = Array.from(article.children).filter(
+        (el) =>
+          !el.classList.contains("article-toc") &&
+          !el.classList.contains("article-toc-mobile") &&
+          !el.classList.contains("related-guides") &&
+          !(el.classList.contains("section-tight") && el.classList.contains("section-bordered"))
+      );
+      const endRow = 2 + Math.max(1, col1Children.length);
+      aside.style.gridRow = `2 / ${endRow}`;
+      const relatedSection =
+        article.querySelector(":scope > .related-guides") ||
+        article.querySelector(":scope > .section-tight.section-bordered");
+      if (relatedSection) {
+        relatedSection.style.gridRow = String(endRow);
+      }
+
+      if (items.length >= 4 && anchorBefore?.parentNode) {
+        const mobileToc = document.createElement("details");
+        mobileToc.className = "article-toc-mobile";
+        const mobileListHtml = listHtml.replace(' class="is-active"', "");
+        mobileToc.innerHTML = `
+          <summary>${tocTitle}</summary>
+          <ol>${mobileListHtml}</ol>
+        `;
+        mobileToc.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileToc.open = false;
+          });
+        });
+        aside.parentNode.insertBefore(mobileToc, aside.nextSibling);
+      }
+
+      const tocLinks = Array.from(aside.querySelectorAll("a"));
+      if ("IntersectionObserver" in window && tocLinks.length) {
+        const setActive = (activeId) => {
+          tocLinks.forEach((a) => {
+            a.classList.toggle(
+              "is-active",
+              a.getAttribute("href") === `#${activeId}`
+            );
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-14% 0px -68% 0px", threshold: 0.01 }
+        );
+
+        items.forEach((it) => observer.observe(it.heading));
+      }
+    }
+
+    // 3) Copy-script action button on every .quote-script cue card
+    const quotes = Array.from(article.querySelectorAll(".quote-script"));
+    const copyLabel = lang === "en" ? "Copy" : "Copiar";
+    const copiedLabel = lang === "en" ? "Copied" : "Copiado";
+    const copyIcon =
+      '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2H3.5A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const checkIcon =
+      '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    quotes.forEach((block) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quote-copy-btn";
+      btn.setAttribute(
+        "aria-label",
+        lang === "en" ? "Copy script text" : "Copiar texto del guion"
+      );
+      btn.innerHTML = `${copyIcon}<span>${copyLabel}</span>`;
+      block.classList.add("has-copy");
+      block.appendChild(btn);
+
+      let resetTimer = null;
+      btn.addEventListener("click", async () => {
+        const clone = block.cloneNode(true);
+        clone.querySelector(".quote-copy-btn")?.remove();
+        // Strip leading header label so user pastes only spoken lines
+        const firstStrong = clone.querySelector(":scope > strong:first-child");
+        if (firstStrong) firstStrong.remove();
+        const firstP = clone.querySelector(":scope > p:first-child");
+        if (firstP && firstP.querySelector("strong") && clone.querySelectorAll("p").length > 1) {
+          firstP.remove();
+        }
+        const text = (clone.innerText || clone.textContent || "")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+
+        let copied = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            copied = true;
+          } catch {
+            copied = false;
+          }
+          ta.remove();
+        }
+
+        if (copied) {
+          btn.classList.add("is-copied");
+          btn.innerHTML = `${checkIcon}<span>${copiedLabel}</span>`;
+          if (resetTimer) window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(() => {
+            btn.classList.remove("is-copied");
+            btn.innerHTML = `${copyIcon}<span>${copyLabel}</span>`;
+          }, 1800);
+        }
+      });
+    });
+  }
+
   decorateStoreLinks();
   initMobileNav();
   initStickyMobileBar();
   initStudioPreview();
+  initGuideHubFilters();
+  initArticleReadingEnhancements();
   initMetaPixel();
 })();
