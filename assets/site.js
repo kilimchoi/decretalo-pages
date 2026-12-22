@@ -3,7 +3,7 @@
 
   // Optional: set your App Store Connect Provider Token (pt) here when ready
   // to enable Apple App Analytics campaign grouping alongside ct=web_<campaign>.
-  const APPLE_PROVIDER_TOKEN = "";
+  const APPLE_PROVIDER_TOKEN = "120254183";
 
   const STORE_BASES = {
     iosEs: "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",

@@ -148,7 +148,7 @@ test("site.js decorates iOS and Android store links with campaign attribution", 
 
   assert.match(
     iosLink.attrs.href,
-    /^https:\/\/apps\.apple\.com\/us\/app\/.*\?ct=web_home_en_hero&mt=8$/
+    /^https:\/\/apps\.apple\.com\/us\/app\/.*\?pt=120254183&ct=web_home_en_hero&mt=8$/
   );
   assert.match(
     androidLink.attrs.href,
