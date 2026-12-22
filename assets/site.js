@@ -4,6 +4,7 @@
   // Optional: set your App Store Connect Provider Token (pt) here when ready
   // to enable Apple App Analytics campaign grouping alongside ct=web_<campaign>.
   const APPLE_PROVIDER_TOKEN = "120254183";
+  const META_PIXEL_ID = "1172291608527194";
 
   const STORE_BASES = {
     iosEs: "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",
@@ -874,8 +875,69 @@
     startIfAllowed();
   }
 
+  function initMetaPixel() {
+    const hostname = String(window.location?.hostname || "").toLowerCase();
+    const isProdHost =
+      hostname === "decretalo.app" || hostname === "www.decretalo.app";
+    if (!isProdHost || typeof document.createElement !== "function") return;
+
+    if (typeof window.fbq !== "function") {
+      const fbq = function () {
+        if (fbq.callMethod) {
+          fbq.callMethod.apply(fbq, arguments);
+        } else {
+          fbq.queue.push(arguments);
+        }
+      };
+      if (!window._fbq) window._fbq = fbq;
+      fbq.push = fbq;
+      fbq.loaded = true;
+      fbq.version = "2.0";
+      fbq.queue = [];
+      window.fbq = fbq;
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://connect.facebook.net/en_US/fbevents.js";
+      const firstScript = document.getElementsByTagName?.("script")?.[0];
+      if (firstScript?.parentNode) {
+        firstScript.parentNode.insertBefore(script, firstScript);
+      } else {
+        (document.head || document.body)?.appendChild?.(script);
+      }
+    }
+
+    window.fbq("init", META_PIXEL_ID);
+    window.fbq("track", "PageView");
+
+    document.addEventListener("click", (event) => {
+      const link = event?.target?.closest?.("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      const isIos = href.includes("apps.apple.com");
+      const isAndroid = href.includes("play.google.com");
+      if (!isIos && !isAndroid) return;
+
+      let campaign = link.getAttribute("data-campaign");
+      if (!campaign) {
+        const match = href.match(/[?&]ct=web_([^&]+)/);
+        campaign = match
+          ? decodeURIComponent(match[1])
+          : document.body?.dataset?.campaign || "site";
+      }
+
+      window.fbq("trackCustom", isIos ? "AppStoreClick" : "GooglePlayClick", {
+        store: isIos ? "ios" : "android",
+        campaign,
+        lang: getPageLang(),
+        page_path: window.location?.pathname || "/",
+      });
+    });
+  }
+
   decorateStoreLinks();
   initMobileNav();
   initStickyMobileBar();
   initStudioPreview();
+  initMetaPixel();
 })();

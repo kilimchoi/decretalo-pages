@@ -156,6 +156,123 @@ test("site.js decorates iOS and Android store links with campaign attribution", 
   );
 });
 
+test("site.js loads Meta Pixel only on decretalo.app and tracks outbound store clicks", () => {
+  const siteScript = fs.readFileSync(path.join(ROOT, "assets", "site.js"), "utf8");
+
+  function runWithHost(hostname, pathname = "/descargar/", lang = "es") {
+    const scriptsInserted = [];
+    const docListeners = {};
+    const document = {
+      documentElement: { lang },
+      body: { dataset: { campaign: "download_es", noSticky: "true" } },
+      head: {
+        appendChild(node) {
+          scriptsInserted.push(node);
+        },
+      },
+      createElement(tag) {
+        return { tag, async: false, src: "" };
+      },
+      getElementsByTagName() {
+        return [];
+      },
+      querySelector() {
+        return null;
+      },
+      querySelectorAll() {
+        return [];
+      },
+      addEventListener(type, fn) {
+        docListeners[type] = fn;
+      },
+    };
+    const win = {
+      location: { hostname, pathname },
+      addEventListener() {},
+      matchMedia: () => ({ matches: false }),
+    };
+
+    vm.runInNewContext(siteScript, {
+      URLSearchParams,
+      encodeURIComponent,
+      decodeURIComponent,
+      document,
+      navigator: { userAgent: "Mozilla/5.0" },
+      window: win,
+    });
+
+    return { win, scriptsInserted, docListeners };
+  }
+
+  const localRun = runWithHost("localhost");
+  assert.equal(localRun.scriptsInserted.length, 0, "must not load Meta Pixel on localhost");
+  assert.equal(localRun.win.fbq, undefined, "must not define fbq on localhost");
+
+  const prodRun = runWithHost("decretalo.app", "/descargar/", "es");
+  assert.equal(prodRun.scriptsInserted.length, 1);
+  assert.equal(
+    prodRun.scriptsInserted[0].src,
+    "https://connect.facebook.net/en_US/fbevents.js"
+  );
+  assert.equal(prodRun.scriptsInserted[0].async, true);
+  assert.equal(prodRun.win.fbq.queue.length, 2);
+  assert.deepEqual(Array.from(prodRun.win.fbq.queue[0]), ["init", "1172291608527194"]);
+  assert.deepEqual(Array.from(prodRun.win.fbq.queue[1]), ["track", "PageView"]);
+
+  const iosLink = {
+    getAttribute(name) {
+      if (name === "href") {
+        return "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425?pt=120254183&ct=web_download_es&mt=8";
+      }
+      if (name === "data-campaign") return "download_es";
+      return null;
+    },
+  };
+  prodRun.docListeners.click({
+    target: {
+      closest(sel) {
+        return sel === "a[href]" ? iosLink : null;
+      },
+    },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(Array.from(prodRun.win.fbq.queue[2]))), [
+    "trackCustom",
+    "AppStoreClick",
+    {
+      store: "ios",
+      campaign: "download_es",
+      lang: "es",
+      page_path: "/descargar/",
+    },
+  ]);
+
+  const stickyAndroidLink = {
+    getAttribute(name) {
+      if (name === "href") {
+        return "https://play.google.com/store/apps/details?id=com.decretalo.app&referrer=utm_source%3Ddecretalo_web";
+      }
+      return null;
+    },
+  };
+  prodRun.docListeners.click({
+    target: {
+      closest(sel) {
+        return sel === "a[href]" ? stickyAndroidLink : null;
+      },
+    },
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(Array.from(prodRun.win.fbq.queue[3]))), [
+    "trackCustom",
+    "GooglePlayClick",
+    {
+      store: "android",
+      campaign: "download_es",
+      lang: "es",
+      page_path: "/descargar/",
+    },
+  ]);
+});
+
 test("generator.js renders personalized Spanish and English scripts across goals and styles", () => {
   const genScript = fs.readFileSync(path.join(ROOT, "assets", "generator.js"), "utf8");
 
