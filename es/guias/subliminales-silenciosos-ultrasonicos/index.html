@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0718">
     <title>Subliminales silenciosos y ultrasónicos (17.5 kHz) | Decrétalo</title>
-    <meta name="description" content="Cómo funcionan los subliminales silenciosos SSB a 16 y 17.5 kHz, por qué YouTube los recorta cerca de 16 kHz y por qué renderizar a 48 kHz / 256 kbps.">
+    <meta name="description" content="Subliminales silenciosos SSB a 16 y 17.5 kHz: cómo afectan AAC, Opus y MP3 a las frecuencias altas, qué dice la evidencia y el render a 48 kHz / 256 kbps.">
     <link rel="canonical" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
     <link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
     <link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
@@ -13,7 +13,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Decrétalo">
     <meta property="og:title" content="Subliminales silenciosos y ultrasónicos (17.5 kHz): guía técnica | Decrétalo">
-    <meta property="og:description" content="La verdad técnica sobre portadoras de 17.5 kHz, límites de Nyquist, compresión de YouTube y render directo a 48 kHz / 256 kbps.">
+    <meta property="og:description" content="Portadoras de 16 y 17.5 kHz SSB, límites de Nyquist, qué hacen realmente Opus/AAC/MP3, qué dice la evidencia y render directo a 48 kHz / 256 kbps.">
     <meta property="og:url" content="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
     <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -28,10 +28,10 @@
         "@graph": [
           {
             "@type": "Article",
-            "headline": "Subliminales silenciosos y ultrasónicos (17.5 kHz): por qué YouTube los destruye y cómo crearlos bien",
+            "headline": "Subliminales silenciosos y ultrasónicos (17.5 kHz): compresión, evidencia y cómo exportarlos bien",
             "inLanguage": "es",
             "datePublished": "2026-12-16",
-            "dateModified": "2026-12-16",
+            "dateModified": "2026-12-22",
             "author": { "@type": "Organization", "name": "Equipo de Decrétalo" },
             "publisher": { "@type": "Organization", "name": "Decrétalo" }
           },
@@ -43,15 +43,23 @@
                 "name": "¿Los subliminales silenciosos en YouTube realmente conservan los 17.5 kHz?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "En la mayoría de los casos no. La compresión psicoacústica de streaming y los convertidores de YouTube a MP3 aplican filtros pasa-bajos cerca de 16 kHz, eliminando o degradando severamente la banda ultrasónica donde se modula la voz."
+                  "text": "Depende del formato, pero la señal casi siempre se degrada. El flujo Opus 251 de YouTube (48 kHz) puede llegar hasta ~20 kHz, aunque su recodificación y el enmascaramiento perceptual suelen atenuar o distorsionar tonos ultrasónicos muy bajos. El flujo AAC 140 (44.1 kHz) suele caer entre 16 y 18 kHz, y los convertidores a MP3 de 128 kbps aplican un corte brusco cerca de 15–16 kHz."
                 }
               },
               {
                 "@type": "Question",
-                "name": "¿Por qué usar 48 kHz / 256 kbps AAC con 16 o 17.5 kHz (y no 19 kHz)?",
+                "name": "¿Por qué usar 48 kHz / 256 kbps AAC-LC con 16 o 17.5 kHz (y no 19 kHz)?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Con 48 kHz (Nyquist de 24 kHz) y 256 kbps AAC los parciales tonales sobreviven hasta ~20.5 kHz en un solo paso. Eso deja 4,250 Hz de voz en 16 kHz y 2,750 Hz en 17.5 kHz, mientras que 19 kHz solo deja 1,250 Hz (insuficiente para habla inteligible)."
+                  "text": "A 48 kHz (Nyquist de 24 kHz) y 256 kbps AAC-LC, los parciales tonales de la voz sobreviven hasta ~20.5 kHz en una sola pasada (más arriba que una prueba de ruido blanco). Restando 250 Hz de margen de guarda, quedan 4,250 Hz de ancho de banda sobre 16 kHz y 2,750 Hz sobre 17.5 kHz. En cambio, 19 kHz solo deja 1,250 Hz, muy por debajo del mínimo de 2,400 Hz que exige Decrétalo para conservar un habla inteligible."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Está demostrado que el cerebro entiende voz ultrasónica por aire?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No hay evidencia clínica sólida de que el habla ultrasónica transmitida por aire (16–17.5 kHz) sea descifrada de forma subconsciente como lenguaje. La investigación clásica revisada por pares (como Lenhardt et al., 1991 en Science) demostró percepción del habla ultrasónica usando conducción ósea directa al cráneo, no altavoces ni audífonos comunes. Por eso Decrétalo ofrece el modo ultrasónico como una opción experimental y recomienda la mezcla audible con tu propia voz si buscas escuchar tus frases de forma directa."
                 }
               }
             ]
@@ -94,67 +102,79 @@
       <article>
         <header class="article-header">
           <p class="eyebrow">Audio DSP · Guía técnica</p>
-          <h1>Subliminales silenciosos y ultrasónicos (17.5 kHz): por qué YouTube los arruina y cómo hacerlos bien</h1>
-          <p class="lead">Casi nadie habla del problema real de los subliminales silenciosos: la compresión de audio. Aquí tienes la explicación clara sobre frecuencias de muestreo, bitrates y cómo conservar una portadora real de 16 a 19 kHz.</p>
+          <h1>Subliminales silenciosos y ultrasónicos (17.5 kHz): compresión, evidencia y cómo exportarlos bien</h1>
+          <p class="lead">Casi nadie explica con rigor el límite técnico de los subliminales silenciosos: la compresión de audio (y qué dice realmente la ciencia sobre si el cerebro descifra o no esa señal). Aquí vemos cómo juegan la frecuencia de muestreo, el bitrate y por qué conservamos 16 o 17.5 kHz pero rechazamos 19 kHz.</p>
           <div class="article-meta">
-            <span>Actualizado: 16 de diciembre de 2026</span>
-            <span>Lectura: 6 min</span>
+            <span>Actualizado: 22 de diciembre de 2026</span>
+            <span>Lectura: 7 min</span>
           </div>
         </header>
 
         <div class="tldr-box">
           <div class="tldr-label">En pocas palabras</div>
-          <p>Un <strong>subliminal ultrasónico</strong> traslada tu voz mediante modulación de banda lateral única superior (SSB) a una portadora alta (en Decrétalo, <strong>16 kHz o 17.5 kHz</strong>). Los MP3 de 128–160 kbps y el streaming recortan cerca de los <strong>16 kHz</strong>, borrando la voz modulada. Para conservarla intacta, debe renderizarse en una sola pasada a <strong>48 kHz y 256 kbps AAC</strong> (o WAV sin pérdida).</p>
+          <p>Un <strong>subliminal ultrasónico</strong> (formato opcional y experimental frente al enmascarado audible) sube tu voz mediante modulación de banda lateral única superior (SSB) sobre una portadora alta (en Decrétalo, <strong>16 kHz o 17.5 kHz</strong>). Los MP3 de 128 kbps suelen cortar cerca de <strong>15–16 kHz</strong>, AAC 140 cae entre <strong>16 y 18 kHz</strong>, y aunque Opus 251 en YouTube llega a ~20 kHz, la recodificación perceptual degrada portadoras muy bajas. Para conservar los parciales tonales de esa banda, conviene renderizar en una sola pasada a <strong>48 kHz / 256 kbps AAC-LC</strong> (o usar WAV/FLAC sin pérdida).</p>
         </div>
 
         <figure class="diagram-card">
-          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Comparación del espectro de frecuencias entre MP3/YouTube a 160 kbps y Decrétalo a 48 kHz y 256 kbps">
+          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Comparación proporcional del espectro de frecuencias entre MP3 de 128 kbps (corte ~16 kHz) y Decrétalo a 48 kHz / 256 kbps AAC-LC (hasta ~20.5 kHz)">
             <rect x="0" y="0" width="740" height="230" rx="12" fill="#0b0718"/>
-            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">Espectro retenido tras la codificación (0 Hz → 24 kHz)</text>
+            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">Espectro retenido al comprimir (escala lineal 0 → 24 kHz)</text>
             <line x1="24" y1="186" x2="716" y2="186" stroke="rgba(247,243,238,0.16)" stroke-width="1"/>
-            <!-- Frequency ticks -->
-            <text x="24" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">0 kHz</text>
-            <text x="250" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">8 kHz</text>
-            <text x="466" y="206" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 kHz</text>
-            <text x="524" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">17.5 kHz</text>
-            <text x="615" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">20.5 kHz</text>
-            <text x="688" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">24 kHz</text>
-            <!-- Row 1: Standard MP3 / YouTube -->
-            <text x="24" y="68" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">MP3 / Streaming típico (44.1 kHz · 128–160 kbps)</text>
-            <rect x="24" y="78" width="445" height="24" rx="6" fill="rgba(182,174,201,0.22)"/>
-            <rect x="469" y="78" width="247" height="24" rx="6" fill="rgba(229,72,77,0.12)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
-            <text x="480" y="94" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Recorte pasa-bajos (~16 kHz): portadora eliminada</text>
-            <!-- Row 2: Decretalo 48 kHz / 256 kbps -->
-            <text x="24" y="134" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo (48 kHz · 256 kbps AAC · paso único)</text>
-            <rect x="24" y="144" width="596" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
-            <rect x="469" y="144" width="151" height="24" rx="4" fill="#F4B844"/>
-            <text x="478" y="160" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="700">16 y 17.5 kHz SSB</text>
+            <!-- Frequency ticks: 1 kHz = 692/24 = 28.833 px; origin x=24 -->
+            <text x="24" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="10.5">0 kHz</text>
+            <text x="243" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="10.5">8 kHz</text>
+            <text x="470" y="206" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600">16</text>
+            <text x="515" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600">17.5</text>
+            <text x="564" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="10.5">19</text>
+            <text x="601" y="206" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600">20.5</text>
+            <text x="684" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="10.5">24 kHz</text>
+            <!-- Tick marks -->
+            <line x1="485" y1="180" x2="485" y2="191" stroke="#E5484D" stroke-width="1"/>
+            <line x1="529" y1="180" x2="529" y2="191" stroke="#F4B844" stroke-width="1"/>
+            <line x1="572" y1="180" x2="572" y2="191" stroke="#9289A8" stroke-width="1"/>
+            <line x1="615" y1="180" x2="615" y2="191" stroke="#F4B844" stroke-width="1"/>
+            <!-- Row 1: MP3 128 kbps -->
+            <text x="24" y="68" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">MP3 128 kbps (44.1 kHz · corte pasa-bajos típico ~15–16 kHz)</text>
+            <rect x="24" y="78" width="461" height="24" rx="6" fill="rgba(182,174,201,0.22)"/>
+            <rect x="485" y="78" width="231" height="24" rx="6" fill="rgba(229,72,77,0.12)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
+            <text x="495" y="94" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600">Corte ~16 kHz: pierde la banda</text>
+            <!-- Row 2: Decretalo 48 kHz / 256 kbps AAC-LC -->
+            <text x="24" y="134" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo (48 kHz · 256 kbps AAC-LC · una sola pasada)</text>
+            <rect x="24" y="144" width="591" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
+            <rect x="485" y="144" width="123" height="24" rx="4" fill="#F4B844"/>
+            <text x="493" y="160" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="700">16–20.25 kHz SSB</text>
+            <line x1="572" y1="142" x2="572" y2="170" stroke="rgba(20,11,41,0.45)" stroke-width="1" stroke-dasharray="2 2"/>
+            <text x="622" y="153" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="9.5">~20.5 kHz</text>
+            <text x="622" y="165" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="9">(útil: 20.25 kHz)</text>
           </svg>
-          <figcaption>A 48 kHz / 256 kbps AAC en una sola pasada, los parciales tonales modulados sobreviven hasta ~20.5 kHz: 4,250 Hz de voz sobre 16 kHz y 2,750 Hz sobre 17.5 kHz (19 kHz solo deja 1,250 Hz, debajo del mínimo inteligible).</figcaption>
+          <figcaption>A 48 kHz / 256 kbps AAC-LC en una sola pasada, los parciales tonales de la voz sobreviven hasta ~20.5 kHz. Con 250 Hz de margen de guarda (techo útil: 20.25 kHz), 16 kHz deja 4,250 Hz de ancho de banda y 17.5 kHz deja 2,750 Hz; en cambio, 19 kHz solo deja 1,250 Hz.</figcaption>
         </figure>
 
         <div class="prose">
           <h2>Qué es exactamente un subliminal silencioso (y en qué se diferencia del enmascarado)</h2>
           <p>En la comunidad hispana se suele llamar “subliminal silencioso” a dos técnicas distintas:</p>
           <ol>
-            <li><strong>Subliminal enmascarado (audible muy bajo):</strong> tu voz permanece en frecuencias normales del habla, pero atenuada entre -16 dB y -22 dB debajo de lluvia, música ambiental o ruido marrón.</li>
-            <li><strong>Subliminal ultrasónico (banda lateral única superior / SSB):</strong> la voz se filtra y se modula sobre una portadora alta (<strong>16 kHz o 17.5 kHz</strong>) sin derramar una banda inferior audible como ocurriría en AM simple.</li>
+            <li><strong>Subliminal enmascarado (audible bajo):</strong> tu voz sigue en las frecuencias normales del habla, solo que con atenuación fija debajo de lluvia, música ambiental o ruido marrón (por ejemplo, de <code>-14 dB</code> a <code>-22 dB</code>; Decrétalo permite ajustar de <code>0</code> a <code>-22 dB</code> en pasos de <code>0.5 dB</code>).</li>
+            <li><strong>Subliminal ultrasónico (banda lateral única superior / SSB):</strong> la voz se comprime en tiempo preservando el tono (<code>1x</code> a <code>32x</code>), se filtra pasa-bajos y se monta sobre una portadora alta (<strong>16 kHz o 17.5 kHz</strong>). Al usar SSB superior en lugar de AM simple, se evita generar una banda lateral inferior en la zona audible de <code>12–16 kHz</code> (que sonaría como un siseo o pitido molesto para muchas personas).</li>
           </ol>
 
           <h2>Los 3 errores técnicos que arruinan un subliminal ultrasónico</h2>
-          <h3>1. Subirlo a YouTube o bajarlo con un convertidor a MP3</h3>
-          <p>Los códecs con pérdida como MP3 de bajo bitrate o el streaming comprimido están diseñados con modelos psicoacústicos: asumen que las frecuencias por encima de 16 kHz casi no las oímos y las eliminan para ahorrar datos. Si bajas un subliminal silencioso de YouTube en MP3, probablemente estés escuchando silencio vacío o puro ruido de compresión.</p>
+          <h3>1. No distinguir cómo comprimen Opus, AAC y MP3</h3>
+          <p>No todos los códecs con pérdida aplican el mismo corte: el <strong>MP3 de 128 kbps</strong> aplica un filtro pasa-bajos brusco cerca de <code>15–16 kHz</code> (MP3 320 kbps conserva hasta ~19.5–20.5 kHz). En YouTube, el flujo <strong>AAC 140</strong> (44.1 kHz / ~128 kbps) suele caer entre <code>16 y 18 kHz</code>. Y aunque el flujo principal <strong>Opus 251</strong> (48 kHz / ~128–160 kbps VBR) alcanza ~20 kHz con música plena, su recodificación y el enmascaramiento psicoacústico tienden a atenuar o distorsionar tonos ultrasónicos muy bajos o en “silencio”. Por eso bajar un subliminal silencioso de YouTube en MP3 de bajo bitrate suele destruir esa banda.</p>
 
-          <h3>2. Mezclar sin margen superior suficiente (y por qué se rechaza 19 kHz)</h3>
-          <p>A <code>48 kHz / 256 kbps AAC</code> el techo práctico medido ronda <code>20.5 kHz</code> (con 250 Hz de resguardo). Eso deja <code>4,250 Hz</code> de voz sobre <strong>16 kHz</strong> y <code>2,750 Hz</code> sobre <strong>17.5 kHz</strong>. En cambio, <strong>19 kHz</strong> solo deja <code>1,250 Hz</code> —por debajo del umbral telefónico de 2,400 Hz—, razón por la que el motor de Decrétalo rechaza renderizar 19 kHz para no exportar audio vacío.</p>
+          <h3>2. Quedarse sin margen arriba (y por qué rechazamos 19 kHz)</h3>
+          <p>A <code>48 kHz</code> (límite de Nyquist: <code>24 kHz</code>) y <code>256 kbps AAC-LC</code>, los parciales tonales de la voz sobreviven hasta cerca de <code>20.5 kHz</code> en una sola pasada (más arriba que una prueba de ruido blanco). Restando un margen de guarda de <code>250 Hz</code> (techo útil de <code>20.25 kHz</code>), quedan <code>4,250 Hz</code> de ancho de banda sobre <strong>16 kHz</strong> y <code>2,750 Hz</code> sobre <strong>17.5 kHz</strong>. En cambio, <strong>19 kHz</strong> solo deja <code>1,250 Hz</code>, muy por debajo del mínimo de <code>2,400 Hz</code> que exige Decrétalo para mantener habla inteligible (como referencia, una llamada telefónica tradicional abarca de 300 a 3,400 Hz, es decir, <code>3,100 Hz</code>). Por eso el motor rechaza 19 kHz con un error de configuración en lugar de exportar un habla recortada e ininteligible.</p>
 
-          <h3>3. Recodificar el audio dos veces</h3>
-          <p>Muchas apps mezclan el subliminal en el teléfono y luego lo vuelven a comprimir al subirlo o exportarlo. Esa segunda compresión destruye la señal ultrasónica. En <strong>Decrétalo</strong>, la modulación SSB (<code>16 kHz</code> o <code>17.5 kHz</code>) ocurre en el mismo paso de renderizado final a 48 kHz / 256 kbps AAC.</p>
+          <h3>3. Comprimir el audio dos veces</h3>
+          <p>Muchas apps mezclan el subliminal en el teléfono y luego lo vuelven a comprimir al subirlo o exportarlo. Esa segunda compresión daña aún más la banda alta. En <strong>Decrétalo</strong> (que pasó de un pipeline anterior de <code>44.1 kHz / 160 kbps</code>, con techo cercano a <code>18 kHz</code>, a <code>48 kHz / 256 kbps AAC-LC</code>), la modulación SSB (<code>16 kHz</code> o <code>17.5 kHz</code>) se hace directo en la misma pasada final.</p>
+
+          <h2>Qué dice la evidencia científica (sin exageraciones)</h2>
+          <p>Conservar <code>16–17.5 kHz</code> en un archivo digital es un problema de ingeniería resuelto; demostrar que el cerebro <em>descifra</em> voz ultrasónica por aire como lenguaje es otra cosa muy distinta. La investigación revisada por pares sobre habla ultrasónica (como <strong>Lenhardt et al., 1991, en <em>Science</em></strong> y <strong>Hosoi et al., 1998, en <em>The Lancet</em></strong>) usó <strong>conducción ósea</strong> con transductores mecánicos apoyados directamente en el cráneo, no altavoces ni audífonos comunes. En el aire y a volúmenes seguros, el ultrasonido se atenúa rápido y <strong>no existe evidencia clínica sólida de que el subconsciente traduzca afirmaciones ultrasónicas</strong> en lenguaje o cambios de conducta. Por eso Decrétalo presenta el modo ultrasónico como una opción experimental y recomienda la mezcla audible con tu propia voz si buscas escuchar tus frases de manera directa.</p>
 
           <h2>Cómo escuchar subliminales ultrasónicos con seguridad</h2>
           <ul>
-            <li><strong>Volumen moderado siempre:</strong> aunque no escuches conscientemente una portadora de 17.5 kHz, subir el volumen al máximo genera energía acústica innecesaria que fatiga el oído interno. Mantén un volumen cómodo.</li>
-            <li><strong>Cuidado con la compresión Bluetooth básica:</strong> algunos auriculares inalámbricos económicos recortan por encima de 15–16 kHz. Si usas modo ultrasónico, los audífonos con cable reproducen mejor el extremo agudo; si usas Bluetooth básico o altavoz, el <strong>modo audible suavizado (-18 dB a -22 dB)</strong> garantiza que tu voz siempre llegue íntegra. Puedes comprobar el límite real de tus audífonos ahora mismo en nuestra <a href="../../prueba-frecuencias-subliminales/">prueba gratuita de frecuencias de 14 a 19 kHz</a>.</li>
+            <li><strong>Siempre a volumen moderado (y ojo con la edad):</strong> muchas personas jóvenes aún escuchan un leve siseo en <code>16–17.5 kHz</code> porque la audición aguda disminuye con los años. Incluso si no oyes la portadora, subir el volumen al máximo manda más energía acústica a tus oídos y puede causar fatiga auditiva.</li>
+            <li><strong>Ojo con Bluetooth:</strong> el códec <strong>SBC</strong> suele caer de forma gradual a partir de <code>~15 kHz</code>, y <strong>AAC</strong> en varios teléfonos Android aplica cortes bruscos cerca de <code>15–16 kHz</code> (en Apple puede llegar a <code>18–20 kHz</code> según el perfil). Si quieres que lleguen mejor los agudos altos, usa audífonos con cable. En altavoz o Bluetooth sencillo, el <strong>modo audible suave (atenuación fija de -14 a -22 dB bajo el fondo)</strong> mantiene tu voz dentro del rango que reproducen casi todos los equipos. Puedes comprobar qué frecuencias alcanzan tus audífonos en nuestra <a href="../../prueba-frecuencias-subliminales/">prueba gratuita de frecuencias de 14 a 19 kHz</a>.</li>
           </ul>
 
           <h2>Preguntas frecuentes</h2>
@@ -162,13 +182,19 @@
             <details class="faq-item" open>
               <summary>¿Los subliminales silenciosos en YouTube realmente conservan los 17.5 kHz?</summary>
               <div class="faq-body">
-                <p>En la mayoría de los casos no. La compresión psicoacústica de streaming y los convertidores de YouTube a MP3 aplican filtros pasa-bajos cerca de 16 kHz, eliminando o degradando severamente la banda ultrasónica donde se modula la voz.</p>
+                <p>Depende del formato, pero la señal casi siempre se degrada. El flujo Opus 251 de YouTube (48 kHz) puede llegar hasta ~20 kHz, aunque su recodificación y el enmascaramiento perceptual suelen atenuar o distorsionar tonos ultrasónicos muy bajos. El flujo AAC 140 (44.1 kHz) suele caer entre 16 y 18 kHz, y los convertidores a MP3 de 128 kbps aplican un corte brusco cerca de 15–16 kHz.</p>
               </div>
             </details>
             <details class="faq-item">
-              <summary>¿Por qué usar 48 kHz / 256 kbps AAC con 16 o 17.5 kHz (y no 19 kHz)?</summary>
+              <summary>¿Por qué usar 48 kHz / 256 kbps AAC-LC con 16 o 17.5 kHz (y no 19 kHz)?</summary>
               <div class="faq-body">
-                <p>Con 48 kHz (Nyquist de 24 kHz) y 256 kbps AAC los parciales tonales sobreviven hasta ~20.5 kHz en un solo paso. Eso deja 4,250 Hz de voz en 16 kHz y 2,750 Hz en 17.5 kHz, mientras que 19 kHz solo deja 1,250 Hz (insuficiente para habla inteligible).</p>
+                <p>A 48 kHz (Nyquist de 24 kHz) y 256 kbps AAC-LC, los parciales tonales de la voz sobreviven hasta ~20.5 kHz en una sola pasada (más arriba que una prueba de ruido blanco). Restando 250 Hz de margen de guarda, quedan 4,250 Hz de ancho de banda sobre 16 kHz y 2,750 Hz sobre 17.5 kHz. En cambio, 19 kHz solo deja 1,250 Hz, muy por debajo del mínimo de 2,400 Hz que exige Decrétalo para conservar un habla inteligible.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>¿Está demostrado que el cerebro entiende voz ultrasónica por aire?</summary>
+              <div class="faq-body">
+                <p>No hay evidencia clínica sólida de que el habla ultrasónica transmitida por aire (16–17.5 kHz) sea descifrada de forma subconsciente como lenguaje. La investigación clásica revisada por pares (como Lenhardt et al., 1991 en Science) demostró percepción del habla ultrasónica usando conducción ósea directa al cráneo, no altavoces ni audífonos comunes. Por eso Decrétalo ofrece el modo ultrasónico como una opción experimental y recomienda la mezcla audible con tu propia voz si buscas escuchar tus frases de forma directa.</p>
               </div>
             </details>
           </div>
@@ -178,7 +204,7 @@
           <div>
             <p class="eyebrow">Sin plugins Nyquist en Audacity</p>
             <h2>Crea subliminales ultrasónicos a 48 kHz directo en tu teléfono.</h2>
-            <p>Elige 16 o 17.5 kHz SSB —o mezcla audible hasta -22 dB— con tu propia voz y subtítulos sincronizados en Decrétalo.</p>
+            <p>Elige 16 o 17.5 kHz SSB opcional (o atenuación fija audible de 0 a -22 dB) con tu propia voz en Decrétalo.</p>
           </div>
           <div class="cta-banner-actions">
             <a class="button primary" href="../../../descargar/">Descargar Decrétalo</a>

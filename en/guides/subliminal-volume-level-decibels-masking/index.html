@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0718">
     <title>What Volume Should Subliminal Affirmations Be? | Decrétalo</title>
-    <meta name="description" content="Exact subliminal volume in decibels: why -16 to -22 dB below rain beats -35 dB, how psychoacoustic masking works, and why CapCut % sliders mislead you.">
+    <meta name="description" content="Subliminal volume in decibels: why -16 to -22 dB under rain beats -35 dB, how masking works, and why CapCut percentage sliders throw you off.">
     <link rel="canonical" href="https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/">
     <link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/">
     <link rel="alternate" hreflang="x-default" href="https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Decrétalo">
-    <meta property="og:title" content="What Volume Should Subliminal Affirmations Be? (dB Guide) | Decrétalo">
-    <meta property="og:description" content="Stop guessing between -20 dB and -35 dB: exact relative gain staging, amplitude-% to dB math, masking bed choices, and a 30-second ear calibration test.">
+    <meta property="og:title" content="What Volume Should Subliminal Affirmations Be? | Decrétalo">
+    <meta property="og:description" content="Stop guessing between -20 dB and -35 dB: the real math behind % sliders, picking a steady background bed, and a 30-second ear check.">
     <meta property="og:url" content="https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/">
     <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -50,7 +50,7 @@
                 "name": "What is the best volume in decibels for subliminal affirmations?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "After normalizing your voice and background bed, place your affirmations 16 to 22 dB below steady rain, brown noise, or soft ambient music. That range softens speech into a calm murmur that avoids conscious distraction while keeping consonant energy intact over speakers and headphones."
+                  "text": "Normalize your voice and background track first, then place your affirmations 16 to 22 dB below steady rain, pink noise, brown noise, or soft ambient music. That tucks the words near or below the edge of hearing under continuous noise while keeping the audio signal well above the file's digital noise floor on both speakers and headphones."
                 }
               },
               {
@@ -58,7 +58,7 @@
                 "name": "Are subliminal affirmations at -35 dB too quiet to work?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Often, yes—especially if the raw voice recording was not normalized first or gets uploaded as a low-bitrate MP3 or YouTube video. At -35 dB below dense rain or brown noise, speech energy easily falls below the room noise floor or gets stripped during lossy compression."
+                  "text": "Often, yes, especially if your voice track was quiet to begin with or gets exported as a low-bitrate MP3 or YouTube video. At -35 dB under steady rain or noise (more than 3,000x lower in power), perceptual audio codecs tend to discard those masked frequencies, and quiet playback can disappear beneath room noise."
                 }
               },
               {
@@ -66,7 +66,7 @@
                 "name": "Why doesn't CapCut's 3% or 5% volume match -20 dB in Audacity?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Decibels follow a logarithmic scale: 10% linear amplitude equals -20 dB, whereas 3% amplitude drops to about -30.5 dB. Video editors also map percentage sliders differently and add lossy export passes, which is why measuring relative dB offsets beats copying percentage presets."
+                  "text": "Decibels are logarithmic, not linear: 10% linear amplitude equals -20.00 dB, 5% equals -26.02 dB, and 3% drops to -30.46 dB. Apps also map percentage sliders along different tapers and re-compress exports, so setting the gap in dB is much more reliable than copying someone else's percentage."
                 }
               }
             ]
@@ -111,7 +111,7 @@
         <header class="article-header">
           <p class="eyebrow">Audio Engineering · Psychoacoustic Masking</p>
           <h1>What Volume Should Subliminal Affirmations Be? (-16 to -22 dB vs. -35 dB)</h1>
-          <p class="lead">Ask ten forums what decibel level to use for a subliminal and you will get ten guesses between -15 dB and -45 dB. Most advice skips the single variable that actually matters: the <em>relative gap</em> between a normalized voice track and your masking bed—not an arbitrary number on a slider.</p>
+          <p class="lead">Ask ten people what decibel level to use for a subliminal and you will get ten answers between -15 dB and -45 dB. Most advice misses the only number that really matters: the <em>gap</em> between a leveled voice track and your background sound, not a random figure on a slider.</p>
           <div class="article-meta">
             <span>Updated: December 22, 2026</span>
             <span>Read time: 6 min</span>
@@ -120,46 +120,46 @@
 
         <div class="tldr-box">
           <div class="tldr-label">Direct answer</div>
-          <p>For an audible masked subliminal, normalize both tracks first and set your <strong>affirmation voice 16 to 22 dB below your masking bed</strong> (steady rain, brown noise, or soft ambient music). Pushing speech down to <strong>-35 dB or lower</strong> risks burying consonants beneath room noise or lossy MP3/YouTube compression. If you want zero conscious voice texture, use a <strong>true ultrasonic carrier (16–17.5 kHz) rendered at 48 kHz / 256 kbps AAC</strong> instead of starving the volume fader.</p>
+          <p>For an audible masked subliminal, normalize both tracks first, then drop your <strong>affirmation voice 16 to 22 dB below the background sound</strong> (steady rain, pink noise, brown noise, or soft ambient music). Pulling it down to <strong>-35 dB or lower</strong> lets lossy codecs discard masked frequencies and buries speech under room noise. If you want zero audible voice at all, switch to a <strong>true ultrasonic upper-SSB carrier (16 or 17.5 kHz) at 48 kHz / 256 kbps AAC-LC</strong> instead of crushing the volume.</p>
         </div>
 
         <figure class="diagram-card">
-          <svg viewBox="0 0 740 248" width="100%" role="img" aria-label="Relative gain staging diagram comparing masking bed level, the -16 to -22 dB sweet spot for masked affirmations, the -30 to -35 dB loss zone, and the 16 to 17.5 kHz ultrasonic carrier alternative">
+          <svg viewBox="0 0 740 248" width="100%" role="img" aria-label="Relative volume diagram comparing background sound level, the -16 to -22 dB target range for masked affirmations, the -30 to -35 dB loss zone, and the 16 or 17.5 kHz ultrasonic carrier alternative">
             <rect x="0" y="0" width="740" height="248" rx="12" fill="#0b0718"/>
-            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">Relative gain staging: why -16 to -22 dB beats burying speech at -35 dB</text>
+            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">The Volume Gap: Why -16 to -22 dB Beats Burying Speech at -35 dB</text>
 
             <text x="24" y="64" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">Masking bed (0 dB ref)</text>
             <rect x="200" y="49" width="510" height="24" rx="6" fill="rgba(182,174,201,0.22)" stroke="rgba(182,174,201,0.45)" stroke-width="1"/>
-            <text x="214" y="65" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Rain / brown noise / steady ambient bed (normalized baseline)</text>
+            <text x="214" y="65" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Rain / pink noise / steady ambient bed (normalized baseline)</text>
 
             <text x="24" y="106" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">-16 to -22 dB offset</text>
             <rect x="200" y="91" width="320" height="24" rx="6" fill="rgba(244,184,68,0.20)" stroke="#F4B844" stroke-width="1.3"/>
-            <text x="214" y="107" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Sweet spot: murmur-soft, intact on speakers &amp; 48 kHz AAC</text>
+            <text x="214" y="107" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">Target zone: edge of hearing, 40x to 158x lower power than bed</text>
 
             <text x="24" y="148" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="11">-30 to -35 dB offset</text>
             <rect x="200" y="133" width="165" height="24" rx="6" fill="rgba(182,174,201,0.08)" stroke="rgba(182,174,201,0.3)" stroke-width="1" stroke-dasharray="5 4"/>
-            <text x="378" y="149" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">Risk zone: swallowed by fan noise, cheap earbuds, or MP3 codecs</text>
+            <text x="378" y="149" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">Risk zone: masked out by lossy codecs or room noise</text>
 
             <text x="24" y="190" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="11">Ultrasonic (no speech)</text>
             <rect x="200" y="175" width="430" height="24" rx="6" fill="rgba(182,174,201,0.12)" stroke="#F4B844" stroke-width="1"/>
-            <text x="214" y="191" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 / 17.5 kHz carrier — shifted above speech band, not starved</text>
+            <text x="214" y="191" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 / 17.5 kHz upper-SSB carrier: shifted above speech band</text>
 
-            <text x="24" y="227" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">Reference rule: normalize voice first, then lower relative to the bed—never drop an unnormalized quiet Voice Memo by another -35 dB.</text>
+            <text x="24" y="227" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">Rule of thumb: level your voice first, then lower it under the bed. Never drop a quiet Voice Memo another -35 dB.</text>
           </svg>
-          <figcaption>Good masking puts your voice cleanly underneath the bed—not so deep that lossy compression or room hum erases the signal.</figcaption>
+          <figcaption>Good masking tucks your voice right under the background, not so deep that perceptual compression or a bedroom fan swallows it.</figcaption>
         </figure>
 
         <div class="prose">
-          <h2>The golden rule: measure the gap, not a single magic number</h2>
-          <p>When someone posts <em>“I put my affirmations at -25 dB in Audacity,”</em> half the story is missing. A phone Voice Memo recorded at arm's length might peak at <code>-18 dBFS</code> on its own. Applying another <code>-25 dB</code> drop shoves that speech down to <code>-43 dBFS</code>—barely above silence and completely buried by even mild bedroom fan noise.</p>
-          <p>Clean gain staging always follows two steps:</p>
+          <h2>Measure the gap, not one magic number</h2>
+          <p>When someone says <em>“I put my affirmations at -25 dB in Audacity,”</em> half the story is missing. A Voice Memo recorded at arm's length might already peak at <code>-18 dBFS</code>. Knock off another <code>-25 dB</code> and you are sitting at <code>-43 dBFS</code>, barely above silence and easy for a quiet bedroom fan to drown out.</p>
+          <p>Clean volume balancing always takes two steps:</p>
           <ol>
-            <li><strong>Level your raw voice first:</strong> normalize your spoken track to a consistent ceiling (such as <code>-3 dBFS</code> peak) and gently trim silent hum between lines so quiet phrases do not disappear while louder ones poke through.</li>
-            <li><strong>Set the masking gap relative to the bed:</strong> judge where your voice sits <em>against</em> the steady rain, brown noise, or ambient drone—not against an empty meter.</li>
+            <li><strong>Level your voice first:</strong> normalize your spoken track to a steady peak (like <code>-3 dBFS</code>) and trim empty room hum between lines, or compare average loudness (RMS/LUFS) against your background bed. That way quiet phrases do not vanish while louder words pop out.</li>
+            <li><strong>Set the gap against the background:</strong> measure where your voice sits <em>next to</em> the rain, pink noise, brown noise, or ambient music, not against an empty meter.</li>
           </ol>
 
           <h2>-16 to -22 dB vs. -35 dB: subliminal masking comparison</h2>
-          <p>Different offsets create noticeably different listening experiences. Use this reference table to match the volume level to your script and playback gear:</p>
+          <p>In audiology, normal-hearing listeners typically hit 50% sentence intelligibility (the Speech Reception Threshold) around <code>-4 dB</code> to <code>-10 dB</code> SNR in steady broadband or speech-shaped noise (occasionally dipping toward <code>-15 dB</code> in closed-set tests or fluctuating noise glimpses). Past <code>-18 dB</code>, continuous broadband noise carries <strong>63x to 158x more power</strong> than the speech, pushing word intelligibility close to zero:</p>
 
           <div class="table-wrap">
             <table class="data-table">
@@ -174,90 +174,91 @@
               <tbody>
                 <tr>
                   <td><code>-6 to -12 dB</code></td>
-                  <td>Soft supraliminal; words are easy to follow if you listen.</td>
-                  <td class="highlight-col">Morning Alpha focus, learning new scripts, own-voice trust building.</td>
+                  <td>Soft supraliminal; many words stay recognizable if you listen.</td>
+                  <td class="highlight-col">Morning Alpha focus, learning new scripts, getting used to your own voice.</td>
                   <td>Can keep analytical thinking active during sleep onset.</td>
                 </tr>
                 <tr>
                   <td><code>-16 to -22 dB</code></td>
-                  <td>Gentle whisper/murmur blended smoothly into steady rain or ambient.</td>
-                  <td class="highlight-col"><strong>Daily &amp; overnight sweet spot</strong> for phones, earbuds, and speakers.</td>
-                  <td>May poke through songs with long silent intros or sudden drops.</td>
+                  <td>Edge of hearing under steady rain; faint texture shift near <code>-16 dB</code>, barely detectable at <code>-22 dB</code>.</td>
+                  <td class="highlight-col"><strong>Popular daily &amp; sleep range</strong> for phones, earbuds, and speakers.</td>
+                  <td>Peaks may poke through songs with quiet intros or sudden drops.</td>
                 </tr>
                 <tr>
                   <td><code>-30 to -35 dB</code></td>
-                  <td>Virtually indistinguishable texture; often vanishes in loud rooms.</td>
-                  <td class="highlight-col">Only dense studio WAV playback with quiet rooms and no heavy codecs.</td>
-                  <td>Lossy MP3/Opus encoders and small speakers easily discard fine detail.</td>
+                  <td>Effectively buried (1,000x to 3,160x less power than the bed).</td>
+                  <td class="highlight-col">Uncompressed WAV in a very quiet room only.</td>
+                  <td>Perceptual codecs (MP3/Opus/AAC) discard heavily masked frequencies.</td>
                 </tr>
                 <tr>
-                  <td><code>16–17.5 kHz</code> carrier</td>
-                  <td>No conscious vocal sound inside the audible music band.</td>
-                  <td class="highlight-col">Headphone listeners wanting true silent subliminals at <code>48 kHz</code>.</td>
-                  <td>Cut off by YouTube compression and tiny phone speakers.</td>
+                  <td><code>16 / 17.5 kHz</code> carrier</td>
+                  <td>Shifted above the speech band (upper SSB, <code>20.5 kHz</code> ceiling).</td>
+                  <td class="highlight-col">Listeners with gear rated past <code>16–20 kHz</code> using <code>48 kHz AAC-LC</code>.</td>
+                  <td>Weakened by low-bitrate streaming, tiny speakers, or age-related hearing roll-off.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p>Notice the trade-off behind <strong>-35 dB</strong>: people crank faders down that far trying to eliminate every trace of speech, forgetting that psychoacoustic masking works through <em>frequency overlap</em>—not total erasure. If you truly want zero audible speech under your track, shifting the signal onto a dedicated <a href="../youtube-compression-silent-subliminals/">16–17.5 kHz ultrasonic carrier rendered at 48 kHz</a> avoids starving the dynamic range altogether.</p>
+          <p>Here is the catch with <strong>-35 dB</strong>. People drag the slider that low trying to hide every last trace of their voice, forgetting that masking works through <em>overlapping sound</em>, not by making the track silent. By <code>-18 to -22 dB</code> under continuous noise, speech is already pushed below normal word comprehension. Going to <code>-35 dB</code> adds little practical benefit and invites lossy codecs to discard the masked frequencies altogether. If you genuinely want zero audible speech in the music band, switch to a <a href="../youtube-compression-silent-subliminals/">16 or 17.5 kHz ultrasonic upper-SSB carrier at 48 kHz</a> instead of starving the volume.</p>
 
           <h2>Why CapCut's “3% volume” does not equal -20 dB</h2>
-          <p>A frequent trap in mobile tutorials is copying a linear percentage from a video editor as if it were decibels. Human hearing perceives loudness logarithmically, and decibels reflect that curve:</p>
+          <p>One common mistake in phone tutorials is treating a video editor's volume percentage like decibels. Our ears hear loudness on a logarithmic curve, which is what decibels measure (<code>dB = 20 × log10(gain)</code> for linear amplitude):</p>
           <ul>
-            <li><strong>50% linear amplitude</strong> ≈ <code>-6 dB</code> (still clearly audible)</li>
-            <li><strong>25% linear amplitude</strong> ≈ <code>-12 dB</code> (soft spoken background)</li>
-            <li><strong>10% linear amplitude</strong> ≈ <code>-20 dB</code> (audible masked sweet spot)</li>
-            <li><strong>3% linear amplitude</strong> ≈ <code>-30.5 dB</code> (deeply buried; risky on lossy exports)</li>
-            <li><strong>1% linear amplitude</strong> ≈ <code>-40 dB</code> (practically swallowed by noise floor)</li>
+            <li><strong>50% linear amplitude</strong> = <code>-6.02 dB</code> (still clearly audible)</li>
+            <li><strong>25% linear amplitude</strong> = <code>-12.04 dB</code> (soft spoken background)</li>
+            <li><strong>10% linear amplitude</strong> = <code>-20.00 dB</code> (audible masked range)</li>
+            <li><strong>5% linear amplitude</strong> = <code>-26.02 dB</code> (significantly quieter than <code>-20 dB</code>)</li>
+            <li><strong>3% linear amplitude</strong> = <code>-30.46 dB</code> (very quiet; risky on compressed exports)</li>
+            <li><strong>1% linear amplitude</strong> = <code>-40.00 dB</code> (often lost in masking and room noise)</li>
           </ul>
-          <p>To make matters murkier, different editing apps map their sliders to different tapers (some linear, some already dB-scaled). That is why two people both setting “5%” can end up 12 dB apart—and why exporting video MP4 to MP3 introduces extra compression roll-off.</p>
+          <p>To make things even trickier, apps wire their sliders differently: CapCut mobile uses a percentage multiplier (<code>100% = 0 dB</code>), while other tools use squared audio tapers or percentages of a <code>-60 dB</code> fader. Two people can both pick “5%” and land far apart (for example, a squared audio taper puts <code>5%</code> near <code>-52.04 dB</code> instead of <code>-26.02 dB</code>). Converting an MP4 video to MP3 adds another round of lossy compression on top.</p>
 
           <h2>Why your background bed matters as much as the fader</h2>
-          <p>Your brain focuses on contrast. A track with <strong>consistent broadband energy</strong>—steady rain, pink noise, brown noise, or warm ambient pads—masks speech evenly at <code>-18 dB</code> because there are no abrupt holes in the spectrum. By contrast, a pop song or lo-fi track with crisp pauses, snare breaks, and lead vocals causes two issues:</p>
+          <p>Your ears lock onto spectral gaps and sudden contrast. Steady broadband sounds like rain or <strong>pink noise</strong> (<code>-3 dB/octave</code>, which closely tracks the tilt of human speech) mask consonants evenly around <code>-18 dB</code> because there are no pauses. <strong>Brown noise</strong> drops faster in the highs (<code>-6 dB/octave</code>), so it feels warmer for sleep while letting sharp <code>s</code>, <code>t</code>, and <code>k</code> sounds peek through slightly more easily. A pop song or lo-fi beat with pauses, drum breaks, and vocals causes two problems:</p>
           <ul>
-            <li><strong>Vocal unmasking:</strong> buried consonants leap out during every quiet bar between verses.</li>
-            <li><strong>Frequency collision:</strong> competing lyrics fight your affirmations in the exact <code>300 Hz–3 kHz</code> speech clarity band.</li>
+            <li><strong>Words poke through:</strong> consonants jump out during every quiet beat between verses.</li>
+            <li><strong>Clashing vocals:</strong> the singer's lyrics fight your affirmations in the same <code>300 Hz–3 kHz</code> speech band.</li>
           </ul>
-          <p>If you stack more than one voice track, avoid placing identical recordings at <code>0:00</code>—stacking identical peaks boosts center loudness and triggers metallic comb filtering. Staggering takes and applying subtle stereo L/R phase spacing (see our <a href="../how-to-layer-affirmations-without-audacity/">mobile layering guide without Audacity</a>) keeps the masked bed wide and smooth without pushing peaks into distortion.</p>
+          <p>If you layer more than one voice track, never line identical takes up at <code>0:00</code> (that jumps level by <code>+6 dB</code>) or nudge them just <code>1–20 ms</code> apart (that causes hollow comb filtering). Stagger the takes by <code>250–500 ms</code> and add a little left/right spacing (see our <a href="../how-to-layer-affirmations-without-audacity/">guide to layering affirmations without Audacity</a>) so the mix stays wide and smooth.</p>
 
-          <h2>The 30-second calibration test (on your real gear)</h2>
-          <p>Skip meter-watching and verify your mix where you will actually play it:</p>
+          <h2>A 30-second ear check (on the gear you actually use)</h2>
+          <p>Forget staring at meters. Test the track where you will really listen to it:</p>
           <ol>
-            <li><strong>Set comfortable playback volume first:</strong> aim for soft conversational rain—never crank earbuds loud to check hidden speech.</li>
-            <li><strong>Toggle the voice stem while eyes are closed:</strong> at a normal <code>-16 to -22 dB</code> setting, you should sense a soft texture change when the voice mutes, without consciously tracking full sentences over the bed.</li>
-            <li><strong>Adjust for speakers vs. headphones:</strong> nightstand phone speakers lose deep lows and ultrasonic highs, so keep them on audible masking plus <a href="../isochronic-tones-subliminals-without-headphones/">440 Hz isochronic tones</a> rather than binaural beats or 17.5 kHz carriers. Before trusting silent ultrasonic tracks on earbuds, run our <a href="../../ultrasonic-frequency-test/">free ultrasonic frequency test</a> to see whether your hardware actually passes 16–17.5 kHz.</li>
+            <li><strong>Start at a comfortable volume:</strong> think soft background rain. Never blast earbuds just to hunt for hidden words.</li>
+            <li><strong>Close your eyes and toggle mute on the voice track:</strong> around <code>-16 dB</code> under fluctuating rain you may catch a faint shift in texture without making out full sentences; near <code>-22 dB</code> under steady pink or broadband noise, most listeners cannot reliably pick the voice out at all.</li>
+            <li><strong>Match the mix to speakers or headphones:</strong> phone speakers lose deep lows and ultrasonic highs, so stick with audible masking plus <a href="../isochronic-tones-subliminals-without-headphones/">440 Hz isochronic tones</a> instead of binaural beats or 17.5 kHz carriers. Before counting on silent tracks with earbuds, run our <a href="../../ultrasonic-frequency-test/">free ultrasonic frequency test</a> to check what your gear and ears actually pick up.</li>
           </ol>
 
-          <h2>How Decrétalo handles gain staging in one pass</h2>
-          <p>Instead of normalizing raw clips, guessing slider percentages, and re-exporting MP4 files by hand, the <a href="../../subliminal-maker/">Decrétalo Subliminal Maker</a> (available on the App Store and Google Play) builds clean levels automatically inside one render:</p>
+          <h2>How Decrétalo handles volume levels in one export</h2>
+          <p>Instead of leveling clips by hand, guessing percentages, and re-exporting MP4s, <a href="../../subliminal-maker/">Decrétalo’s Subliminal Maker</a> (iOS and Android) sets clean levels automatically inside one export:</p>
           <ul>
-            <li>Write or generate parallel <strong>Affirmations</strong> and <strong>Future Self</strong> scripts, then record with your <strong>own voice</strong> or <strong>AI narration</strong> backed by <strong>word-synced read-along captions</strong>.</li>
-            <li>Dial <strong>audible masking down to -22 dB</strong> with built-in stereo L/R phase offset, or switch cleanly to true <strong>ultrasonic / silent carriers (16 kHz or 17.5 kHz)</strong>.</li>
-            <li>Choose <strong>1x–32x</strong> repeat speeds and pair <strong>Delta (2 Hz), Theta (6 Hz), or Alpha (10 Hz)</strong> brainwave tones in Binaural (<code>200 Hz</code>, headphones) or Isochronic (<code>440 Hz</code>, speaker-ready) mode.</li>
-            <li>Render in a single pass at <strong>48 kHz / 256 kbps AAC</strong> and save directly to ad-free looping morning or sleep playlists—no YouTube compression stripping your mix.</li>
+            <li>Write or draft paired <strong>Affirmations</strong> and <strong>Future Self</strong> scripts, then record your <strong>own voice</strong> or pick <strong>AI narration</strong> with <strong>word-synced captions</strong>.</li>
+            <li>Set <strong>fixed audible masking down to -22 dB</strong> (in <code>0.5 dB</code> steps, deterministic attenuation rather than dynamic sidechain ducking) with built-in stereo L/R delay (<code>0–40 ms</code>, default <code>12 ms</code>), or switch to true <strong>ultrasonic upper-SSB carriers (16 kHz or 17.5 kHz)</strong>.</li>
+            <li>Choose pitch-preserving <strong>1, 2, 4, 8, 16, or 32x</strong> repeat speeds and pair <strong>Delta (2 Hz), Theta (6 Hz), or Alpha (10 Hz)</strong> brainwave tones in Binaural (<code>200 Hz</code>, headphones) or Isochronic (<code>440 Hz</code>, raised-cosine gate, speaker-ready) mode.</li>
+            <li>Export once at <strong>48 kHz / 256 kbps AAC-LC</strong> into ad-free looping morning or sleep playlists, so YouTube compression never touches your mix.</li>
           </ul>
 
-          <p><strong>Wellbeing &amp; ear-safety note:</strong> Never turn headphone or speaker volume up high to strain for hidden speech under masking noise; prolonged loud broadband sound causes ear fatigue and discomfort. Subliminal audio supports mindset habits and relaxation rather than medical treatment. Avoid sleep-focused Delta or Theta mixes while driving, and check with a clinician if you are sensitive to rhythmic audio pulses.</p>
+          <p><strong>Safety note:</strong> Never turn up your volume trying to pick out hidden words under rain or noise. Long stretches of loud noise tire out your ears fast. Subliminal audio supports mindset habits and relaxation, not medical treatment. Skip sleep-focused Delta or Theta tracks while driving, and check with a doctor if rhythmic audio pulses bother you.</p>
 
           <h2>Frequently asked questions</h2>
           <div class="faq-list">
             <details class="faq-item" open>
               <summary>What is the best volume in decibels for subliminal affirmations?</summary>
               <div class="faq-body">
-                <p>After normalizing your voice and background bed, place your affirmations 16 to 22 dB below steady rain, brown noise, or soft ambient music. That range softens speech into a calm murmur that avoids conscious distraction while keeping consonant energy intact over speakers and headphones.</p>
+                <p>Normalize your voice and background track first, then place your affirmations 16 to 22 dB below steady rain, pink noise, brown noise, or soft ambient music. That tucks the words near or below the edge of hearing under continuous noise while keeping the audio signal well above the file's digital noise floor on both speakers and headphones.</p>
               </div>
             </details>
             <details class="faq-item">
               <summary>Are subliminal affirmations at -35 dB too quiet to work?</summary>
               <div class="faq-body">
-                <p>Often, yes—especially if the raw voice recording was not normalized first or gets uploaded as a low-bitrate MP3 or YouTube video. At -35 dB below dense rain or brown noise, speech energy easily falls below the room noise floor or gets stripped during lossy compression.</p>
+                <p>Often, yes, especially if your voice track was quiet to begin with or gets exported as a low-bitrate MP3 or YouTube video. At -35 dB under steady rain or noise (more than 3,000x lower in power), perceptual audio codecs tend to discard those masked frequencies, and quiet playback can disappear beneath room noise.</p>
               </div>
             </details>
             <details class="faq-item">
               <summary>Why doesn't CapCut's 3% or 5% volume match -20 dB in Audacity?</summary>
               <div class="faq-body">
-                <p>Decibels follow a logarithmic scale: 10% linear amplitude equals -20 dB, whereas 3% amplitude drops to about -30.5 dB. Video editors also map percentage sliders differently and add lossy export passes, which is why measuring relative dB offsets beats copying percentage presets.</p>
+                <p>Decibels are logarithmic, not linear: 10% linear amplitude equals -20.00 dB, 5% equals -26.02 dB, and 3% drops to -30.46 dB. Apps also map percentage sliders along different tapers and re-compress exports, so setting the gap in dB is much more reliable than copying someone else's percentage.</p>
               </div>
             </details>
           </div>
@@ -265,12 +266,12 @@
 
         <div class="cta-banner">
           <div>
-            <p class="eyebrow">Exact gain staging · 48 kHz AAC</p>
+            <p class="eyebrow">Clean volume levels · 48 kHz AAC</p>
             <h2>Mix your own voice down to -22 dB or true 17.5 kHz ultrasonic.</h2>
-            <p>Available on the App Store for iPhone. Build clean, ad-free morning and sleep loops with synced captions and speaker-ready isochronic tones.</p>
+            <p>Available on iPhone and Android. Build clean, ad-free morning and sleep loops with synced captions and speaker-ready isochronic tones.</p>
           </div>
           <div class="cta-banner-actions">
-            <a class="button primary" href="../../../download/">Download on App Store</a>
+            <a class="button primary" href="../../../download/">Download Decrétalo</a>
             <a class="button secondary" href="../../ultrasonic-frequency-test/">Run free frequency test</a>
           </div>
         </div>
@@ -281,19 +282,19 @@
             <a class="guide-card" href="../how-to-layer-affirmations-without-audacity/">
               <span class="guide-kicker">Audio Mixing</span>
               <h3>How to layer affirmations without Audacity</h3>
-              <p>Staggered millisecond offsets, stereo L/R phase spacing, and why 2–3 layers beat 20 muddy tracks.</p>
+              <p>Short track offsets, left/right panning, and why 2–3 layers beat 20 muddy tracks.</p>
               <span class="guide-arrow">Read guide →</span>
             </a>
             <a class="guide-card" href="../youtube-compression-silent-subliminals/">
               <span class="guide-kicker">Audio DSP</span>
               <h3>Does YouTube compression ruin silent subliminals?</h3>
-              <p>How lossy Opus/MP3 roll-offs cut ultrasonic carriers and why single-pass 48 kHz AAC matters.</p>
+              <p>How Opus and MP3 compression cut ultrasonic carriers, and why a single 48 kHz AAC export matters.</p>
               <span class="guide-arrow">Read guide →</span>
             </a>
             <a class="guide-card" href="../../subliminal-maker/">
               <span class="guide-kicker">Subliminal Studio</span>
               <h3>Explore Decrétalo Subliminal Maker</h3>
-              <p>Audible masking down to -22 dB, 1x–32x repeat speeds, Delta/Theta/Alpha tones, and ultrasonic DSP.</p>
+              <p>Audible masking down to -22 dB, 1x–32x speeds, Delta/Theta/Alpha tones, and ultrasonic carriers.</p>
               <span class="guide-arrow">Explore studio →</span>
             </a>
           </div>
