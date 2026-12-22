@@ -65,9 +65,13 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/</loc>
