@@ -3,14 +3,14 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://decretalo.app/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://decretalo.app/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://decretalo.app/"/>
@@ -29,13 +29,13 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/creador-de-subliminales/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/creador-de-subliminales/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/subliminal-maker/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/subliminal-maker/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/subliminal-maker/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/creador-de-subliminales/"/>
   </url>
@@ -53,13 +53,13 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/prueba-frecuencias-subliminales/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/ultrasonic-frequency-test/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/ultrasonic-frequency-test/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/prueba-frecuencias-subliminales/"/>
   </url>
@@ -72,6 +72,7 @@
   <url>
     <loc>https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/</loc>
@@ -82,168 +83,187 @@
   <url>
     <loc>https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/como-hacer-subliminales-con-tu-voz/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/como-hacer-subliminales-con-tu-voz/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/youtube-compression-silent-subliminals/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/tonos-isocronicos-vs-binaurales-subliminales/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/tonos-isocronicos-vs-binaurales-subliminales/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/isochronic-tones-subliminals-without-headphones/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/isochronic-tones-subliminals-without-headphones/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/isochronic-tones-subliminals-without-headphones/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/tonos-isocronicos-vs-binaurales-subliminales/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/ciencia-escuchar-tu-propia-voz/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/ciencia-escuchar-tu-propia-voz/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/science-of-own-voice-affirmations/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/science-of-own-voice-affirmations/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/science-of-own-voice-affirmations/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/ciencia-escuchar-tu-propia-voz/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/neville-goddard-sats-audio-loop/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/neville-goddard-sats-audio-loop/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/sats-neville-goddard-audio-bucle/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/sats-neville-goddard-audio-bucle/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/sats-neville-goddard-audio-bucle/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/neville-goddard-sats-audio-loop/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/guion-manifestacion-yo-futuro/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/guion-manifestacion-yo-futuro/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-aceleradas-subliminales/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/self-concept-affirmations-own-voice-audio/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-de-autoconcepto-voz-propia/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/robotic-affirmations-audio-loop/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/robotic-affirmations-audio-loop/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/robotic-affirmations-audio-loop/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/afirmaciones-roboticas-audio-bucle/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/own-voice-vs-ai-tts-subliminals/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/own-voice-vs-ai-tts-subliminals/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/voz-propia-vs-voz-ia-afirmaciones-subliminales/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/voz-propia-vs-voz-ia-afirmaciones-subliminales/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/voz-propia-vs-voz-ia-afirmaciones-subliminales/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/own-voice-vs-ai-tts-subliminals/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/overnight-subliminal-sleep-loop-speakers/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/overnight-subliminal-sleep-loop-speakers/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/escuchar-subliminales-sin-audifonos-dormir/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/escuchar-subliminales-sin-audifonos-dormir/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/escuchar-subliminales-sin-audifonos-dormir/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/overnight-subliminal-sleep-loop-speakers/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/binaural-beats-vs-isochronic-tones-myths/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/binaural-beats-vs-isochronic-tones-myths/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/mitos-ondas-binaurales-vs-isocronicas/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/mitos-ondas-binaurales-vs-isocronicas/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/mitos-ondas-binaurales-vs-isocronicas/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/binaural-beats-vs-isochronic-tones-myths/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/how-to-make-subliminals-on-iphone/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/how-to-make-subliminals-on-iphone/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/hacer-audios-subliminales-iphone-capcut/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/hacer-audios-subliminales-iphone-capcut/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/hacer-audios-subliminales-iphone-capcut/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/how-to-make-subliminals-on-iphone/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/how-to-layer-affirmations-without-audacity/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/how-to-layer-affirmations-without-audacity/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/alternatives/thinkup-and-subliminal-app-alternatives/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/alternatives/thinkup-and-subliminal-app-alternatives/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/alternatives/how-to-cancel-aya-app/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/alternatives/how-to-cancel-aya-app/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/alternatives/how-to-cancel-stella-manifest-app/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/alternatives/how-to-cancel-stella-manifest-app/"/>
   </url>
   <url>
     <loc>https://decretalo.app/support/</loc>
     <lastmod>2026-12-16</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/support/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/support/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/vision-movie/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/vision-movie/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/pelicula-de-vision/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/es/pelicula-de-vision/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/pelicula-de-vision/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/vision-movie/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/support/</loc>

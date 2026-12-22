@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0718">
-    <title>Does YouTube Compression Ruin 17.5 kHz Silent Subliminals? | Decrétalo</title>
-    <meta name="description" content="Yes — lossy Opus/MP3 streaming and 44.1 kHz re-encoding often strip 17.5 kHz silent subliminals. Learn the Nyquist math, codec cutoffs, and why single-pass 48 kHz / 256 kbps rendering preserves ultrasonic carriers.">
+    <title>Does YouTube Ruin 17.5 kHz Silent Subliminals? | Decrétalo</title>
+    <meta name="description" content="Yes — YouTube and 128–160 kbps MP3/AAC often strip 17.5 kHz silent subliminals. See the Nyquist &amp; SSB math and why 48 kHz / 256 kbps keeps carriers intact.">
     <link rel="canonical" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
@@ -16,6 +16,7 @@
     <meta property="og:description" content="A clear DSP breakdown of ultrasonic subliminal carriers (16–19 kHz), psychoacoustic low-pass filters, and 48 kHz / 256 kbps encoding.">
     <meta property="og:url" content="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,7 +32,8 @@
             "inLanguage": "en",
             "datePublished": "2026-12-16",
             "dateModified": "2026-12-16",
-            "author": { "@type": "Organization", "name": "Decrétalo Audio Team" }
+            "author": { "@type": "Organization", "name": "Decrétalo Audio Team" },
+            "publisher": { "@type": "Organization", "name": "Decrétalo" }
           },
           {
             "@type": "FAQPage",
@@ -46,10 +48,10 @@
               },
               {
                 "@type": "Question",
-                "name": "Why does 48 kHz / 256 kbps AAC keep ultrasonic carriers intact where 44.1 kHz / 160 kbps fails?",
+                "name": "Why does 48 kHz / 256 kbps AAC keep 16 and 17.5 kHz intact (and why not 19 kHz)?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "At 44.1 kHz, Nyquist is 22.05 kHz and standard 160 kbps AAC encoders roll off around 16–18 kHz. Rendering at 48 kHz (24 kHz Nyquist) and 256 kbps AAC pushes tonal partial retention past ~20.5 kHz in a single pass, giving 16 kHz, 17.5 kHz, and 19 kHz carriers clean headroom."
+                  "text": "At 48 kHz (24 kHz Nyquist) and 256 kbps AAC, modulated speech partials survive to roughly 20.5 kHz in a single pass. That gives 16 kHz (4,250 Hz voice band) and 17.5 kHz (2,750 Hz voice band) intelligible SSB headroom, while 19 kHz leaves only 1,250 Hz — too narrow for intelligible speech."
                 }
               }
             ]
@@ -103,11 +105,11 @@
 
         <div class="tldr-box">
           <div class="tldr-label">Short answer</div>
-          <p><strong>Yes.</strong> Silent ultrasonic subliminals amplitude-modulate speech onto a high-frequency carrier (commonly <strong>16 kHz, 17.5 kHz, or 19 kHz</strong>). Lossy streaming codecs and 128–160 kbps MP3/AAC encoders use psychoacoustic low-pass filtering that aggressively attenuates or deletes audio above ~16 kHz. To keep ultrasonic carriers intact, tracks must be modulated in a <strong>single final render pass at 48 kHz and 256 kbps AAC</strong> (or uncompressed WAV/FLAC).</p>
+          <p><strong>Yes.</strong> Silent ultrasonic subliminals place speech onto a high-frequency carrier (in Decrétalo, <strong>16 kHz or 17.5 kHz</strong> via upper single-sideband / SSB modulation). Lossy streaming codecs and 128–160 kbps MP3/AAC encoders use psychoacoustic low-pass filtering that strips audio above ~16 kHz. To keep ultrasonic carriers intact, tracks must be modulated in a <strong>single final render pass at 48 kHz and 256 kbps AAC</strong> (or uncompressed WAV/FLAC).</p>
         </div>
 
         <figure class="diagram-card">
-          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Frequency spectrum comparison showing 16 kHz low-pass cutoff on 128-160 kbps MP3/YouTube versus intact 16-19 kHz carriers at 48 kHz 256 kbps AAC">
+          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Frequency spectrum comparison showing 16 kHz low-pass cutoff on 128-160 kbps MP3/YouTube versus intact 16 and 17.5 kHz SSB carriers at 48 kHz 256 kbps AAC">
             <rect x="0" y="0" width="740" height="230" rx="12" fill="#0b0718"/>
             <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">Retained High-Frequency Spectrum After Encoding (0 Hz → 24 kHz)</text>
             <line x1="24" y1="186" x2="716" y2="186" stroke="rgba(247,243,238,0.16)" stroke-width="1"/>
@@ -124,9 +126,9 @@
             <text x="24" y="134" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo Single-Pass Render (48 kHz · 256 kbps AAC)</text>
             <rect x="24" y="144" width="596" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
             <rect x="469" y="144" width="151" height="24" rx="4" fill="#F4B844"/>
-            <text x="478" y="160" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="700">16–19 kHz preserved</text>
+            <text x="478" y="160" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="700">16 &amp; 17.5 kHz SSB</text>
           </svg>
-          <figcaption>Measured retention ceiling: 48 kHz / 256 kbps AAC holds modulated speech partials past ~20.5 kHz, whereas default 160 kbps / 44.1 kHz encoding rolls off around 16–18 kHz.</figcaption>
+          <figcaption>Measured retention ceiling: 48 kHz / 256 kbps AAC holds modulated speech partials past ~20.5 kHz — leaving 4,250 Hz of SSB voice bandwidth above 16 kHz and 2,750 Hz above 17.5 kHz (whereas 19 kHz leaves only 1,250 Hz, below the intelligible speech floor).</figcaption>
         </figure>
 
         <div class="prose">
@@ -135,25 +137,41 @@
           <h3>1. Psychoacoustic encoders throw away what adults barely hear</h3>
           <p>Lossy codecs (MP3, low-bitrate AAC, and Opus streaming) exist to shrink file sizes by discarding frequencies assumed to be perceptually unimportant. Because adult hearing naturally rolls off between 15 kHz and 18 kHz, encoders aggressively low-pass or noise-substitute signals at 17.5 kHz. Even if the original creator uploaded a clean WAV file, transcoding + downloading via a YouTube-to-MP3 site introduces double generation loss.</p>
 
-          <h3>2. 44.1 kHz sample rates don't leave enough sideband headroom</h3>
-          <p>When you amplitude-modulate speech onto a 16 kHz or 17.5 kHz carrier, the speech bandwidth creates sidebands above the carrier. At 44.1 kHz (Nyquist ceiling 22.05 kHz), there are only 4.55 kHz above 17.5 kHz before high frequencies fold back down into the audible range as harsh metallic aliasing. Running the mix at <strong>48 kHz</strong> raises Nyquist to 24 kHz and keeps the upper sideband clean.</p>
+          <h3>2. Standard codecs don't leave enough upper-sideband headroom (and why 19 kHz is rejected)</h3>
+          <p>Decrétalo uses <strong>upper single-sideband (SSB) modulation</strong> so the speech spectrum lands strictly above the carrier — avoiding the audible lower sideband plain AM would spill into 12–16 kHz. At <code>48 kHz / 256 kbps AAC</code>, the practical retained ceiling is ~<code>20.5 kHz</code> (with a 250 Hz guard), giving <strong>16 kHz</strong> <code>4,250 Hz</code> of clean voice bandwidth and <strong>17.5 kHz</strong> <code>2,750 Hz</code>. A <strong>19 kHz</strong> carrier leaves only <code>1,250 Hz</code> — below the 2,400 Hz telephone-band floor for intelligible speech — which is why Decrétalo's render guard rejects 19 kHz instead of exporting muffled silence.</p>
 
           <h3>3. Two-pass mobile apps re-encode your ultrasonic mix</h3>
-          <p>If an app modulates an ultrasonic track on your phone and then re-encodes the file during export or cloud upload, that second lossy pass wipes out the delicate carrier. In <strong>Decrétalo</strong>, ultrasonic modulation (<code>16 kHz</code>, <code>17.5 kHz</code>, or <code>19 kHz</code>) runs inside the same final render pass at <strong>48 kHz / 256 kbps AAC</strong>, constraining voice bandwidth cleanly above the intelligible floor without aliasing.</p>
+          <p>If an app modulates an ultrasonic track on your phone and then re-encodes the file during export or cloud upload, that second lossy pass wipes out the delicate carrier. In <strong>Decrétalo</strong>, ultrasonic SSB modulation (<code>16 kHz</code> or <code>17.5 kHz</code>) runs inside the same final render pass at <strong>48 kHz / 256 kbps AAC</strong>, preserving clean upper-sideband headroom without aliasing.</p>
 
           <h2>Hardware note: Bluetooth vs. wired vs. audible masking</h2>
           <ul>
-            <li><strong>Wired headphones / studio monitors:</strong> Best choice if you specifically want true 16–19 kHz ultrasonic playback, since many basic Bluetooth codecs (like SBC) also roll off high treble.</li>
+            <li><strong>Wired headphones / studio monitors:</strong> Best choice if you specifically want true 16–17.5 kHz ultrasonic playback, since many basic Bluetooth codecs (like SBC) also roll off high treble.</li>
             <li><strong>AirPods, Bluetooth earbuds, or phone speakers:</strong> Use Decrétalo's <strong>audible subliminal blend</strong> (tucking your voice softly down to -22 dB beneath ambient music with L/R stereo phase offset). Your affirmations stay inside the normal audible band so every pair of earbuds and speakers reproduces them faithfully.</li>
             <li><strong>Keep volume comfortable:</strong> Never crank an ultrasonic track to max volume thinking you need to "hear" it — acoustic energy still reaches your inner ear even above conscious hearing. Want to check your own headphones right now? Try our free <a href="../../ultrasonic-frequency-test/">live 14–19 kHz Ultrasonic Frequency Test</a> with a real-time FFT spectrum analyzer.</li>
           </ul>
+
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Does YouTube compression destroy 17.5 kHz silent subliminals?</summary>
+              <div class="faq-body">
+                <p>Yes, frequently. Psychoacoustic codecs used by streaming platforms and YouTube-to-MP3 rippers aggressively attenuate or low-pass frequencies above 16 kHz to save bandwidth, turning modulated ultrasonic speech into silence or distortion.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Why does 48 kHz / 256 kbps AAC keep 16 and 17.5 kHz intact (and why not 19 kHz)?</summary>
+              <div class="faq-body">
+                <p>At 48 kHz (24 kHz Nyquist) and 256 kbps AAC, modulated speech partials survive to roughly 20.5 kHz in a single pass. That gives 16 kHz (4,250 Hz voice band) and 17.5 kHz (2,750 Hz voice band) intelligible SSB headroom, while 19 kHz leaves only 1,250 Hz — too narrow for intelligible speech.</p>
+              </div>
+            </details>
+          </div>
         </div>
 
         <div class="cta-banner">
           <div>
             <p class="eyebrow">Skip Audacity &amp; Nyquist plugins</p>
             <h2>Render clean 48 kHz ultrasonic or audible subliminals on iOS &amp; Android.</h2>
-            <p>Write or generate your own script, record in your own voice, pick 16 / 17.5 / 19 kHz or -22 dB audible blend, and loop privately inside Decrétalo.</p>
+            <p>Write or generate your own script, record in your own voice, pick 16 / 17.5 kHz SSB or -22 dB audible blend, and loop privately inside Decrétalo.</p>
           </div>
           <div class="cta-banner-actions">
             <a class="button primary" href="../../../download/">Download Decrétalo</a>
