@@ -846,12 +846,30 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /trackPostHog\(\s*"vm_initiate_checkout"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v23/
+    /vision-movie\.js\?v=20261223v24/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v23/
+    /vision-movie\.js\?v=20261223v24/
   );
+
+  // 7. Direct-to-quiz (?start=quiz) emits vm_step_viewed for q1 on initial load
+  const quizStartRun = await runReturnScenario({
+    search: "?start=quiz&utm_source=meta&utm_content=vid01_tasha_rm15_real",
+    statusPayload: {},
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(quizStartRun.phCalls)), [
+    [
+      "vm_step_viewed",
+      {
+        step: "q1",
+        prev_step: "direct_ad",
+        lang: "en",
+        plan_tier: "director",
+        board_route: "",
+      },
+    ],
+  ]);
 });
 
 test("site.js initializes PostHog only on production hosts and captures first-touch UTMs", () => {

@@ -4250,6 +4250,13 @@
     draft.step = "q1";
     saveDraft(draft);
     render();
+    trackPostHog("vm_step_viewed", {
+      step: "q1",
+      prev_step: "direct_ad",
+      lang: lang,
+      plan_tier: draft.planTier || "",
+      board_route: draft.boardRoute || "",
+    });
   } else {
     if (draft.step === "confirmed") draft.step = "landing";
     render();
