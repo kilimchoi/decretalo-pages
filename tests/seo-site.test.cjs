@@ -672,3 +672,154 @@ test("frequency-lab.js enforces ultrasonic gain safety cap, never autoplays, and
     assert.match(brainSummary.textContent, /200 Hz.*202 Hz/, `${lang}: binaural Delta should show 200/202 Hz`);
   }
 });
+
+test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedupe and skips upsell returns", async () => {
+  const vmScript = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.js"), "utf8");
+
+  function runReturnScenario({ search, statusPayload, storageSeed = {}, withFbq = true }) {
+    const store = new Map(Object.entries(storageSeed));
+    const calls = [];
+    const rootEl = {
+      hidden: true,
+      innerHTML: "",
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      contains() { return false; },
+    };
+    const doc = {
+      documentElement: { lang: "en" },
+      cookie: "_fbp=fb.1.1700000000000.123456; _fbc=fb.1.1700000000000.AbCdEf",
+      body: { style: {}, dataset: {}, setAttribute() {}, removeAttribute() {} },
+      getElementById(id) { return id === "vm-app" ? rootEl : null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      removeEventListener() {},
+      createElement() {
+        return {
+          id: "", className: "", style: {}, innerHTML: "",
+          setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {},
+          querySelector() { return null; }, querySelectorAll() { return []; },
+        };
+      },
+    };
+    const win = {
+      DECRETALO_VISION_API_BASE: "https://decretalo-api.onrender.com",
+      location: { search, hash: "", pathname: "/en/vision-movie/", href: "https://decretalo.app/en/vision-movie/" + search },
+      localStorage: {
+        getItem(k) { return store.has(k) ? store.get(k) : null; },
+        setItem(k, v) { store.set(k, String(v)); },
+        removeItem(k) { store.delete(k); },
+      },
+      history: { replaceState() {} },
+      crypto: { randomUUID: () => "11111111-2222-4333-8444-555555555555" },
+      scrollTo() {},
+      setTimeout() { return 1; },
+      clearTimeout() {},
+      setInterval() { return 1; },
+      clearInterval() {},
+      requestAnimationFrame() { return 1; },
+      cancelAnimationFrame() {},
+      addEventListener() {},
+      removeEventListener() {},
+      matchMedia: () => ({ matches: false }),
+    };
+    if (withFbq) {
+      win.fbq = function (...args) { calls.push(args); };
+    }
+
+    vm.runInNewContext(vmScript, {
+      window: win,
+      document: doc,
+      navigator: { userAgent: "Mozilla/5.0" },
+      URLSearchParams,
+      URL: { createObjectURL: () => "blob:mock", revokeObjectURL() {} },
+      encodeURIComponent,
+      decodeURIComponent,
+      Date,
+      Math,
+      JSON,
+      Promise,
+      fetch: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => statusPayload,
+      }),
+    });
+
+    return new Promise((resolve) => setImmediate(() => resolve({ calls, store })));
+  }
+
+  // 1. Paid Director's Cut order fires Purchase once with matching eventID
+  const paidRun = await runReturnScenario({
+    search: "?order=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee&session_id=cs_test_1",
+    statusPayload: {
+      orderId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      status: "paid",
+      paid: true,
+      lang: "en",
+      planTier: "collector",
+      rushDelivery: false,
+    },
+  });
+  assert.equal(paidRun.calls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(paidRun.calls[0])), [
+    "track",
+    "Purchase",
+    {
+      value: 69.99,
+      currency: "USD",
+      content_name: "collector",
+      content_ids: ["vision_movie_collector"],
+      content_type: "product",
+      num_items: 1,
+    },
+    { eventID: "order_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
+  ]);
+  assert.equal(paidRun.store.get("vm_fbq_purchase_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"), "1");
+
+  // 2. Page reload / repeat poll does NOT double-fire Purchase
+  const repeatRun = await runReturnScenario({
+    search: "?order=aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee&session_id=cs_test_1",
+    statusPayload: { orderId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", status: "paid", paid: true, planTier: "collector" },
+    storageSeed: { "vm_fbq_purchase_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee": "1" },
+  });
+  assert.equal(repeatRun.calls.length, 0);
+
+  // 3. Unpaid / pending status does NOT fire Purchase
+  const unpaidRun = await runReturnScenario({
+    search: "?order=bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee&session_id=cs_test_2",
+    statusPayload: { orderId: "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee", status: "awaiting_payment", paid: false, planTier: "director" },
+  });
+  assert.equal(unpaidRun.calls.length, 0);
+
+  // 4. Upsell return URL does NOT re-fire base Purchase
+  const upsellRun = await runReturnScenario({
+    search: "?order=cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee&session_id=cs_test_3&upsell=express&upsell_session_id=cs_up_1",
+    statusPayload: { orderId: "cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee", status: "paid", paid: true, planTier: "director", rushDelivery: true },
+  });
+  assert.equal(upsellRun.calls.length, 0);
+
+  // 5. Missing fbq (localhost / ad blocker) never throws or poisons dedupe storage
+  const noFbqRun = await runReturnScenario({
+    search: "?order=dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee&session_id=cs_test_4",
+    statusPayload: { orderId: "dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee", status: "paid", paid: true, planTier: "standard" },
+    withFbq: false,
+  });
+  assert.equal(noFbqRun.calls.length, 0);
+  assert.equal(noFbqRun.store.get("vm_fbq_purchase_dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee"), undefined);
+
+  // 6. Verify static hooks exist for ViewContent, InitiateCheckout, and metaAttribution
+  assert.match(vmScript, /trackMetaPixel\(\s*"ViewContent"/);
+  assert.match(vmScript, /trackMetaPixel\(\s*"InitiateCheckout"/);
+  assert.match(vmScript, /metaAttribution:\s*getMetaAttribution\(\)/);
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /vision-movie\.js\?v=20261223v22/
+  );
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
+    /vision-movie\.js\?v=20261223v22/
+  );
+});

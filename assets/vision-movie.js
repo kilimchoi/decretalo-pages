@@ -1357,6 +1357,71 @@
     return t.checkout.plans.find(function (p) { return p.id === draft.planTier; }) || t.checkout.plans[1];
   }
 
+  function resolvePlanById(tierId) {
+    return t.checkout.plans.find(function (p) { return p.id === tierId; }) || getPlanObj();
+  }
+
+  var pixelTrackedKeys = {};
+  function hasTrackedPixelKey(key) {
+    if (pixelTrackedKeys[key]) return true;
+    try {
+      return !!(window.localStorage && window.localStorage.getItem(key) === "1");
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function markTrackedPixelKey(key) {
+    pixelTrackedKeys[key] = true;
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, "1");
+    } catch (_e) { /* ignore private mode */ }
+  }
+
+  function readCookie(name) {
+    try {
+      var parts = (document.cookie || "").split(";");
+      for (var i = 0; i < parts.length; i++) {
+        var pair = parts[i].trim();
+        if (pair.indexOf(name + "=") === 0) {
+          return decodeURIComponent(pair.slice(name.length + 1));
+        }
+      }
+    } catch (_e) { /* ignore */ }
+    return "";
+  }
+
+  function getMetaAttribution() {
+    var fbp = readCookie("_fbp");
+    var fbc = readCookie("_fbc");
+    if (!fbc) {
+      try {
+        var fbclid = new URLSearchParams(window.location.search || "").get("fbclid");
+        if (fbclid) fbc = "fb.1." + Date.now() + "." + fbclid;
+      } catch (_e) { /* ignore */ }
+    }
+    var out = {};
+    if (fbp) out.fbp = fbp.slice(0, 200);
+    if (fbc) out.fbc = fbc.slice(0, 250);
+    return (out.fbp || out.fbc) ? out : undefined;
+  }
+
+  function trackMetaPixel(eventName, params, eventID, dedupeKey) {
+    if (dedupeKey && hasTrackedPixelKey(dedupeKey)) return false;
+    try {
+      if (typeof window.fbq !== "function") return false;
+      if (eventID) {
+        window.fbq("track", eventName, params || {}, { eventID: eventID });
+      } else {
+        window.fbq("track", eventName, params || {});
+      }
+      if (dedupeKey) markTrackedPixelKey(dedupeKey);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function getSecondStyleId() {
     if (draft.secondStyle && draft.secondStyle !== draft.style) return draft.secondStyle;
     var alt = t.style.styles.find(function (s) { return s.id !== draft.style; });
@@ -2901,6 +2966,7 @@
                   warnings: session.selfieCheck.warnings.slice(0, 12),
                 }
               : undefined,
+            metaAttribution: getMetaAttribution(),
           },
         }),
       });
@@ -2911,6 +2977,24 @@
         showCheckoutStatus((result.data && result.data.error) || t.checkout.localNotice);
         return;
       }
+      var checkoutOrderId = result.data.orderId || orderId;
+      var checkoutPlan = resolvePlanById(result.data.planTier || getPlanObj().id);
+      var checkoutCents = typeof result.data.totalCents === "number" && result.data.totalCents > 0
+        ? result.data.totalCents
+        : (checkoutPlan.cents || 4999);
+      trackMetaPixel(
+        "InitiateCheckout",
+        {
+          value: Number((checkoutCents / 100).toFixed(2)),
+          currency: "USD",
+          content_name: checkoutPlan.id,
+          content_ids: ["vision_movie_" + checkoutPlan.id],
+          content_type: "product",
+          num_items: 1,
+        },
+        "ic_" + checkoutOrderId,
+        "vm_fbq_ic_" + checkoutOrderId
+      );
       var slot = document.getElementById("vm-stripe-slot");
       if (slot && window.Stripe && result.data.publishableKey && result.data.clientSecret) {
         slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
@@ -2956,6 +3040,26 @@
         }
         session.orderStatus = result.data;
         session.orderError = "";
+        if (result.data.paid && !session.upsellReturned) {
+          var paidOrderId = result.data.orderId || session.orderId;
+          var paidPlan = resolvePlanById(result.data.planTier || draft.planTier);
+          var paidCents = typeof result.data.baseAmountCents === "number" && result.data.baseAmountCents > 0
+            ? result.data.baseAmountCents
+            : (paidPlan.cents || 4999);
+          trackMetaPixel(
+            "Purchase",
+            {
+              value: Number((paidCents / 100).toFixed(2)),
+              currency: "USD",
+              content_name: paidPlan.id,
+              content_ids: ["vision_movie_" + paidPlan.id],
+              content_type: "product",
+              num_items: 1,
+            },
+            "order_" + paidOrderId,
+            "vm_fbq_purchase_" + paidOrderId
+          );
+        }
         render();
         var needsRushConfirm = (session.upsellReturned === "express" || session.upsellReturned === "rush") && !result.data.rushDelivery;
         if ((!result.data.paid || needsRushConfirm) && tries < 8) {
@@ -3336,6 +3440,18 @@
           usedEnding: reqEnding,
           seq: nextSeq,
         };
+        var previewPlan = getPlanObj();
+        trackMetaPixel(
+          "ViewContent",
+          {
+            value: Number(((previewPlan.cents || 4999) / 100).toFixed(2)),
+            currency: "USD",
+            content_name: "vision_movie_preview",
+            content_category: lang,
+          },
+          "vc_" + session.previewSessionKey,
+          "vm_fbq_vc_" + session.previewSessionKey
+        );
         if (draft.step === "preview" || draft.step === "checkout") render();
         if (result.data.frames[0]) startPreviewVideo(result.data.frames[0], key);
       })
