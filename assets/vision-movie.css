@@ -760,6 +760,34 @@ body[data-campaign^="vision_movie_"] .eyebrow {
   cursor: pointer;
 }
 
+.vm-hero-stage--wide {
+  min-height: 410px;
+}
+
+.vm-hero-sample__frame--wide {
+  aspect-ratio: 16 / 9;
+  max-width: 500px;
+}
+
+.vm-hero-stage--wide .vm-hero-print--a {
+  left: -8px;
+  top: 12px;
+  width: 126px;
+}
+
+.vm-hero-stage--wide .vm-hero-print--b {
+  left: 16px;
+  bottom: 12px;
+  width: 112px;
+  z-index: 0;
+}
+
+.vm-hero-stage--wide .vm-hero-print--c {
+  right: -6px;
+  top: 18px;
+  width: 122px;
+}
+
 .vm-hero-sample__video {
   width: 100%;
   height: 100%;
@@ -4547,6 +4575,12 @@ button.vm-ticket-strip__thumb--btn:focus-visible {
   }
   .vm-hero-sample__frame {
     max-width: 238px;
+  }
+  .vm-hero-stage--wide {
+    min-height: 290px;
+  }
+  .vm-hero-sample__frame--wide {
+    max-width: 100%;
   }
   .vm-hero-print {
     padding: 4px 4px 18px;
