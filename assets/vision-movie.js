@@ -18,7 +18,7 @@
       continue: "Continue",
       stepOf: "Step {n} of {t}",
       stages: ["About you", "Board", "Photos & look", "Voice & cover", "Order"],
-      priceOneTime: "$39.99–$69.99 USD",
+      priceOneTime: "Starting at $39.99 USD",
       subBilling: "One-time payment · No subscription",
       deliveryEst: "Private link by email in under 2 hours",
       guarantee: "14-day money-back guarantee",
@@ -206,7 +206,7 @@
         endSub: "How should your movie close?",
         surprise: "Surprise me",
         styles: [
-          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg", label: "Sun-Bleached 16mm", tag: "Default", desc: "Pastel sky, airy peach grain" },
+          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg", label: "Sun\u2011Bleached 16mm", tag: "Default", desc: "Pastel sky, airy peach grain" },
           { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg", label: "35mm Golden Haze", tag: "", desc: "Warm champagne horizon haze" },
           { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg", label: "Soft Super 8", tag: "", desc: "Creamy honey nostalgic glow" },
           { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg", label: "Midnight Velvet", tag: "", desc: "Indigo night, amber bokeh" },
@@ -249,11 +249,14 @@
         titleLoading: "Developing your preview frames…",
         titleReady: "Your 2027 film is taking shape.",
         titleFallback: "Your poster preview is ready.",
-        subLoading: "Casting your selfie into 3 scenes graded in {style}. Usually ~5 seconds.",
+        subLoading: "Developing 3 magazine-quality frames of you in {style}. Usually ~35–45 seconds.",
         subReady: "3 personalized frames in {style}. Full 1080p HD motion film + voiceover unlock at checkout.",
         subFallback: "We couldn't generate live frames right now — your poster and film stock are ready below.",
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
         pill: "PREVIEW",
+        videoPill: "5S TEASER · WATERMARKED",
+        videoLoading: "Animating a 5s watermarked teaser from your hero frame (~60–75s)…",
+        videoReadyNote: "5s silent watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
         guestNote: "Any guests or pets you added appear in your full rendered film.",
         cta: "Choose my plan",
         skipToCheckout: "Continue to plans",
@@ -395,7 +398,7 @@
       continue: "Continuar",
       stepOf: "Paso {n} de {t}",
       stages: ["Sobre ti", "Board", "Fotos y estilo", "Voz y portada", "Pedido"],
-      priceOneTime: "$39.99–$69.99 USD",
+      priceOneTime: "Desde $39.99 USD",
       subBilling: "Pago único · Sin suscripción",
       deliveryEst: "Enlace privado por correo en menos de 2 horas",
       guarantee: "Garantía de reembolso de 14 días",
@@ -626,11 +629,14 @@
         titleLoading: "Revelando tus fotogramas…",
         titleReady: "Tu película 2027 ya toma forma.",
         titleFallback: "Tu portada previa está lista.",
-        subLoading: "Integrando tu selfie en 3 escenas con estilo {style}. Suele tardar ~5 segundos.",
+        subLoading: "Revelando 3 fotogramas calidad revista en {style}. Suele tardar ~35–45 segundos.",
         subReady: "3 fotogramas personalizados en {style}. La película 1080p HD con tu voz se desbloquea al pagar.",
         subFallback: "No pudimos generar fotogramas en vivo ahora — tu póster y estilo siguen listos abajo.",
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
         pill: "PREVIA",
+        videoPill: "5S · CON MARCA DE AGUA",
+        videoLoading: "Animando un adelanto de 5s con marca de agua (~60–75s)…",
+        videoReadyNote: "Adelanto mudo de 5s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
         guestNote: "Tus invitados y mascotas aparecerán en la película final completa.",
         cta: "Elegir mi plan",
         skipToCheckout: "Continuar a los planes",
@@ -1102,6 +1108,7 @@
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
     preview: { status: "idle", key: "", frames: [], model: "", seq: 0 },
+    previewVideo: { status: "idle", key: "", taskId: "", blobUrl: "", seq: 0 },
     guestPhotos: {}, // idx -> { name, file, url }
     audioFile: null,
     audioUrl: "",
@@ -1244,6 +1251,8 @@
     session.selfies = [];
     session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: (session.selfieCheck.seq || 0) + 1 };
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: (session.preview.seq || 0) + 1 };
+    if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
+    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
     session.guestPhotos = {};
     session.audioFile = null;
     session.audioUrl = "";
@@ -1997,18 +2006,23 @@
         : (pv.status === "rate_limited"
             ? t.preview.subRateLimited
             : (isFallback ? t.preview.subFallback : fmt(t.preview.subLoading, { style: pStyle })));
+      var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
+      var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
       var pvBody = isFallback
         ? renderPosterHtml()
         : (
             '<div class="vm-preview-grid" id="vm-preview-grid">' +
             (isReady
               ? pv.frames.map(function (fr, fi) {
+                  var isHeroVid = fi === 0 && hasVideo;
+                  var mediaHtml = isHeroVid
+                    ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+                      '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>"
+                    : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
+                      '<span class="vm-preview-pill" aria-hidden="true">' + esc(t.preview.pill) + "</span>";
                   return (
-                    '<figure class="vm-preview-card">' +
-                      '<div class="vm-preview-card__frame">' +
-                        '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                        '<span class="vm-preview-pill" aria-hidden="true">' + esc(t.preview.pill) + "</span>" +
-                      "</div>" +
+                    '<figure class="vm-preview-card' + (isHeroVid ? " vm-preview-card--video" : "") + '">' +
+                      '<div class="vm-preview-card__frame">' + mediaHtml + "</div>" +
                       '<figcaption class="vm-preview-card__cap">' + esc(fr.label || "") + "</figcaption>" +
                     "</figure>"
                   );
@@ -2021,7 +2035,14 @@
                     "</div>"
                   );
                 }).join("")) +
-            "</div>"
+            "</div>" +
+            (!isReady ? '<div class="vm-preview-progress" aria-hidden="true"><span></span></div>' : "") +
+            (isReady && pvid.status === "loading"
+              ? '<div class="vm-selfie-check-box vm-selfie-check-box--checking vm-preview-vid-status" role="status" aria-live="polite"><span class="vm-selfie-spinner" aria-hidden="true"></span><span>' + esc(t.preview.videoLoading) + "</span></div>"
+              : "") +
+            (isReady && hasVideo
+              ? '<p class="vm-preview-vid-note">' + esc(t.preview.videoReadyNote) + "</p>"
+              : "")
           );
       return renderStepWrap("vm-step--wide vm-step--preview", (
         '<div class="vm-step-head vm-step-head--tight" id="vm-preview-head">' +
@@ -2065,7 +2086,6 @@
               return (
                 '<div class="vm-ticket-strip__thumb">' +
                   '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                  '<span class="vm-ticket-strip__tag" aria-hidden="true">' + esc(t.preview.pill) + "</span>" +
                 "</div>"
               );
             }).join("") +
@@ -2991,6 +3011,87 @@
   function invalidatePreview() {
     var prevSeq = session.preview && session.preview.seq ? session.preview.seq : 0;
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: prevSeq + 1 };
+    if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
+    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
+  }
+
+  function pollPreviewVideo(taskId, key, mySeq, attempt) {
+    if (session.previewVideo.seq !== mySeq || attempt > 32) {
+      if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
+        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        if (draft.step === "preview") render();
+      }
+      return;
+    }
+    window.setTimeout(function () {
+      if (session.previewVideo.seq !== mySeq) return;
+      fetch(API_BASE + "/api/vision-movie/preview/video/" + encodeURIComponent(taskId))
+        .then(function (res) {
+          if (session.previewVideo.seq !== mySeq) return null;
+          if (res.status === 202) {
+            pollPreviewVideo(taskId, key, mySeq, attempt + 1);
+            return null;
+          }
+          if (!res.ok) {
+            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            if (draft.step === "preview") render();
+            return null;
+          }
+          return res.blob();
+        })
+        .then(function (blob) {
+          if (!blob || session.previewVideo.seq !== mySeq) return;
+          var oldUrl = session.previewVideo.blobUrl;
+          session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq };
+          if (oldUrl) revokeSoon(oldUrl);
+          if (draft.step === "preview") render();
+        })
+        .catch(function () {
+          if (session.previewVideo.seq !== mySeq) return;
+          if (attempt < 4) pollPreviewVideo(taskId, key, mySeq, attempt + 1);
+          else {
+            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            if (draft.step === "preview") render();
+          }
+        });
+    }, 3500);
+  }
+
+  function startPreviewVideo(heroFrame, key) {
+    if (!API_BASE || !heroFrame || !heroFrame.dataUrl || !draft.email) return;
+    if (session.previewVideo.key === key && (session.previewVideo.status === "loading" || session.previewVideo.status === "ready")) return;
+    var mySeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
+    session.previewVideo = { status: "loading", key: key, taskId: "", blobUrl: "", seq: mySeq };
+    if (draft.step === "preview") render();
+
+    fetch(API_BASE + "/api/vision-movie/preview/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: draft.email.trim(),
+        heroImage: heroFrame.dataUrl,
+        style: draft.style,
+        heroMomentLabel: heroFrame.label || "",
+      }),
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (result) {
+        if (session.previewVideo.seq !== mySeq) return;
+        if (!result.ok || !result.data || result.data.status !== "submitted" || !result.data.taskId) {
+          session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+          if (draft.step === "preview") render();
+          return;
+        }
+        session.previewVideo.taskId = result.data.taskId;
+        pollPreviewVideo(result.data.taskId, key, mySeq, 0);
+      })
+      .catch(function () {
+        if (session.previewVideo.seq !== mySeq) return;
+        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        if (draft.step === "preview") render();
+      });
   }
 
   function runPreviewGeneration() {
@@ -3064,6 +3165,7 @@
           seq: nextSeq,
         };
         if (draft.step === "preview" || draft.step === "checkout") render();
+        if (result.data.frames[0]) startPreviewVideo(result.data.frames[0], key);
       })
       .catch(function () {
         if (session.preview.seq !== nextSeq) return;

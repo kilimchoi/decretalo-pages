@@ -3417,7 +3417,8 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
   background: var(--vm-surface-hi);
 }
 
-.vm-preview-card__frame img {
+.vm-preview-card__frame img,
+.vm-preview-card__frame video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -3425,6 +3426,54 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
   display: block;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.vm-preview-card--video {
+  border-color: rgba(154, 78, 63, 0.45);
+  box-shadow: 0 14px 32px rgba(42, 26, 15, 0.14);
+}
+
+.vm-preview-pill--vid {
+  background: rgba(154, 78, 63, 0.9);
+  letter-spacing: 0.06em;
+  font-size: 0.56rem;
+}
+
+.vm-preview-progress {
+  width: min(300px, 82%);
+  height: 4px;
+  margin: 0.35rem auto 0.2rem;
+  border-radius: var(--r-pill);
+  background: rgba(31, 24, 20, 0.09);
+  overflow: hidden;
+}
+
+.vm-preview-progress span {
+  display: block;
+  width: 44%;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--vm-rose), #c77d6b);
+  animation: vm-progress-glide 1.8s ease-in-out infinite;
+}
+
+@keyframes vm-progress-glide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
+.vm-preview-vid-status {
+  margin: 0.45rem auto 0.25rem;
+  max-width: 460px;
+  justify-content: center;
+}
+
+.vm-preview-vid-note {
+  margin: 0.3rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--vm-rose);
 }
 
 .vm-preview-pill {
@@ -3494,7 +3543,7 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
 }
 
 .vm-ticket--with-strip .vm-ticket__img--portrait {
-  object-position: 50% 24%;
+  object-position: 50% 35%;
 }
 
 .vm-ticket-strip {
