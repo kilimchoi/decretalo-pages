@@ -368,7 +368,6 @@
         letterCount: "{n} / 400",
         items: [
           { id: "vision_book", title: "2027 Vision Book PDF", desc: "12-page printable magazine PDF (stills + script).", price: "+$14.99" },
-          { id: "future_letter", title: "Letter to Future Self", desc: "Up to 400 characters read aloud in your own voice at the end.", price: "+$9.99" },
           { id: "custom_song", title: "Custom End-Credits Song", desc: "Original song written from your 2027 goals + MP3 download.", price: "+$19.99" },
           { id: "express", title: "Express <30 min Delivery", desc: "Skip straight to the front of our queue for under 30-minute delivery.", price: "+$9.99" },
         ],
@@ -760,7 +759,6 @@
         letterCount: "{n} / 400",
         items: [
           { id: "vision_book", title: "Libro de Visión 2027 PDF", desc: "Revista imprimible de 12 páginas (fotogramas + guion).", price: "+$14.99" },
-          { id: "future_letter", title: "Carta a tu yo del futuro", desc: "Hasta 400 caracteres leídos con tu propia voz al final.", price: "+$9.99" },
           { id: "custom_song", title: "Canción original de cierre", desc: "Canción creada a partir de tus metas 2027 + descarga MP3.", price: "+$19.99" },
           { id: "express", title: "Entrega Exprés <30 min", desc: "Prioridad inmediata en cola para recibirla en menos de 30 minutos.", price: "+$9.99" },
         ],
