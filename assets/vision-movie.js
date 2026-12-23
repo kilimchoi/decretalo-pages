@@ -249,7 +249,7 @@
         titleLoading: "Developing your preview frames…",
         titleReady: "Your 2027 film is taking shape.",
         titleFallback: "Your poster preview is ready.",
-        subLoading: "Developing 3 magazine-quality frames of you in {style}. Usually ~35–45 seconds.",
+        subLoading: "Developing 3 magazine-quality frames of you in {style}. Usually ~10–15 seconds.",
         subReady: "{n} personalized frames in {style}. Full 1080p HD motion film + voiceover unlock at checkout.",
         subFallback: "We couldn't generate live frames right now — your poster and film stock are ready below.",
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
@@ -633,7 +633,7 @@
         titleLoading: "Revelando tus fotogramas…",
         titleReady: "Tu película 2027 ya toma forma.",
         titleFallback: "Tu portada previa está lista.",
-        subLoading: "Revelando 3 fotogramas calidad revista en {style}. Suele tardar ~35–45 segundos.",
+        subLoading: "Revelando 3 fotogramas calidad revista en {style}. Suele tardar ~10–15 segundos.",
         subReady: "{n} fotogramas personalizados en {style}. La película 1080p HD con tu voz se desbloquea al pagar.",
         subFallback: "No pudimos generar fotogramas en vivo ahora — tu póster y estilo siguen listos abajo.",
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
@@ -2018,7 +2018,7 @@
       var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
       var pvGridCls = "vm-preview-grid" + (isReady && pv.frames.length === 2 ? " vm-preview-grid--2" : (isReady && pv.frames.length === 1 ? " vm-preview-grid--1" : ""));
       var pvElapsedSec = pv.startedAt ? Math.max(0, Math.floor((Date.now() - pv.startedAt) / 1000)) : 0;
-      var pvStageMsg = pvElapsedSec < 12 ? t.preview.stage1 : (pvElapsedSec < 28 ? t.preview.stage2 : (pvElapsedSec < 44 ? t.preview.stage3 : t.preview.stage4));
+      var pvStageMsg = pvElapsedSec < 4 ? t.preview.stage1 : (pvElapsedSec < 8 ? t.preview.stage2 : (pvElapsedSec < 13 ? t.preview.stage3 : t.preview.stage4));
       var pvBody = isFallback
         ? renderPosterHtml()
         : (
@@ -3122,7 +3122,7 @@
       var tEl = document.getElementById("vm-preview-timer");
       if (!tEl) return;
       var s = Math.max(0, Math.floor((Date.now() - (session.preview.startedAt || Date.now())) / 1000));
-      var msg = s < 12 ? t.preview.stage1 : (s < 28 ? t.preview.stage2 : (s < 44 ? t.preview.stage3 : t.preview.stage4));
+      var msg = s < 4 ? t.preview.stage1 : (s < 8 ? t.preview.stage2 : (s < 13 ? t.preview.stage3 : t.preview.stage4));
       tEl.innerHTML = '<span class="tabular">' + formatTimer(s) + "</span> · " + esc(msg);
     }, 1000);
     if (draft.step === "preview") render();
