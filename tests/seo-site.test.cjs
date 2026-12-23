@@ -935,12 +935,12 @@ test("site.js initializes PostHog only on production hosts and captures first-to
   assert.equal(token, "phc_nw3E8dPiTmwmVVerziHp85xgfcKQVAuuFcrbvm7iGC3L");
   assert.equal(cfg.api_host, "https://us.i.posthog.com");
   assert.equal(cfg.session_recording.maskAllInputs, true);
-  assert.equal(cfg.person_profiles, "identified_only");
+  assert.equal(cfg.person_profiles, "always");
   const calls = JSON.parse(JSON.stringify(prod.win.posthog));
   assert.ok(calls.some((c) => c[0] === "register_once" && c[1].first_utm_content === "vid01_tasha_rm15_real" && c[1].first_fbclid === "abc123"));
   assert.ok(calls.some((c) => c[0] === "register" && c[1].last_utm_campaign === "dvf_en_video_v1"));
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /assets\/site\.js\?v=20261223ph/
+    /assets\/site\.js\?v=20261223ph2/
   );
 });

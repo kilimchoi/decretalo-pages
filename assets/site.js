@@ -1018,7 +1018,7 @@
 
     window.posthog.init(POSTHOG_PROJECT_KEY, {
       api_host: POSTHOG_API_HOST,
-      person_profiles: "identified_only",
+      person_profiles: "always",
       capture_pageview: true,
       capture_pageleave: true,
       autocapture: true,
