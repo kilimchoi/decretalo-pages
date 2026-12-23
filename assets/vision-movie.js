@@ -271,6 +271,9 @@
         videoTeaserLabel: "5s silent watermarked teaser · full film unlocks below",
         styleMismatchNote: "Preview shown in {usedStyle}. Your final film renders in {chosenStyle}.",
         regenerateBtn: "Re-render in {chosenStyle}",
+        tapToExpand: "Tap to expand",
+        closePreview: "Close preview",
+        lightboxVideoCap: "{label} · 5s silent watermarked preview",
       },
       poster: {
         eyebrow: "Cover art",
@@ -660,6 +663,9 @@
         videoTeaserLabel: "Adelanto mudo de 5s con marca de agua · película completa abajo",
         styleMismatchNote: "Vista previa en {usedStyle}. Tu película final usará {chosenStyle}.",
         regenerateBtn: "Regenerar en {chosenStyle}",
+        tapToExpand: "Toca para ampliar",
+        closePreview: "Cerrar vista previa",
+        lightboxVideoCap: "{label} · adelanto mudo de 5s con marca de agua",
       },
       poster: {
         eyebrow: "Portada",
@@ -1215,6 +1221,7 @@
   }
 
   function goTo(step) {
+    closePreviewLightbox();
     if (draft.step === "voice" && step !== "voice" && session.isRecording) {
       stopActiveRecording();
     }
@@ -1326,6 +1333,7 @@
   var SVG_CAMERA = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6.8A1.8 1.8 0 0 1 4.8 5h1.6l1.2-1.8h4.8L13.6 5h1.6A1.8 1.8 0 0 1 17 6.8v7.9a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 14.7V6.8Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="10" cy="10.5" r="2.8" stroke="currentColor" stroke-width="1.75"/></svg>';
   var SVG_LOCK = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="3.5" y="8" width="11" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
   var SVG_SHIELD = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.2 3.2 4.6v4.1c0 3.7 2.5 6.4 5.8 7.5 3.3-1.1 5.8-3.8 5.8-7.5V4.6L9 2.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m6.4 9.1 1.8 1.8 3.5-3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SVG_EXPAND = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var SVG_RIBBON = '<svg class="vm-ribbon" viewBox="0 0 124 72" fill="none" aria-hidden="true"><path d="M2 38C20 12 38 62 58 34C78 6 98 54 122 36" stroke="rgba(154,78,63,0.58)" stroke-width="1.35" stroke-linecap="round"/><path d="M2 32C24 58 46 14 70 40C92 60 106 20 122 36" stroke="rgba(92,80,71,0.26)" stroke-width="1.15" stroke-linecap="round"/><path d="M10 46C34 26 54 48 80 28C96 16 110 38 122 36" stroke="rgba(154,78,63,0.25)" stroke-width="1.05" stroke-linecap="round"/><circle cx="102" cy="24" r="2.2" fill="#9A4E3F" fill-opacity="0.62"/></svg>';
   var SVG_RIBBON_RIGHT = '<svg class="vm-ribbon vm-ribbon--right" viewBox="0 0 124 72" fill="none" aria-hidden="true"><path d="M2 38C20 12 38 62 58 34C78 6 98 54 122 36" stroke="rgba(154,78,63,0.58)" stroke-width="1.35" stroke-linecap="round"/><path d="M2 32C24 58 46 14 70 40C92 60 106 20 122 36" stroke="rgba(92,80,71,0.26)" stroke-width="1.15" stroke-linecap="round"/><path d="M10 46C34 26 54 48 80 28C96 16 110 38 122 36" stroke="rgba(154,78,63,0.25)" stroke-width="1.05" stroke-linecap="round"/><circle cx="102" cy="24" r="2.2" fill="#9A4E3F" fill-opacity="0.62"/></svg>';
 
@@ -2047,12 +2055,14 @@
                   var isHeroVid = fi === 0 && hasVideo;
                   var mediaHtml = isHeroVid
                     ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
-                      '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>"
+                      '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>" +
+                      '<span class="vm-expand-cue" aria-hidden="true">' + SVG_EXPAND + "</span>"
                     : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                      '<span class="vm-preview-pill" aria-hidden="true">' + esc(t.preview.pill) + "</span>";
+                      '<span class="vm-preview-pill" aria-hidden="true">' + esc(t.preview.pill) + "</span>" +
+                      '<span class="vm-expand-cue" aria-hidden="true">' + SVG_EXPAND + "</span>";
                   return (
                     '<figure class="vm-preview-card' + (isHeroVid ? " vm-preview-card--video" : "") + '">' +
-                      '<div class="vm-preview-card__frame">' + mediaHtml + "</div>" +
+                      '<button type="button" class="vm-preview-card__frame vm-preview-card__frame--zoom" data-action="open-preview" data-preview-kind="' + (isHeroVid ? "video" : "still") + '" data-preview-idx="' + fi + '" aria-label="' + esc((fr.label || t.preview.checkoutStripLabel) + " — " + t.preview.tapToExpand) + '">' + mediaHtml + "</button>" +
                       '<figcaption class="vm-preview-card__cap">' + esc(fr.label || "") + "</figcaption>" +
                     "</figure>"
                   );
@@ -2126,17 +2136,19 @@
       var coVideoSlotInner = previewFrames.length
         ? (coHasVideo
             ? '<video src="' + esc(coVid.blobUrl) + '" poster="' + esc(previewFrames[0].dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+              '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
               '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
             : '<img src="' + esc(previewFrames[0].dataUrl) + '" alt="' + esc(previewFrames[0].label || titleText) + '" draggable="false">' +
+              '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
               (coVid.status === "loading"
                 ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
                 : ""))
         : "";
       var coHeroCardHtml = previewFrames.length
         ? '<div class="vm-co-hero">' +
-            '<div class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot">' +
+            '<button type="button" class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot" data-action="open-preview" data-preview-kind="' + (coHasVideo ? "video" : "still") + '" data-preview-idx="0" aria-label="' + esc((previewFrames[0].label || titleText) + " — " + t.preview.tapToExpand) + '">' +
               coVideoSlotInner +
-            "</div>" +
+            "</button>" +
             '<div class="vm-co-hero__body">' +
               '<span class="vm-co-hero__kicker">' + esc(t.preview.checkoutStripLabel) + "</span>" +
               '<h2 class="vm-co-hero__title">' + esc(titleText) + "</h2>" +
@@ -2145,9 +2157,9 @@
               '<div class="vm-ticket-strip vm-ticket-strip--co" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
                 previewFrames.slice(0, 3).map(function (fr, fi) {
                   return (
-                    '<div class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co">' +
+                    '<button type="button" class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co vm-ticket-strip__thumb--btn" data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc((fr.label || ("Preview " + (fi + 1))) + " — " + t.preview.tapToExpand) + '">' +
                       '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                    "</div>"
+                    "</button>"
                   );
                 }).join("") +
               "</div>" +
@@ -3055,7 +3067,66 @@
     ].join("|");
   }
 
+  var prevBodyOverflow = "";
+  function onLightboxKeydown(ev) {
+    if (ev.key === "Escape") closePreviewLightbox();
+  }
+
+  function closePreviewLightbox() {
+    var existing = document.getElementById("vm-lightbox");
+    if (existing) {
+      var vid = existing.querySelector("video");
+      if (vid) { try { vid.pause(); } catch (_e) { /* ignore */ } }
+      existing.remove();
+      document.body.style.overflow = prevBodyOverflow;
+      document.removeEventListener("keydown", onLightboxKeydown);
+    }
+  }
+
+  function openPreviewLightbox(kind, idx) {
+    var pv = session.preview;
+    if (!pv || pv.status !== "ok" || !pv.frames.length) return;
+    var safeIdx = Math.max(0, Math.min(pv.frames.length - 1, Number(idx) || 0));
+    var fr = pv.frames[safeIdx];
+    var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
+    var showVideo = kind === "video" && pvid.status === "ready" && !!pvid.blobUrl;
+    var label = fr.label || t.preview.checkoutStripLabel;
+    var cap = showVideo ? fmt(t.preview.lightboxVideoCap, { label: label }) : label;
+
+    closePreviewLightbox();
+    prevBodyOverflow = document.body.style.overflow || "";
+    document.body.style.overflow = "hidden";
+
+    var overlay = document.createElement("div");
+    overlay.id = "vm-lightbox";
+    overlay.className = "vm-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", cap);
+    overlay.innerHTML =
+      '<div class="vm-lightbox__backdrop" data-lb-close="1"></div>' +
+      '<div class="vm-lightbox__dialog">' +
+        '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
+        '<div class="vm-lightbox__media">' +
+          (showVideo
+            ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>'
+            : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(label) + '" draggable="false">') +
+        "</div>" +
+        '<p class="vm-lightbox__cap">' + esc(cap) + "</p>" +
+      "</div>";
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("[data-lb-close]")) {
+        closePreviewLightbox();
+      }
+    });
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown", onLightboxKeydown);
+    var closeBtn = overlay.querySelector(".vm-lightbox__close");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
+
   function invalidatePreview() {
+    closePreviewLightbox();
     var prevSeq = session.preview && session.preview.seq ? session.preview.seq : 0;
     if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
     session.preview = { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: prevSeq + 1 };
@@ -3072,10 +3143,13 @@
     var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
     var heroFrame = pv.frames[0];
     slot.classList.toggle("vm-co-video--playing", hasVideo);
+    slot.setAttribute("data-preview-kind", hasVideo ? "video" : "still");
     slot.innerHTML = hasVideo
       ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(heroFrame.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+        '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
         '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
       : '<img src="' + esc(heroFrame.dataUrl) + '" alt="' + esc(heroFrame.label || "") + '" draggable="false">' +
+        '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
         (pvid.status === "loading"
           ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
           : "");
@@ -3856,6 +3930,8 @@
     } else if (action === "regenerate-preview") {
       invalidatePreview();
       runPreviewGeneration();
+    } else if (action === "open-preview") {
+      openPreviewLightbox(btn.getAttribute("data-preview-kind") || "still", btn.getAttribute("data-preview-idx") || "0");
     } else if (action === "surprise-ending") {
       var ends = t.style.endings;
       draft.ending = ends[Math.floor(Math.random() * ends.length)].id;
