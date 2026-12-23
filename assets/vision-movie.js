@@ -162,7 +162,7 @@
       people: {
         eyebrow: "Cast yourself",
         title: "Add your selfies.",
-        sub: "Upload 1–3 clear solo photos. They stay on this device until checkout.",
+        sub: "Upload 1–3 clear solo photos. Checked briefly in memory for clarity — never stored before checkout.",
         dropTitle: "Add 1–3 solo selfies",
         dropSub: "JPG, PNG, HEIC · Facing camera, good light",
         dropBtn: "Take or choose a photo",
@@ -172,6 +172,11 @@
         guideAvoidCap: "Sunglasses / glare",
         guideGroupPill: "Solo per photo",
         guideGroupCap: "Upload guests separately below",
+        checking: "Checking photo clarity…",
+        checkOkSingle: "Clear solo face — looks great.",
+        checkOkMulti: "All {n} photos look clear and match.",
+        checkWarnTitle: "Quick photo tip (you can still continue)",
+        checkKeepHint: "Swap any flagged photo for best likeness, or continue anyway.",
         guestHeading: "Anyone else joining? (Optional, free)",
         guestSub: "Up to 3 adults (18+ with permission) and 1 pet.",
         addPartner: "+ Partner",
@@ -261,7 +266,7 @@
         sub: "We'll email a private 30-day download link in under 2 hours once your film is ready.",
         label: "Delivery email",
         placeholder: "you@example.com",
-        disclosure: "Continuing saves your email and preferences on this device. Photos and audio upload securely at checkout.",
+        disclosure: "Continuing saves your email and preferences on this device. Selfie thumbnails are checked briefly in memory for clarity; full files upload securely at checkout.",
         marketing: "Send me occasional tips and updates from Decrétalo. Optional, unsubscribe anytime.",
         errEmail: "Enter a valid email address.",
         cta: "Choose my plan",
@@ -526,7 +531,7 @@
       people: {
         eyebrow: "Protagonista",
         title: "Sube tus selfies.",
-        sub: "Añade 1–3 fotos claras solo de ti. Permanecen en tu dispositivo hasta el pago.",
+        sub: "Añade 1–3 fotos claras solo de ti. Se revisan brevemente en memoria — no se guardan antes del pago.",
         dropTitle: "Añade 1–3 selfies individuales",
         dropSub: "JPG, PNG, HEIC · Frente a la cámara, buena luz",
         dropBtn: "Tomar o elegir foto",
@@ -536,6 +541,11 @@
         guideAvoidCap: "Lentes / reflejos",
         guideGroupPill: "1 por foto",
         guideGroupCap: "Sube invitados por separado",
+        checking: "Revisando nitidez de tus fotos…",
+        checkOkSingle: "Rostro claro — se ve genial.",
+        checkOkMulti: "Las {n} fotos se ven claras y coinciden.",
+        checkWarnTitle: "Sugerencia rápida (puedes continuar)",
+        checkKeepHint: "Reemplaza cualquier foto marcada para mejor parecido, o continúa así.",
         guestHeading: "¿Alguien más en tu película? (Opcional, gratis)",
         guestSub: "Hasta 3 adultos (18+ con su permiso) y 1 mascota.",
         addPartner: "+ Pareja",
@@ -625,7 +635,7 @@
         sub: "Te mandaremos un enlace privado de 30 días en menos de 2 horas cuando tu película esté lista.",
         label: "Correo de entrega",
         placeholder: "tu@correo.com",
-        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Tus fotos y audio se suben de forma segura al pagar.",
+        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Revisamos tus selfies brevemente en memoria; los archivos completos se suben al pagar.",
         marketing: "Envíame novedades y consejos de Decrétalo. Opcional, cancela cuando quieras.",
         errEmail: "Escribe un correo válido.",
         cta: "Elegir mi plan",
@@ -1074,6 +1084,7 @@
     boardFile: null,
     boardPreviewUrl: "",
     selfies: [], // { name, file, url }
+    selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
     guestPhotos: {}, // idx -> { name, file, url }
     audioFile: null,
     audioUrl: "",
@@ -1213,6 +1224,7 @@
     session.boardFile = null;
     session.boardPreviewUrl = "";
     session.selfies = [];
+    session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: (session.selfieCheck.seq || 0) + 1 };
     session.guestPhotos = {};
     session.audioFile = null;
     session.audioUrl = "";
@@ -1713,10 +1725,12 @@
           '<span class="vm-upload-zone__btn">' + SVG_CAMERA + "<span>" + esc(t.people.dropBtn) + "</span></span>" +
         "</label>" +
         (session.selfies.length
-          ? '<div class="vm-thumbs">' + session.selfies.map(function (sf, si) {
-              return '<div class="vm-thumb-wrap"><img src="' + esc(sf.url) + '" alt="Selfie ' + (si + 1) + '"><button type="button" class="vm-thumb-remove" data-remove-selfie="' + si + '" aria-label="' + esc(t.people.remove) + '">' + SVG_X + "</button></div>";
-            }).join("") + "</div>"
-          : "") +
+          ? '<div class="vm-thumbs" id="vm-selfie-thumbs">' + session.selfies.map(function (sf, si) {
+              var badgeHtml = renderSelfieThumbBadge(si);
+              return '<div class="vm-thumb-wrap" data-selfie-idx="' + si + '"><img src="' + esc(sf.url) + '" alt="Selfie ' + (si + 1) + '">' + badgeHtml + '<button type="button" class="vm-thumb-remove" data-remove-selfie="' + si + '" aria-label="' + esc(t.people.remove) + '">' + SVG_X + "</button></div>";
+            }).join("") + "</div>" +
+            '<div id="vm-selfie-check-slot">' + renderSelfieCheckHtml() + "</div>"
+          : '<div id="vm-selfie-check-slot"></div>') +
         '<div class="vm-guide-grid">' +
           '<div class="vm-guide-card">' +
             '<div class="vm-guide-card__img-wrap"><img src="../../assets/scenes/guide_yes.jpg" alt="' + esc(t.people.guideYesCap) + '"><span class="vm-guide-pill vm-guide-pill--yes">' + esc(t.people.guideYesPill) + "</span></div>" +
@@ -2706,6 +2720,13 @@
             guests: draft.guests,
             guestCount: draft.guests.length,
             consent18: !!draft.consent18,
+            selfieChecks: session.selfieCheck && session.selfieCheck.status === "ok"
+              ? {
+                  status: session.selfieCheck.status,
+                  provider: session.selfieCheck.provider,
+                  warnings: session.selfieCheck.warnings.slice(0, 12),
+                }
+              : undefined,
           },
         }),
       });
@@ -2810,6 +2831,203 @@
       });
   }
 
+  function downscaleSelfieDataUrl(file) {
+    return new Promise(function (resolve) {
+      if (!file || typeof URL === "undefined" || typeof document === "undefined") {
+        resolve(null);
+        return;
+      }
+      var tmpUrl = "";
+      try {
+        tmpUrl = URL.createObjectURL(file);
+      } catch (_e) {
+        resolve(null);
+        return;
+      }
+      var img = new Image();
+      var done = false;
+      function finish(val) {
+        if (done) return;
+        done = true;
+        revokeSoon(tmpUrl);
+        resolve(val);
+      }
+      img.onload = function () {
+        try {
+          var maxDim = 512;
+          var w = img.naturalWidth || img.width || 0;
+          var h = img.naturalHeight || img.height || 0;
+          if (!w || !h) { finish(null); return; }
+          var scale = Math.min(1, maxDim / Math.max(w, h));
+          var tw = Math.max(1, Math.round(w * scale));
+          var th = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = tw;
+          canvas.height = th;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) { finish(null); return; }
+          ctx.drawImage(img, 0, 0, tw, th);
+          var dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          finish(dataUrl && dataUrl.indexOf("data:image/jpeg;base64,") === 0 ? dataUrl : null);
+        } catch (_e) {
+          finish(null);
+        }
+      };
+      img.onerror = function () { finish(null); };
+      img.src = tmpUrl;
+    });
+  }
+
+  function renderSelfieThumbBadge(si) {
+    var sc = session.selfieCheck;
+    if (!sc || sc.status !== "ok" || !Array.isArray(sc.photos)) return "";
+    var match = sc.photos.find(function (p) { return p && p.index === si; });
+    if (!match) return "";
+    var hasWarn = Array.isArray(match.warnings) && match.warnings.length > 0;
+    if (hasWarn) {
+      return '<span class="vm-thumb-status vm-thumb-status--warn" role="img" aria-label="' + esc(match.warnings[0]) + '" title="' + esc(match.warnings[0]) + '">!</span>';
+    }
+    return '<span class="vm-thumb-status vm-thumb-status--ok" role="img" aria-label="OK">✓</span>';
+  }
+
+  function renderSelfieCheckHtml() {
+    var sc = session.selfieCheck;
+    if (!session.selfies.length || !sc || sc.status === "idle") return "";
+    if (sc.status === "checking") {
+      return (
+        '<div class="vm-selfie-check-box vm-selfie-check-box--checking" role="status" aria-live="polite">' +
+          '<span class="vm-selfie-spinner" aria-hidden="true"></span>' +
+          "<span>" + esc(t.people.checking) + "</span>" +
+        "</div>"
+      );
+    }
+    if (sc.status === "ok") {
+      if (sc.warnings && sc.warnings.length > 0) {
+        return (
+          '<div class="vm-selfie-check-box vm-selfie-check-box--warn" role="status" aria-live="polite">' +
+            '<p class="vm-selfie-check-title">' + esc(t.people.checkWarnTitle) + "</p>" +
+            '<ul class="vm-selfie-check-list">' +
+              sc.warnings.slice(0, 6).map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") +
+            "</ul>" +
+            '<p class="vm-selfie-check-hint">' + esc(t.people.checkKeepHint) + "</p>" +
+          "</div>"
+        );
+      }
+      var okText = session.selfies.length === 1
+        ? t.people.checkOkSingle
+        : fmt(t.people.checkOkMulti, { n: session.selfies.length });
+      return (
+        '<div class="vm-selfie-check-box vm-selfie-check-box--ok" role="status" aria-live="polite">' +
+          '<span class="vm-selfie-check-dot" aria-hidden="true"></span>' +
+          "<span>" + esc(okText) + "</span>" +
+        "</div>"
+      );
+    }
+    return "";
+  }
+
+  function updateSelfieCheckUI() {
+    var slot = document.getElementById("vm-selfie-check-slot");
+    if (slot) slot.innerHTML = renderSelfieCheckHtml();
+    var thumbsWrap = document.getElementById("vm-selfie-thumbs");
+    if (!thumbsWrap) return;
+    thumbsWrap.querySelectorAll(".vm-thumb-wrap[data-selfie-idx]").forEach(function (el) {
+      var oldBadge = el.querySelector(".vm-thumb-status");
+      if (oldBadge) oldBadge.remove();
+      var idx = parseInt(el.getAttribute("data-selfie-idx"), 10);
+      var badgeHtml = renderSelfieThumbBadge(idx);
+      if (badgeHtml) {
+        var btn = el.querySelector(".vm-thumb-remove");
+        if (btn) btn.insertAdjacentHTML("beforebegin", badgeHtml);
+        else el.insertAdjacentHTML("beforeend", badgeHtml);
+      }
+    });
+  }
+
+  function runSelfieValidation() {
+    var nextSeq = (session.selfieCheck && session.selfieCheck.seq ? session.selfieCheck.seq : 0) + 1;
+    if (!API_BASE || !session.selfies.length) {
+      session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
+      updateSelfieCheckUI();
+      return;
+    }
+    session.selfieCheck = { status: "checking", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
+    updateSelfieCheckUI();
+    var snapshot = session.selfies.slice(0, 3);
+    Promise.all(snapshot.map(function (sf) { return downscaleSelfieDataUrl(sf.file); }))
+      .then(function (urls) {
+        if (session.selfieCheck.seq !== nextSeq) return null;
+        var sentIndices = [];
+        var images = [];
+        urls.forEach(function (u, i) {
+          if (u) {
+            sentIndices.push(i);
+            images.push(u);
+          }
+        });
+        if (!images.length) {
+          session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
+          updateSelfieCheckUI();
+          return null;
+        }
+        return fetch(API_BASE + "/api/vision-movie/selfies/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lang: lang, images: images }),
+        })
+          .then(function (res) {
+            return res.json().then(function (data) { return { ok: res.ok, data: data, sentIndices: sentIndices }; });
+          });
+      })
+      .then(function (result) {
+        if (!result || session.selfieCheck.seq !== nextSeq) return;
+        if (!result.ok || !result.data || result.data.status !== "ok") {
+          session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
+          updateSelfieCheckUI();
+          return;
+        }
+        var sentIndices = result.sentIndices;
+        var mappedPhotos = (Array.isArray(result.data.photos) ? result.data.photos : []).map(function (p, pos) {
+          var origIdx = sentIndices[p && typeof p.index === "number" ? p.index : pos];
+          if (origIdx === undefined) origIdx = pos;
+          var warns = (Array.isArray(p.warnings) ? p.warnings : []).map(function (w) {
+            var localPos = sentIndices.indexOf(origIdx);
+            if (localPos !== -1 && localPos !== origIdx) {
+              return String(w).replace(new RegExp("Selfie #" + (localPos + 1) + "\\b"), "Selfie #" + (origIdx + 1));
+            }
+            return String(w);
+          });
+          return {
+            index: origIdx,
+            faceCount: p.faceCount,
+            hasObstruction: !!p.hasObstruction,
+            obstructionReason: p.obstructionReason || "",
+            clearFace: !!p.clearFace,
+            samePersonAsFirst: p.samePersonAsFirst !== false,
+            warnings: warns,
+          };
+        });
+        var allWarnings = [];
+        mappedPhotos.forEach(function (mp) {
+          mp.warnings.forEach(function (w) { allWarnings.push(w); });
+        });
+        session.selfieCheck = {
+          status: "ok",
+          provider: result.data.provider || "",
+          model: result.data.model || "",
+          photos: mappedPhotos,
+          warnings: allWarnings,
+          seq: nextSeq,
+        };
+        updateSelfieCheckUI();
+      })
+      .catch(function () {
+        if (session.selfieCheck.seq !== nextSeq) return;
+        session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
+        updateSelfieCheckUI();
+      });
+  }
+
   function bindStepInputs() {
     var boardInput = document.getElementById("vm-board-file");
     if (boardInput) {
@@ -2830,12 +3048,15 @@
     if (selfieInput) {
       selfieInput.addEventListener("change", function () {
         var files = Array.prototype.slice.call(selfieInput.files || []);
+        var added = 0;
         files.forEach(function (f) {
           if (session.selfies.length >= 3) return;
           session.selfies.push({ name: f.name, file: f, url: setPreviewUrl(f) });
+          added += 1;
         });
         session.validationErr = "";
         render();
+        if (added > 0) runSelfieValidation();
       });
     }
 
@@ -3117,6 +3338,7 @@
       session.selfies.splice(idx, 1);
       render();
       revokeSoon(oldSelfieUrl);
+      runSelfieValidation();
       return;
     }
 
