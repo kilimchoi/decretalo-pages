@@ -266,6 +266,11 @@
         skipToCheckout: "Continue to plans",
         note: "Preview frames are created briefly in memory and never stored before checkout.",
         checkoutStripLabel: "Your preview",
+        videoBadgeShort: "5s teaser",
+        videoPendingShort: "Animating 5s…",
+        videoTeaserLabel: "5s silent watermarked teaser · full film unlocks below",
+        styleMismatchNote: "Preview shown in {usedStyle}. Your final film renders in {chosenStyle}.",
+        regenerateBtn: "Re-render in {chosenStyle}",
       },
       poster: {
         eyebrow: "Cover art",
@@ -281,7 +286,7 @@
         sub: "We'll email a private 30-day download link in under 2 hours once your film is ready.",
         label: "Delivery email",
         placeholder: "you@example.com",
-        disclosure: "Continuing saves your email and preferences on this device. Selfie thumbnails are checked and turned into your free preview briefly in memory; full files upload securely at checkout.",
+        disclosure: "Continuing saves your email and preferences on this device. Your free preview starts developing as soon as you finish your photos; full files upload securely at checkout.",
         marketing: "Send me occasional tips and updates from Decrétalo. Optional, unsubscribe anytime.",
         errEmail: "Enter a valid email address.",
         cta: "See my free preview",
@@ -650,6 +655,11 @@
         skipToCheckout: "Continuar a los planes",
         note: "Los fotogramas se generan brevemente en memoria y no se guardan antes del pago.",
         checkoutStripLabel: "Tu vista previa",
+        videoBadgeShort: "5s previa",
+        videoPendingShort: "Animando 5s…",
+        videoTeaserLabel: "Adelanto mudo de 5s con marca de agua · película completa abajo",
+        styleMismatchNote: "Vista previa en {usedStyle}. Tu película final usará {chosenStyle}.",
+        regenerateBtn: "Regenerar en {chosenStyle}",
       },
       poster: {
         eyebrow: "Portada",
@@ -665,7 +675,7 @@
         sub: "Te mandaremos un enlace privado de 30 días en menos de 2 horas cuando tu película esté lista.",
         label: "Correo de entrega",
         placeholder: "tu@correo.com",
-        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Revisamos y previsualizamos tus selfies brevemente en memoria; los archivos completos se suben al pagar.",
+        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Tu vista previa se genera en memoria al terminar tus fotos; los archivos completos se suben al pagar.",
         marketing: "Envíame novedades y consejos de Decrétalo. Opcional, cancela cuando quieras.",
         errEmail: "Escribe un correo válido.",
         cta: "Ver mi vista previa gratis",
@@ -1115,7 +1125,10 @@
     boardPreviewUrl: "",
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
-    preview: { status: "idle", key: "", frames: [], model: "", seq: 0 },
+    previewSessionKey: (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? ("vm_" + window.crypto.randomUUID().replace(/-/g, ""))
+      : ("vm_" + Math.random().toString(36).slice(2) + Date.now().toString(36)),
+    preview: { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: 0 },
     previewVideo: { status: "idle", key: "", taskId: "", blobUrl: "", seq: 0 },
     guestPhotos: {}, // idx -> { name, file, url }
     audioFile: null,
@@ -1326,8 +1339,12 @@
     email: 4, preview: 4, checkout: 4,
   };
 
+  function getStyleObjById(id) {
+    return t.style.styles.find(function (s) { return s.id === id; }) || t.style.styles[0];
+  }
+
   function getStyleObj() {
-    return t.style.styles.find(function (s) { return s.id === draft.style; }) || t.style.styles[0];
+    return getStyleObjById(draft.style);
   }
 
   function getPlanObj() {
@@ -2002,8 +2019,10 @@
     }
 
     if (step === "preview") {
-      var pStyle = getStyleObj().label;
       var pv = session.preview || { status: "idle", frames: [] };
+      var chosenStyle = getStyleObj().label;
+      var pStyle = pv.usedStyle ? getStyleObjById(pv.usedStyle).label : chosenStyle;
+      var styleDiffers = !!(pv.usedStyle && draft.style !== pv.usedStyle);
       var isReady = pv.status === "ok" && pv.frames.length > 0;
       var isFallback = pv.status === "fallback" || pv.status === "rate_limited";
       var pvTitle = isReady
@@ -2065,6 +2084,14 @@
           "<p>" + esc(pvSub) + "</p>" +
         "</div>" +
         '<div id="vm-preview-body">' + pvBody + "</div>" +
+        (isReady && styleDiffers
+          ? '<p class="vm-preview-style-note">' +
+              esc(fmt(t.preview.styleMismatchNote, { usedStyle: pStyle, chosenStyle: chosenStyle })) +
+              ' <button type="button" class="vm-btn-link vm-btn-link--inline" data-action="regenerate-preview">' +
+                esc(fmt(t.preview.regenerateBtn, { chosenStyle: chosenStyle })) +
+              "</button>" +
+            "</p>"
+          : "") +
         (draft.guests.length && !isFallback
           ? '<p class="vm-preview-guest-note">' + esc(t.preview.guestNote) + "</p>"
           : "") +
@@ -2092,19 +2119,49 @@
       var previewFrames = (session.preview && session.preview.status === "ok" && session.preview.frames.length)
         ? session.preview.frames
         : [];
+      var coVid = session.previewVideo || { status: "idle", blobUrl: "" };
+      var coHasVideo = coVid.status === "ready" && !!coVid.blobUrl;
       var ticketImgUrl = previewFrames.length ? previewFrames[0].dataUrl : hero.url;
       var titleText = getLocalizedPosterTitle(draft, lang);
-      var previewStripHtml = previewFrames.length
-        ? '<div class="vm-ticket-strip" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
-            previewFrames.slice(0, 3).map(function (fr, fi) {
-              return (
-                '<div class="vm-ticket-strip__thumb">' +
-                  '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                "</div>"
-              );
-            }).join("") +
-          "</div>"
+      var coVideoSlotInner = previewFrames.length
+        ? (coHasVideo
+            ? '<video src="' + esc(coVid.blobUrl) + '" poster="' + esc(previewFrames[0].dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+              '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
+            : '<img src="' + esc(previewFrames[0].dataUrl) + '" alt="' + esc(previewFrames[0].label || titleText) + '" draggable="false">' +
+              (coVid.status === "loading"
+                ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
+                : ""))
         : "";
+      var coHeroCardHtml = previewFrames.length
+        ? '<div class="vm-co-hero">' +
+            '<div class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot">' +
+              coVideoSlotInner +
+            "</div>" +
+            '<div class="vm-co-hero__body">' +
+              '<span class="vm-co-hero__kicker">' + esc(t.preview.checkoutStripLabel) + "</span>" +
+              '<h2 class="vm-co-hero__title">' + esc(titleText) + "</h2>" +
+              '<p class="vm-co-hero__specs">' + esc(activePlan.ticketSpecs) + "</p>" +
+              '<p class="vm-co-hero__note" id="vm-co-video-note"' + (coHasVideo ? "" : " hidden") + ">" + esc(t.preview.videoTeaserLabel) + "</p>" +
+              '<div class="vm-ticket-strip vm-ticket-strip--co" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
+                previewFrames.slice(0, 3).map(function (fr, fi) {
+                  return (
+                    '<div class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co">' +
+                      '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
+                    "</div>"
+                  );
+                }).join("") +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        : '<div class="vm-ticket vm-ticket--compact">' +
+            (ticketImgUrl ? '<img class="vm-ticket__img" src="' + esc(ticketImgUrl) + '" alt="" draggable="false">' : "") +
+            '<div class="vm-ticket__scrim" aria-hidden="true"></div>' +
+            '<div class="vm-ticket__meta">' +
+              '<span class="vm-ticket__kicker">' + esc(t.poster.starring) + "</span>" +
+              '<h2 class="vm-ticket__title">' + esc(titleText) + "</h2>" +
+              '<p class="vm-ticket__specs">' + esc(activePlan.ticketSpecs) + "</p>" +
+            "</div>" +
+          "</div>";
 
       var secondStockHtml = activePlan.id === "collector"
         ? '<div class="vm-second-stock">' +
@@ -2138,16 +2195,7 @@
         "</div>";
 
       return renderStepWrap("vm-step--narrow vm-step--checkout", (
-        '<div class="vm-ticket vm-ticket--compact' + (previewFrames.length ? " vm-ticket--with-strip" : "") + '">' +
-          (ticketImgUrl ? '<img class="vm-ticket__img' + (previewFrames.length ? " vm-ticket__img--portrait" : "") + '" src="' + esc(ticketImgUrl) + '" alt="" draggable="false">' : "") +
-          '<div class="vm-ticket__scrim" aria-hidden="true"></div>' +
-          '<div class="vm-ticket__meta">' +
-            '<span class="vm-ticket__kicker">' + esc(previewFrames.length ? t.preview.checkoutStripLabel : t.poster.starring) + "</span>" +
-            '<h2 class="vm-ticket__title">' + esc(titleText) + "</h2>" +
-            '<p class="vm-ticket__specs">' + esc(activePlan.ticketSpecs) + "</p>" +
-          "</div>" +
-          previewStripHtml +
-        "</div>" +
+        coHeroCardHtml +
         plansHtml +
         secondStockHtml +
         '<div class="vm-summary-card vm-summary-card--compact">' +
@@ -3000,12 +3048,9 @@
     var sfSig = sf && sf.file ? (sf.name + ":" + sf.file.size + ":" + (sf.file.lastModified || 0)) : "none";
     return [
       lang,
-      draft.style || "",
-      draft.ending || "",
       draft.heroMomentId || "",
       draft.era || "",
       draft.setting || "",
-      (draft.email || "").trim().toLowerCase(),
       sfSig,
     ].join("|");
   }
@@ -3013,9 +3058,29 @@
   function invalidatePreview() {
     var prevSeq = session.preview && session.preview.seq ? session.preview.seq : 0;
     if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
-    session.preview = { status: "idle", key: "", frames: [], model: "", seq: prevSeq + 1 };
+    session.preview = { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: prevSeq + 1 };
     if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
     session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
+  }
+
+  function patchCheckoutPreviewVideo() {
+    if (draft.step !== "checkout") return;
+    var slot = document.getElementById("vm-co-video-slot");
+    var pv = session.preview;
+    if (!slot || !pv || pv.status !== "ok" || !pv.frames.length) return;
+    var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
+    var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
+    var heroFrame = pv.frames[0];
+    slot.classList.toggle("vm-co-video--playing", hasVideo);
+    slot.innerHTML = hasVideo
+      ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(heroFrame.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+        '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
+      : '<img src="' + esc(heroFrame.dataUrl) + '" alt="' + esc(heroFrame.label || "") + '" draggable="false">' +
+        (pvid.status === "loading"
+          ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
+          : "");
+    var noteEl = document.getElementById("vm-co-video-note");
+    if (noteEl) noteEl.hidden = !hasVideo;
   }
 
   function pollPreviewVideo(taskId, key, mySeq, attempt) {
@@ -3023,6 +3088,7 @@
       if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
         if (draft.step === "preview") render();
+        else if (draft.step === "checkout") patchCheckoutPreviewVideo();
       }
       return;
     }
@@ -3038,6 +3104,7 @@
           if (!res.ok) {
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
             if (draft.step === "preview") render();
+            else if (draft.step === "checkout") patchCheckoutPreviewVideo();
             return null;
           }
           return res.blob();
@@ -3048,6 +3115,7 @@
           session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq };
           if (oldUrl) revokeSoon(oldUrl);
           if (draft.step === "preview") render();
+          else if (draft.step === "checkout") patchCheckoutPreviewVideo();
         })
         .catch(function () {
           if (session.previewVideo.seq !== mySeq) return;
@@ -3055,27 +3123,33 @@
           else {
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
             if (draft.step === "preview") render();
+            else if (draft.step === "checkout") patchCheckoutPreviewVideo();
           }
         });
     }, 3500);
   }
 
   function startPreviewVideo(heroFrame, key) {
-    if (!API_BASE || !heroFrame || !heroFrame.dataUrl || !draft.email) return;
+    var cleanEmail = (draft.email || "").trim();
+    if (!API_BASE || !heroFrame || !heroFrame.dataUrl || (!cleanEmail && !session.previewSessionKey)) return;
     if (session.previewVideo.key === key && (session.previewVideo.status === "loading" || session.previewVideo.status === "ready")) return;
     var mySeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
     session.previewVideo = { status: "loading", key: key, taskId: "", blobUrl: "", seq: mySeq };
     if (draft.step === "preview") render();
+    else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+
+    var videoPayload = {
+      sessionKey: session.previewSessionKey,
+      heroImage: heroFrame.dataUrl,
+      style: (session.preview && session.preview.usedStyle) || draft.style,
+      heroMomentLabel: heroFrame.label || "",
+    };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) videoPayload.email = cleanEmail;
 
     fetch(API_BASE + "/api/vision-movie/preview/video", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: draft.email.trim(),
-        heroImage: heroFrame.dataUrl,
-        style: draft.style,
-        heroMomentLabel: heroFrame.label || "",
-      }),
+      body: JSON.stringify(videoPayload),
     })
       .then(function (res) {
         return res.json().then(function (data) { return { ok: res.ok, data: data }; });
@@ -3085,6 +3159,7 @@
         if (!result.ok || !result.data || result.data.status !== "submitted" || !result.data.taskId) {
           session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
           if (draft.step === "preview") render();
+          else if (draft.step === "checkout") patchCheckoutPreviewVideo();
           return;
         }
         session.previewVideo.taskId = result.data.taskId;
@@ -3094,6 +3169,7 @@
         if (session.previewVideo.seq !== mySeq) return;
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
         if (draft.step === "preview") render();
+        else if (draft.step === "checkout") patchCheckoutPreviewVideo();
       });
   }
 
@@ -3106,12 +3182,16 @@
       return;
     }
     var nextSeq = (session.preview && session.preview.seq ? session.preview.seq : 0) + 1;
-    if (!API_BASE || !session.selfies.length || !draft.email) {
-      session.preview = { status: "fallback", key: key, frames: [], model: "", seq: nextSeq };
+    var cleanEmail = (draft.email || "").trim();
+    var hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+    if (!API_BASE || !session.selfies.length || (!hasValidEmail && !session.previewSessionKey)) {
+      session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
       if (draft.step === "preview") render();
       return;
     }
-    session.preview = { status: "loading", key: key, frames: [], model: "", seq: nextSeq, startedAt: Date.now() };
+    var reqStyle = draft.style;
+    var reqEnding = draft.ending;
+    session.preview = { status: "loading", key: key, frames: [], model: "", usedStyle: reqStyle, usedEnding: reqEnding, seq: nextSeq, startedAt: Date.now() };
     if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
     session.previewTick = window.setInterval(function () {
       if (session.preview.status !== "loading" || session.preview.seq !== nextSeq) {
@@ -3139,24 +3219,26 @@
       .then(function (dataUrl) {
         if (session.preview.seq !== nextSeq) return null;
         if (!dataUrl) {
-          session.preview = { status: "fallback", key: key, frames: [], model: "", seq: nextSeq };
+          session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
           if (draft.step === "preview") render();
           return null;
         }
+        var stillsPayload = {
+          sessionKey: session.previewSessionKey,
+          lang: lang,
+          selfie: dataUrl,
+          style: reqStyle,
+          ending: reqEnding,
+          era: draft.era,
+          setting: draft.setting,
+          heroMomentLabel: heroMomentLabel,
+          sceneLabels: selectedSceneLabels,
+        };
+        if (hasValidEmail) stillsPayload.email = cleanEmail;
         return fetch(API_BASE + "/api/vision-movie/preview/stills", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: draft.email.trim(),
-            lang: lang,
-            selfie: dataUrl,
-            style: draft.style,
-            ending: draft.ending,
-            era: draft.era,
-            setting: draft.setting,
-            heroMomentLabel: heroMomentLabel,
-            sceneLabels: selectedSceneLabels,
-          }),
+          body: JSON.stringify(stillsPayload),
         }).then(function (res) {
           return res.json().then(function (data) { return { status: res.status, ok: res.ok, data: data }; });
         });
@@ -3164,12 +3246,12 @@
       .then(function (result) {
         if (!result || session.preview.seq !== nextSeq) return;
         if (result.status === 429) {
-          session.preview = { status: "rate_limited", key: key, frames: [], model: "", seq: nextSeq };
+          session.preview = { status: "rate_limited", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
           if (draft.step === "preview" || draft.step === "checkout") render();
           return;
         }
         if (!result.ok || !result.data || result.data.status !== "ok" || !Array.isArray(result.data.frames) || !result.data.frames.length) {
-          session.preview = { status: "fallback", key: key, frames: [], model: "", seq: nextSeq };
+          session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
           if (draft.step === "preview" || draft.step === "checkout") render();
           return;
         }
@@ -3178,6 +3260,8 @@
           key: key,
           frames: result.data.frames,
           model: result.data.model || "",
+          usedStyle: reqStyle,
+          usedEnding: reqEnding,
           seq: nextSeq,
         };
         if (draft.step === "preview" || draft.step === "checkout") render();
@@ -3185,7 +3269,7 @@
       })
       .catch(function () {
         if (session.preview.seq !== nextSeq) return;
-        session.preview = { status: "fallback", key: key, frames: [], model: "", seq: nextSeq };
+        session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
         if (draft.step === "preview" || draft.step === "checkout") render();
       });
   }
@@ -3768,6 +3852,10 @@
         return;
       }
       goTo("style");
+      runPreviewGeneration();
+    } else if (action === "regenerate-preview") {
+      invalidatePreview();
+      runPreviewGeneration();
     } else if (action === "surprise-ending") {
       var ends = t.style.endings;
       draft.ending = ends[Math.floor(Math.random() * ends.length)].id;
