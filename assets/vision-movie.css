@@ -3392,6 +3392,24 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
   margin: 0.35rem auto 0.65rem;
 }
 
+.vm-preview-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 486px;
+}
+
+.vm-preview-grid--1 {
+  grid-template-columns: minmax(0, 260px);
+  justify-content: center;
+}
+
+.vm-preview-timer {
+  margin: 0.35rem 0 0.25rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--vm-muted);
+}
+
 .vm-preview-card {
   margin: 0;
   padding: 0.42rem 0.42rem 0.56rem;

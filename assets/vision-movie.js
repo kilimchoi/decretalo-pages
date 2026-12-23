@@ -250,13 +250,17 @@
         titleReady: "Your 2027 film is taking shape.",
         titleFallback: "Your poster preview is ready.",
         subLoading: "Developing 3 magazine-quality frames of you in {style}. Usually ~35–45 seconds.",
-        subReady: "3 personalized frames in {style}. Full 1080p HD motion film + voiceover unlock at checkout.",
+        subReady: "{n} personalized frames in {style}. Full 1080p HD motion film + voiceover unlock at checkout.",
         subFallback: "We couldn't generate live frames right now — your poster and film stock are ready below.",
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
         pill: "PREVIEW",
         videoPill: "5S TEASER · WATERMARKED",
         videoLoading: "Animating a 5s watermarked teaser from your hero frame (~60–75s)…",
         videoReadyNote: "5s silent watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
+        stage1: "Reading your selfie & chosen film stock…",
+        stage2: "Lighting & framing 3 magazine portraits…",
+        stage3: "Developing color grade & analog grain…",
+        stage4: "Almost ready — polishing your final frames…",
         guestNote: "Any guests or pets you added appear in your full rendered film.",
         cta: "Choose my plan",
         skipToCheckout: "Continue to plans",
@@ -630,13 +634,17 @@
         titleReady: "Tu película 2027 ya toma forma.",
         titleFallback: "Tu portada previa está lista.",
         subLoading: "Revelando 3 fotogramas calidad revista en {style}. Suele tardar ~35–45 segundos.",
-        subReady: "3 fotogramas personalizados en {style}. La película 1080p HD con tu voz se desbloquea al pagar.",
+        subReady: "{n} fotogramas personalizados en {style}. La película 1080p HD con tu voz se desbloquea al pagar.",
         subFallback: "No pudimos generar fotogramas en vivo ahora — tu póster y estilo siguen listos abajo.",
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
         pill: "PREVIA",
         videoPill: "5S · CON MARCA DE AGUA",
         videoLoading: "Animando un adelanto de 5s con marca de agua (~60–75s)…",
         videoReadyNote: "Adelanto mudo de 5s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
+        stage1: "Leyendo tu selfie y estilo elegido…",
+        stage2: "Iluminando y encuadrando 3 retratos editoriales…",
+        stage3: "Revelando color y grano de película…",
+        stage4: "Casi listo — afinando tus fotogramas…",
         guestNote: "Tus invitados y mascotas aparecerán en la película final completa.",
         cta: "Elegir mi plan",
         skipToCheckout: "Continuar a los planes",
@@ -2002,16 +2010,19 @@
         ? t.preview.titleReady
         : (isFallback ? t.preview.titleFallback : t.preview.titleLoading);
       var pvSub = isReady
-        ? fmt(t.preview.subReady, { style: pStyle })
+        ? fmt(t.preview.subReady, { n: pv.frames.length, style: pStyle })
         : (pv.status === "rate_limited"
             ? t.preview.subRateLimited
             : (isFallback ? t.preview.subFallback : fmt(t.preview.subLoading, { style: pStyle })));
       var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
       var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
+      var pvGridCls = "vm-preview-grid" + (isReady && pv.frames.length === 2 ? " vm-preview-grid--2" : (isReady && pv.frames.length === 1 ? " vm-preview-grid--1" : ""));
+      var pvElapsedSec = pv.startedAt ? Math.max(0, Math.floor((Date.now() - pv.startedAt) / 1000)) : 0;
+      var pvStageMsg = pvElapsedSec < 12 ? t.preview.stage1 : (pvElapsedSec < 28 ? t.preview.stage2 : (pvElapsedSec < 44 ? t.preview.stage3 : t.preview.stage4));
       var pvBody = isFallback
         ? renderPosterHtml()
         : (
-            '<div class="vm-preview-grid" id="vm-preview-grid">' +
+            '<div class="' + pvGridCls + '" id="vm-preview-grid">' +
             (isReady
               ? pv.frames.map(function (fr, fi) {
                   var isHeroVid = fi === 0 && hasVideo;
@@ -2036,7 +2047,10 @@
                   );
                 }).join("")) +
             "</div>" +
-            (!isReady ? '<div class="vm-preview-progress" aria-hidden="true"><span></span></div>' : "") +
+            (!isReady
+              ? '<div class="vm-preview-progress" aria-hidden="true"><span></span></div>' +
+                '<p class="vm-preview-timer" id="vm-preview-timer" role="status" aria-live="polite"><span class="tabular">' + formatTimer(pvElapsedSec) + "</span> · " + esc(pvStageMsg) + "</p>"
+              : "") +
             (isReady && pvid.status === "loading"
               ? '<div class="vm-selfie-check-box vm-selfie-check-box--checking vm-preview-vid-status" role="status" aria-live="polite"><span class="vm-selfie-spinner" aria-hidden="true"></span><span>' + esc(t.preview.videoLoading) + "</span></div>"
               : "") +
@@ -2707,55 +2721,43 @@
       return Promise.resolve({ boardS3Key: null, selfieS3Keys: [], guestS3Keys: [], audioS3Key: null });
     }
 
-    return fetch(API_BASE + "/api/vision-movie/uploads/presign", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        orderId: orderId,
-        files: specs.map(function (s) {
-          return { role: s.role, contentType: s.contentType, ext: s.ext };
-        }),
-      }),
-    }).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok || !data || !Array.isArray(data.uploads)) {
-          throw new Error((data && data.error) || "Failed to prepare file uploads.");
-        }
-        return data.uploads;
-      });
-    }).then(function (uploads) {
-      var boardS3Key = null;
-      var selfieS3Keys = [];
-      var guestS3Keys = [];
-      var audioS3Key = null;
+    var boardS3Key = null;
+    var selfieS3Keys = [];
+    var guestS3Keys = [];
+    var audioS3Key = null;
 
-      return Promise.all(
-        uploads.map(function (u, idx) {
-          var spec = specs[idx];
-          return fetch(u.uploadUrl, {
-            method: "PUT",
-            headers: { "Content-Type": u.contentType || spec.contentType },
-            body: spec.file,
-          }).then(function (putRes) {
-            if (!putRes.ok) {
-              throw new Error("Failed uploading " + spec.role + " (" + putRes.status + ").");
+    return Promise.all(
+      specs.map(function (spec) {
+        var qs =
+          "orderId=" + encodeURIComponent(orderId) +
+          "&role=" + encodeURIComponent(spec.role) +
+          "&ext=" + encodeURIComponent(spec.ext) +
+          "&contentType=" + encodeURIComponent(spec.contentType);
+        return fetch(API_BASE + "/api/vision-movie/uploads/direct?" + qs, {
+          method: "POST",
+          headers: { "Content-Type": spec.contentType },
+          body: spec.file,
+        }).then(function (upRes) {
+          return upRes.json().catch(function () { return {}; }).then(function (data) {
+            if (!upRes.ok || !data || !data.key) {
+              throw new Error((data && data.error) || ("Failed uploading " + spec.role + " (" + upRes.status + ")."));
             }
-            if (spec.role === "board") boardS3Key = u.key;
-            else if (spec.selfieIdx != null) selfieS3Keys[spec.selfieIdx] = u.key;
+            if (spec.role === "board") boardS3Key = data.key;
+            else if (spec.selfieIdx != null) selfieS3Keys[spec.selfieIdx] = data.key;
             else if (spec.guestIdx != null && spec.guestMeta) {
-              guestS3Keys[spec.guestIdx] = { role: spec.guestMeta.role, name: spec.guestMeta.name, key: u.key };
+              guestS3Keys[spec.guestIdx] = { role: spec.guestMeta.role, name: spec.guestMeta.name, key: data.key };
             }
-            else if (spec.role === "voice") audioS3Key = u.key;
+            else if (spec.role === "voice") audioS3Key = data.key;
           });
-        })
-      ).then(function () {
-        return {
-          boardS3Key: boardS3Key,
-          selfieS3Keys: selfieS3Keys.filter(Boolean),
-          guestS3Keys: guestS3Keys.filter(Boolean),
-          audioS3Key: audioS3Key,
-        };
-      });
+        });
+      })
+    ).then(function () {
+      return {
+        boardS3Key: boardS3Key,
+        selfieS3Keys: selfieS3Keys.filter(Boolean),
+        guestS3Keys: guestS3Keys.filter(Boolean),
+        audioS3Key: audioS3Key,
+      };
     });
   }
 
@@ -3010,6 +3012,7 @@
 
   function invalidatePreview() {
     var prevSeq = session.preview && session.preview.seq ? session.preview.seq : 0;
+    if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: prevSeq + 1 };
     if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
     session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
@@ -3108,7 +3111,20 @@
       if (draft.step === "preview") render();
       return;
     }
-    session.preview = { status: "loading", key: key, frames: [], model: "", seq: nextSeq };
+    session.preview = { status: "loading", key: key, frames: [], model: "", seq: nextSeq, startedAt: Date.now() };
+    if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
+    session.previewTick = window.setInterval(function () {
+      if (session.preview.status !== "loading" || session.preview.seq !== nextSeq) {
+        clearInterval(session.previewTick);
+        session.previewTick = null;
+        return;
+      }
+      var tEl = document.getElementById("vm-preview-timer");
+      if (!tEl) return;
+      var s = Math.max(0, Math.floor((Date.now() - (session.preview.startedAt || Date.now())) / 1000));
+      var msg = s < 12 ? t.preview.stage1 : (s < 28 ? t.preview.stage2 : (s < 44 ? t.preview.stage3 : t.preview.stage4));
+      tEl.innerHTML = '<span class="tabular">' + formatTimer(s) + "</span> · " + esc(msg);
+    }, 1000);
     if (draft.step === "preview") render();
 
     var sfFile = session.selfies[0].file;
