@@ -209,12 +209,16 @@ test("site.js loads Meta Pixel only on decretalo.app and tracks outbound store c
   assert.equal(localRun.win.fbq, undefined, "must not define fbq on localhost");
 
   const prodRun = runWithHost("decretalo.app", "/descargar/", "es");
-  assert.equal(prodRun.scriptsInserted.length, 1);
-  assert.equal(
-    prodRun.scriptsInserted[0].src,
-    "https://connect.facebook.net/en_US/fbevents.js"
+  const fbScripts = prodRun.scriptsInserted.filter(
+    (s) => s.src === "https://connect.facebook.net/en_US/fbevents.js"
   );
-  assert.equal(prodRun.scriptsInserted[0].async, true);
+  assert.equal(fbScripts.length, 1);
+  assert.equal(fbScripts[0].async, true);
+  assert.ok(
+    prodRun.scriptsInserted.some(
+      (s) => s.src === "https://us-assets.i.posthog.com/static/array.js"
+    )
+  );
   assert.equal(prodRun.win.fbq.queue.length, 2);
   assert.deepEqual(Array.from(prodRun.win.fbq.queue[0]), ["init", "1172291608527194"]);
   assert.deepEqual(Array.from(prodRun.win.fbq.queue[1]), ["track", "PageView"]);
@@ -676,9 +680,10 @@ test("frequency-lab.js enforces ultrasonic gain safety cap, never autoplays, and
 test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedupe and skips upsell returns", async () => {
   const vmScript = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.js"), "utf8");
 
-  function runReturnScenario({ search, statusPayload, storageSeed = {}, withFbq = true }) {
+  function runReturnScenario({ search, statusPayload, storageSeed = {}, withFbq = true, withPostHog = true }) {
     const store = new Map(Object.entries(storageSeed));
     const calls = [];
+    const phCalls = [];
     const rootEl = {
       hidden: true,
       innerHTML: "",
@@ -728,6 +733,9 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     if (withFbq) {
       win.fbq = function (...args) { calls.push(args); };
     }
+    if (withPostHog) {
+      win.posthog = { capture(...args) { phCalls.push(args); } };
+    }
 
     vm.runInNewContext(vmScript, {
       window: win,
@@ -748,7 +756,7 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
       }),
     });
 
-    return new Promise((resolve) => setImmediate(() => resolve({ calls, store })));
+    return new Promise((resolve) => setImmediate(() => resolve({ calls, phCalls, store })));
   }
 
   // 1. Paid Director's Cut order fires Purchase once with matching eventID
@@ -810,16 +818,111 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.equal(noFbqRun.calls.length, 0);
   assert.equal(noFbqRun.store.get("vm_fbq_purchase_dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee"), undefined);
 
-  // 6. Verify static hooks exist for ViewContent, InitiateCheckout, and metaAttribution
+  // 6. Verify static hooks exist for ViewContent, InitiateCheckout, metaAttribution, and PostHog funnel events
   assert.match(vmScript, /trackMetaPixel\(\s*"ViewContent"/);
   assert.match(vmScript, /trackMetaPixel\(\s*"InitiateCheckout"/);
   assert.match(vmScript, /metaAttribution:\s*getMetaAttribution\(\)/);
+  assert.deepEqual(JSON.parse(JSON.stringify(paidRun.phCalls)), [
+    [
+      "vm_purchase_completed",
+      {
+        order_id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+        plan_tier: "collector",
+        value_usd: 69.99,
+        currency: "USD",
+        lang: "en",
+      },
+    ],
+  ]);
+  assert.equal(paidRun.store.get("vm_ph_purchase_aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"), "1");
+  assert.equal(unpaidRun.phCalls.length, 0);
+  assert.equal(upsellRun.phCalls.length, 0);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_step_viewed"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_preview_requested"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_preview_stills_ready"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_preview_stills_failed"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_ready"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_failed"/);
+  assert.match(vmScript, /trackPostHog\(\s*"vm_initiate_checkout"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v22/
+    /vision-movie\.js\?v=20261223v23/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v22/
+    /vision-movie\.js\?v=20261223v23/
+  );
+});
+
+test("site.js initializes PostHog only on production hosts and captures first-touch UTMs", () => {
+  const siteScript = fs.readFileSync(path.join(ROOT, "assets", "site.js"), "utf8");
+
+  function runSite(hostname, search) {
+    const injectedScripts = [];
+    const clickHandlers = [];
+    const doc = {
+      documentElement: { lang: "en" },
+      body: { dataset: {}, appendChild() {}, classList: { toggle() {}, add() {}, remove() {} } },
+      head: { appendChild(el) { injectedScripts.push(el); } },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      getElementsByTagName() { return []; },
+      addEventListener(ev, fn) { if (ev === "click") clickHandlers.push(fn); },
+      createElement(tag) {
+        return {
+          tagName: tag,
+          src: "",
+          async: false,
+          type: "",
+          crossOrigin: "",
+          className: "",
+          innerHTML: "",
+          classList: { toggle() {}, add() {}, remove() {} },
+          setAttribute() {},
+          appendChild() {},
+          querySelector() { return null; },
+          querySelectorAll() { return []; },
+        };
+      },
+    };
+    const win = {
+      location: { hostname, pathname: "/en/vision-movie/", search },
+      matchMedia: () => ({ matches: false }),
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    vm.runInNewContext(siteScript, {
+      window: win,
+      document: doc,
+      URLSearchParams,
+      navigator: { userAgent: "Mozilla/5.0" },
+    });
+    return { win, injectedScripts, clickHandlers };
+  }
+
+  // Localhost must not load PostHog or Meta Pixel
+  const local = runSite("localhost", "?utm_source=meta&utm_content=vid01_tasha_rm15_real");
+  assert.equal(local.injectedScripts.length, 0);
+  assert.equal(local.win.posthog, undefined);
+
+  // Production host loads PostHog array.js, masks inputs, and registers first/last UTMs
+  const prod = runSite(
+    "decretalo.app",
+    "?utm_source=meta&utm_medium=paid_social&utm_campaign=dvf_en_video_v1&utm_content=vid01_tasha_rm15_real&fbclid=abc123"
+  );
+  const phScript = prod.injectedScripts.find((s) => s.src.includes("us-assets.i.posthog.com/static/array.js"));
+  assert.ok(phScript, "expected PostHog array.js script to be injected on decretalo.app");
+  assert.ok(prod.win.posthog && Array.isArray(prod.win.posthog._i), "expected posthog stub queue");
+  const [token, cfg] = prod.win.posthog._i[0];
+  assert.equal(token, "phc_nw3E8dPiTmwmVVerziHp85xgfcKQVAuuFcrbvm7iGC3L");
+  assert.equal(cfg.api_host, "https://us.i.posthog.com");
+  assert.equal(cfg.session_recording.maskAllInputs, true);
+  assert.equal(cfg.person_profiles, "identified_only");
+  const calls = JSON.parse(JSON.stringify(prod.win.posthog));
+  assert.ok(calls.some((c) => c[0] === "register_once" && c[1].first_utm_content === "vid01_tasha_rm15_real" && c[1].first_fbclid === "abc123"));
+  assert.ok(calls.some((c) => c[0] === "register" && c[1].last_utm_campaign === "dvf_en_video_v1"));
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /assets\/site\.js\?v=20261223ph/
   );
 });

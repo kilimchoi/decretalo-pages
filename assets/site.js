@@ -5,6 +5,10 @@
   // to enable Apple App Analytics campaign grouping alongside ct=web_<campaign>.
   const APPLE_PROVIDER_TOKEN = "120254183";
   const META_PIXEL_ID = "1172291608527194";
+  const POSTHOG_PROJECT_KEY =
+    "phc_nw3E8dPiTmwmVVerziHp85xgfcKQVAuuFcrbvm7iGC3L";
+  const POSTHOG_API_HOST = "https://us.i.posthog.com";
+  const POSTHOG_ASSET_URL = "https://us-assets.i.posthog.com/static/array.js";
 
   const STORE_BASES = {
     iosEs: "https://apps.apple.com/mx/app/decr%C3%A9talo/id6776760425",
@@ -932,7 +936,129 @@
         lang: getPageLang(),
         page_path: window.location?.pathname || "/",
       });
+      if (window.posthog && typeof window.posthog.capture === "function") {
+        window.posthog.capture("store_cta_click", {
+          store: isIos ? "ios" : "android",
+          campaign,
+          lang: getPageLang(),
+          page_path: window.location?.pathname || "/",
+        });
+      }
     });
+  }
+
+  function initPostHog() {
+    const hostname = String(window.location?.hostname || "").toLowerCase();
+    const isProdHost =
+      hostname === "decretalo.app" || hostname === "www.decretalo.app";
+    if (!isProdHost || typeof document.createElement !== "function") return;
+
+    if (!window.posthog || !window.posthog.__SV) {
+      const ph = window.posthog || [];
+      if (!ph.__SV) {
+        ph._i = ph._i || [];
+        ph.init = function (token, config, name) {
+          function stub(target, method) {
+            const parts = method.split(".");
+            if (parts.length === 2) {
+              target = target[parts[0]] = target[parts[0]] || [];
+              method = parts[1];
+            }
+            target[method] = function () {
+              target.push(
+                [method].concat(Array.prototype.slice.call(arguments, 0))
+              );
+            };
+          }
+          const script = document.createElement("script");
+          script.type = "text/javascript";
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.src = POSTHOG_ASSET_URL;
+          const firstScript = document.getElementsByTagName?.("script")?.[0];
+          if (firstScript?.parentNode) {
+            firstScript.parentNode.insertBefore(script, firstScript);
+          } else {
+            (document.head || document.body)?.appendChild?.(script);
+          }
+
+          let target = ph;
+          if (name !== undefined) {
+            target = ph[name] = [];
+          } else {
+            name = "posthog";
+          }
+          target.people = target.people || [];
+          const methods = [
+            "capture",
+            "register",
+            "register_once",
+            "unregister",
+            "identify",
+            "alias",
+            "set_config",
+            "people.set",
+            "people.set_once",
+            "opt_in_capturing",
+            "opt_out_capturing",
+            "has_opted_out_capturing",
+            "reset",
+            "startSessionRecording",
+            "stopSessionRecording",
+          ];
+          for (let i = 0; i < methods.length; i++) {
+            stub(target, methods[i]);
+          }
+          ph._i.push([token, config, name]);
+        };
+        ph.__SV = 1;
+      }
+      window.posthog = ph;
+    }
+
+    window.posthog.init(POSTHOG_PROJECT_KEY, {
+      api_host: POSTHOG_API_HOST,
+      person_profiles: "identified_only",
+      capture_pageview: true,
+      capture_pageleave: true,
+      autocapture: true,
+      session_recording: {
+        maskAllInputs: true,
+      },
+    });
+
+    try {
+      const search = new URLSearchParams(window.location?.search || "");
+      const pagePath = window.location?.pathname || "/";
+      const firstProps = {
+        first_landing_path: pagePath,
+        page_lang: getPageLang(),
+      };
+      const lastProps = {};
+      const keys = [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_content",
+        "utm_term",
+        "fbclid",
+        "ttclid",
+        "gclid",
+      ];
+      keys.forEach((k) => {
+        const val = (search.get(k) || "").trim();
+        if (val) {
+          firstProps["first_" + k] = val.slice(0, 200);
+          lastProps["last_" + k] = val.slice(0, 200);
+        }
+      });
+      window.posthog.register_once(firstProps);
+      if (Object.keys(lastProps).length) {
+        window.posthog.register(lastProps);
+      }
+    } catch (_e) {
+      /* ignore URLSearchParams errors */
+    }
   }
 
   function initGuideHubFilters() {
@@ -1257,4 +1383,5 @@
   initGuideHubFilters();
   initArticleReadingEnhancements();
   initMetaPixel();
+  initPostHog();
 })();

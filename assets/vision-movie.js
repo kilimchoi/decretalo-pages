@@ -1220,6 +1220,7 @@
 
   function goTo(step) {
     closePreviewLightbox();
+    var prevStep = draft.step;
     if (draft.step === "voice" && step !== "voice" && session.isRecording) {
       stopActiveRecording();
     }
@@ -1227,6 +1228,15 @@
     session.stillsNotice = "";
     draft.step = step;
     if (step !== "confirmed") saveDraft(draft);
+    if (prevStep !== step) {
+      trackPostHog("vm_step_viewed", {
+        step: step,
+        prev_step: prevStep,
+        lang: lang,
+        plan_tier: draft.planTier || "",
+        board_route: draft.boardRoute || "",
+      });
+    }
     render();
     if (step === "preview") runPreviewGeneration();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -1415,6 +1425,18 @@
       } else {
         window.fbq("track", eventName, params || {});
       }
+      if (dedupeKey) markTrackedPixelKey(dedupeKey);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function trackPostHog(eventName, props, dedupeKey) {
+    if (dedupeKey && hasTrackedPixelKey(dedupeKey)) return false;
+    try {
+      if (!window.posthog || typeof window.posthog.capture !== "function") return false;
+      window.posthog.capture(eventName, props || {});
       if (dedupeKey) markTrackedPixelKey(dedupeKey);
       return true;
     } catch (_e) {
@@ -2996,7 +3018,20 @@
         "vm_fbq_ic_" + checkoutOrderId
       );
       var slot = document.getElementById("vm-stripe-slot");
-      if (slot && window.Stripe && result.data.publishableKey && result.data.clientSecret) {
+      var isEmbedded = Boolean(slot && window.Stripe && result.data.publishableKey && result.data.clientSecret);
+      trackPostHog(
+        "vm_initiate_checkout",
+        {
+          order_id: checkoutOrderId,
+          plan_tier: checkoutPlan.id,
+          value_usd: Number((checkoutCents / 100).toFixed(2)),
+          currency: "USD",
+          lang: lang,
+          checkout_mode: isEmbedded ? "embedded" : (result.data.checkoutUrl ? "hosted" : "unknown"),
+        },
+        "vm_ph_ic_" + checkoutOrderId
+      );
+      if (isEmbedded) {
         slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
         var stripe = window.Stripe(result.data.publishableKey);
         stripe.initEmbeddedCheckout({ clientSecret: result.data.clientSecret }).then(function (checkout) {
@@ -3058,6 +3093,17 @@
             },
             "order_" + paidOrderId,
             "vm_fbq_purchase_" + paidOrderId
+          );
+          trackPostHog(
+            "vm_purchase_completed",
+            {
+              order_id: paidOrderId,
+              plan_tier: paidPlan.id,
+              value_usd: Number((paidCents / 100).toFixed(2)),
+              currency: "USD",
+              lang: lang,
+            },
+            "vm_ph_purchase_" + paidOrderId
           );
         }
         render();
@@ -3263,6 +3309,7 @@
     if (session.previewVideo.seq !== mySeq || attempt > 32) {
       if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        trackPostHog("vm_preview_video_failed", { reason: "timeout", lang: lang });
         if (draft.step === "preview") render();
         else if (draft.step === "checkout") patchCheckoutPreviewVideo();
       }
@@ -3279,6 +3326,7 @@
           }
           if (!res.ok) {
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            trackPostHog("vm_preview_video_failed", { reason: "http_error", status: res.status, lang: lang });
             if (draft.step === "preview") render();
             else if (draft.step === "checkout") patchCheckoutPreviewVideo();
             return null;
@@ -3289,6 +3337,11 @@
           if (!blob || session.previewVideo.seq !== mySeq) return;
           var oldUrl = session.previewVideo.blobUrl;
           session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq };
+          trackPostHog(
+            "vm_preview_video_ready",
+            { lang: lang, style: (session.preview && session.preview.usedStyle) || draft.style },
+            "vm_ph_pvid_" + session.previewSessionKey + "_" + key
+          );
           if (oldUrl) revokeSoon(oldUrl);
           if (draft.step === "preview") render();
           else if (draft.step === "checkout") patchCheckoutPreviewVideo();
@@ -3298,6 +3351,7 @@
           if (attempt < 4) pollPreviewVideo(taskId, key, mySeq, attempt + 1);
           else {
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            trackPostHog("vm_preview_video_failed", { reason: "network_error", lang: lang });
             if (draft.step === "preview") render();
             else if (draft.step === "checkout") patchCheckoutPreviewVideo();
           }
@@ -3328,12 +3382,13 @@
       body: JSON.stringify(videoPayload),
     })
       .then(function (res) {
-        return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+        return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
       })
       .then(function (result) {
         if (session.previewVideo.seq !== mySeq) return;
         if (!result.ok || !result.data || result.data.status !== "submitted" || !result.data.taskId) {
           session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+          trackPostHog("vm_preview_video_failed", { reason: "submit_failed", status: result.status, lang: lang });
           if (draft.step === "preview") render();
           else if (draft.step === "checkout") patchCheckoutPreviewVideo();
           return;
@@ -3344,6 +3399,7 @@
       .catch(function () {
         if (session.previewVideo.seq !== mySeq) return;
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        trackPostHog("vm_preview_video_failed", { reason: "network_error", lang: lang });
         if (draft.step === "preview") render();
         else if (draft.step === "checkout") patchCheckoutPreviewVideo();
       });
@@ -3396,9 +3452,19 @@
         if (session.preview.seq !== nextSeq) return null;
         if (!dataUrl) {
           session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
+          trackPostHog("vm_preview_stills_failed", { reason: "downscale_failed", lang: lang, style: reqStyle });
           if (draft.step === "preview") render();
           return null;
         }
+        trackPostHog("vm_preview_requested", {
+          lang: lang,
+          style: reqStyle,
+          ending: reqEnding,
+          era: draft.era || "",
+          setting: draft.setting || "",
+          selected_scene_count: selectedSceneLabels.length,
+          selfie_count: session.selfies.length,
+        });
         var stillsPayload = {
           sessionKey: session.previewSessionKey,
           lang: lang,
@@ -3423,14 +3489,17 @@
         if (!result || session.preview.seq !== nextSeq) return;
         if (result.status === 429) {
           session.preview = { status: "rate_limited", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
+          trackPostHog("vm_preview_stills_failed", { reason: "rate_limited", status: 429, lang: lang, style: reqStyle });
           if (draft.step === "preview" || draft.step === "checkout") render();
           return;
         }
         if (!result.ok || !result.data || result.data.status !== "ok" || !Array.isArray(result.data.frames) || !result.data.frames.length) {
           session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
+          trackPostHog("vm_preview_stills_failed", { reason: "api_error", status: result.status, lang: lang, style: reqStyle });
           if (draft.step === "preview" || draft.step === "checkout") render();
           return;
         }
+        var stillsDurationMs = Math.max(0, Date.now() - (session.preview.startedAt || Date.now()));
         session.preview = {
           status: "ok",
           key: key,
@@ -3452,12 +3521,25 @@
           "vc_" + session.previewSessionKey,
           "vm_fbq_vc_" + session.previewSessionKey
         );
+        trackPostHog(
+          "vm_preview_stills_ready",
+          {
+            lang: lang,
+            style: reqStyle,
+            ending: reqEnding,
+            model: result.data.model || "",
+            frame_count: result.data.frames.length,
+            duration_ms: stillsDurationMs,
+          },
+          "vm_ph_vc_" + session.previewSessionKey
+        );
         if (draft.step === "preview" || draft.step === "checkout") render();
         if (result.data.frames[0]) startPreviewVideo(result.data.frames[0], key);
       })
       .catch(function () {
         if (session.preview.seq !== nextSeq) return;
         session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
+        trackPostHog("vm_preview_stills_failed", { reason: "network_error", lang: lang, style: reqStyle });
         if (draft.step === "preview" || draft.step === "checkout") render();
       });
   }
