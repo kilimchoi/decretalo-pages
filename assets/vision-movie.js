@@ -932,7 +932,7 @@
       heroMomentId: "",
       style: "sun-bleached-16mm",
       secondStyle: "golden-haze-35mm",
-      planTier: "collector",
+      planTier: "director",
       futureLetterText: "",
       ending: "sea",
       audioMode: "subliminal",
@@ -1354,7 +1354,7 @@
   }
 
   function getPlanObj() {
-    return t.checkout.plans.find(function (p) { return p.id === draft.planTier; }) || t.checkout.plans[2];
+    return t.checkout.plans.find(function (p) { return p.id === draft.planTier; }) || t.checkout.plans[1];
   }
 
   function getSecondStyleId() {
