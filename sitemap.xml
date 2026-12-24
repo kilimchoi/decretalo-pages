@@ -71,8 +71,9 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/audios-subliminales-dolor-de-cabeza-por-que-pasa/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-subliminales-dolor-de-cabeza-por-que-pasa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/subliminal-headaches-ear-fatigue-guide/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/</loc>
@@ -81,9 +82,15 @@
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/subliminal-headaches-ear-fatigue-guide/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/subliminal-headaches-ear-fatigue-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/audios-subliminales-dolor-de-cabeza-por-que-pasa/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/</loc>
