@@ -1021,6 +1021,7 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
   display: grid;
   gap: 0.72rem;
   max-width: 52rem;
+  margin-inline: auto;
 }
 
 .vm-faq-item {
