@@ -4879,10 +4879,10 @@
         }
       : {
           claire: {
-            board: "../../assets/video/board-claire.jpg?v=20261224v1",
+            board: "../../assets/video/board-claire.jpg?v=20261224v2",
             selfie: "../../assets/video/selfie-claire.jpg?v=20261224v2",
-            video: "../../assets/video/vision-movie-sample.mp4?v=20261224v1",
-            poster: "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v1",
+            video: "../../assets/video/vision-movie-sample.mp4?v=20261224v2",
+            poster: "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v2",
             wide: false,
             labelEn: "Claire's 2027 film · Sun-Bleached 16mm · Fictional example",
             chapters: [
