@@ -1272,6 +1272,7 @@
     orderError: "",
     upsellBusy: "",
     checkoutBusy: false,
+    pricing: null,
   };
 
   var LANDING_EL = document.getElementById("vm-landing");
@@ -3516,11 +3517,14 @@
                     ? result.data.baseAmountCents
                     : (paidPlan.cents || 4999)));
           if (!isZeroTotal) {
+            var paidCurrency = typeof result.data.currency === "string" && /^[a-z]{3}$/i.test(result.data.currency.trim())
+              ? result.data.currency.trim().toUpperCase()
+              : (session.pricing && session.pricing.currency ? session.pricing.currency.toUpperCase() : "USD");
             trackMetaPixel(
               "Purchase",
               {
                 value: Number((paidCents / 100).toFixed(2)),
-                currency: "USD",
+                currency: paidCurrency,
                 content_name: paidPlan.id,
                 content_ids: ["vision_movie_" + paidPlan.id],
                 content_type: "product",
@@ -3530,13 +3534,16 @@
               "vm_fbq_purchase_" + paidOrderId
             );
           }
+          var phCurrency = typeof result.data.currency === "string" && /^[a-z]{3}$/i.test(result.data.currency.trim())
+            ? result.data.currency.trim().toUpperCase()
+            : (session.pricing && session.pricing.currency ? session.pricing.currency.toUpperCase() : "USD");
           trackPostHog(
             "vm_purchase_completed",
             {
               order_id: paidOrderId,
               plan_tier: paidPlan.id,
               value_usd: Number((paidCents / 100).toFixed(2)),
-              currency: "USD",
+              currency: phCurrency,
               lang: lang,
             },
             "vm_ph_purchase_" + paidOrderId
@@ -5226,10 +5233,16 @@
     document.querySelectorAll("[data-sticky-hide-zone]").forEach(function (el) { obs.observe(el); });
   }
 
-  // IP-based localized price display (progressive enhancement; Stripe bills USD unless Adaptive Pricing is enabled)
+  // Authoritative country-tiered pricing (ES CAC/PPP discounts match decretalo-api Stripe Checkout)
   (function initGeoPricing() {
     var priceNodes = document.querySelectorAll("[data-vm-price-usd]");
-    if (!priceNodes.length || typeof window.fetch !== "function") return;
+    if (typeof window.fetch !== "function") return;
+    var EUROZONE = {
+      ES: 1, DE: 1, FR: 1, IT: 1, NL: 1, PT: 1, BE: 1, AT: 1, IE: 1, FI: 1,
+      GR: 1, LU: 1, SK: 1, SI: 1, EE: 1, LV: 1, LT: 1, CY: 1, MT: 1, HR: 1,
+    };
+    var TIER_C = { MX: 1, CL: 1, UY: 1, CR: 1, PA: 1 };
+    var TIER_D = { CO: 1, PE: 1, AR: 1, EC: 1, GT: 1, DO: 1, SV: 1, HN: 1, NI: 1, BO: 1, PY: 1, VE: 1 };
     var COUNTRY_TO_CCY = {
       MX: "MXN", CO: "COP", CL: "CLP", AR: "ARS", PE: "PEN", UY: "UYU", CR: "CRC", GT: "GTQ", DO: "DOP", BR: "BRL",
       ES: "EUR", DE: "EUR", FR: "EUR", IT: "EUR", NL: "EUR", PT: "EUR", BE: "EUR", AT: "EUR", IE: "EUR", FI: "EUR",
@@ -5241,13 +5254,36 @@
       COP: 3480, CLP: 1018, PEN: 3.488, ARS: 1629, UYU: 41.45, CRC: 443.2,
       GTQ: 7.662, DOP: 60.85, JPY: 161.8, KRW: 1338, CHF: 0.866, NZD: 1.861,
     };
+    var TIER_PRICES = {
+      tier_a: { currency: "usd", cents: { standard: 3999, director: 4999, collector: 6999 } },
+      tier_b: { currency: "eur", cents: { standard: 2900, director: 3900, collector: 5500 } },
+      tier_c: { currency: "usd", cents: { standard: 2299, director: 2999, collector: 4499 } },
+      tier_d: { currency: "usd", cents: { standard: 1699, director: 2299, collector: 3499 } },
+    };
     var ROUND_1000 = { COP: true, CLP: true, ARS: true };
     var ROUND_100 = { CRC: true, JPY: true, KRW: true };
     var PREFIX_MAP = {
       MXN: "MX$", CAD: "CA$", AUD: "A$", NZD: "NZ$", COP: "COP ", CLP: "CLP ", ARS: "ARS ",
       CRC: "₡", GTQ: "Q", DOP: "RD$", UYU: "$U", PEN: "S/", BRL: "R$", GBP: "£", CHF: "CHF ", JPY: "¥", KRW: "₩",
     };
-    function formatLocal(usd, ccy, rates) {
+    function resolveTierLocally(country) {
+      var cc = String(country || "US").toUpperCase();
+      var tier = "tier_a";
+      if (lang === "es") {
+        if (EUROZONE[cc]) tier = "tier_b";
+        else if (TIER_C[cc]) tier = "tier_c";
+        else if (TIER_D[cc]) tier = "tier_d";
+      }
+      var cfg = TIER_PRICES[tier];
+      return { country: cc, tier: tier, currency: cfg.currency, cents: cfg.cents };
+    }
+    function formatExactBilled(cents, currency) {
+      var whole = cents % 100 === 0;
+      var amount = whole ? String(cents / 100) : (cents / 100).toFixed(2);
+      if (currency === "eur") return lang === "es" ? (amount + " €") : ("€" + amount);
+      return "$" + amount;
+    }
+    function formatLocalEstimate(usd, ccy, rates) {
       var rate = Number((rates && rates[ccy]) || FALLBACK_RATES[ccy]);
       if (!isFinite(rate) || rate <= 0) return null;
       var raw = usd * rate;
@@ -5261,24 +5297,44 @@
       if (ccy === "MXN") return "~$" + num + " MXN";
       return "~" + (PREFIX_MAP[ccy] || (ccy + " ")) + num;
     }
-    function applyPricing(country, rates) {
-      var cc = String(country || "").toUpperCase();
-      var ccy = COUNTRY_TO_CCY[cc];
-      if (!ccy) return;
-      priceNodes.forEach(function (el) {
-        var usd = Number(el.getAttribute("data-vm-price-usd") || "39.99");
-        var local = formatLocal(usd, ccy, rates);
-        if (!local) return;
-        var mode = el.getAttribute("data-vm-price-mode");
-        if (mode === "sticky") {
-          el.textContent = (lang === "es" ? "Desde " : "From ") + local;
-        } else {
-          el.textContent = local;
+    function formatPlanDisplay(cents, billedCcy, country, rates) {
+      var localCcy = COUNTRY_TO_CCY[String(country || "").toUpperCase()];
+      // If Stripe bills directly in EUR for Eurozone, show exact EUR price with no "~"
+      if (billedCcy === "eur") return formatExactBilled(cents, "eur");
+      // For non-USD countries billed in USD, show only localized estimate (no USD suffix)
+      if (localCcy && localCcy !== "USD") {
+        var est = formatLocalEstimate(cents / 100, localCcy, rates);
+        if (est) return est;
+      }
+      return formatExactBilled(cents, billedCcy);
+    }
+    function applyPricing(pricingObj, rates) {
+      if (!pricingObj || !pricingObj.cents) return;
+      session.pricing = pricingObj;
+      // Update checkout plan cards & CTA button in-place
+      (t.checkout.plans || []).forEach(function (plan) {
+        var c = pricingObj.cents[plan.id];
+        if (typeof c === "number" && c > 0) {
+          plan.cents = c;
+          plan.currency = pricingObj.currency;
+          plan.price = formatPlanDisplay(c, pricingObj.currency, pricingObj.country, rates);
         }
       });
+      // Update landing page starting-price nodes
+      var stdCents = pricingObj.cents.standard || 3999;
+      var stdText = formatPlanDisplay(stdCents, pricingObj.currency, pricingObj.country, rates);
+      priceNodes.forEach(function (el) {
+        var mode = el.getAttribute("data-vm-price-mode");
+        if (mode === "sticky") {
+          el.textContent = (lang === "es" ? "Desde " : "From ") + stdText;
+        } else {
+          el.textContent = stdText;
+        }
+      });
+      if (draft.step === "checkout") render();
     }
     var overrideCountry = (qs.get("country") || "").trim().toUpperCase();
-    var cacheKey = "vm_geo_fx_v1";
+    var cacheKey = "vm_geo_fx_v2_" + lang;
     function fetchWithTimeout(url, ms) {
       var ctrl = typeof window.AbortController === "function" ? new window.AbortController() : null;
       var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, ms) : null;
@@ -5295,35 +5351,55 @@
       var rawCache = window.sessionStorage && window.sessionStorage.getItem(cacheKey);
       if (rawCache) {
         var parsed = JSON.parse(rawCache);
-        if (parsed && parsed.ts && (Date.now() - parsed.ts < 12 * 3600 * 1000)) cached = parsed;
+        if (parsed && parsed.ts && (Date.now() - parsed.ts < 6 * 3600 * 1000)) cached = parsed;
       }
     } catch (_e) { /* ignore storage errors */ }
     if (overrideCountry) {
-      applyPricing(overrideCountry, (cached && cached.rates) || FALLBACK_RATES);
+      var ov = resolveTierLocally(overrideCountry);
+      applyPricing(ov, (cached && cached.rates) || FALLBACK_RATES);
       fetchWithTimeout("https://open.er-api.com/v6/latest/USD", 2500).then(function (fx) {
-        if (fx && fx.rates) applyPricing(overrideCountry, fx.rates);
+        if (fx && fx.rates) applyPricing(ov, fx.rates);
       });
       return;
     }
-    if (cached && cached.country) {
-      applyPricing(cached.country, cached.rates || FALLBACK_RATES);
+    if (cached && cached.pricing) {
+      applyPricing(cached.pricing, cached.rates || FALLBACK_RATES);
       return;
     }
+    var apiPricingPromise = API_BASE && lang === "es"
+      ? fetchWithTimeout(API_BASE + "/api/vision-movie/pricing?lang=es", 2500)
+      : Promise.resolve(null);
     Promise.all([
+      apiPricingPromise,
       fetchWithTimeout("https://api.country.is/", 2500),
       fetchWithTimeout("https://open.er-api.com/v6/latest/USD", 2500),
     ]).then(function (res) {
-      var geo = res[0];
-      var fx = res[1];
-      var country = geo && geo.country ? String(geo.country).toUpperCase() : "";
+      var apiPricing = res[0];
+      var geo = res[1];
+      var fx = res[2];
       var rates = (fx && fx.rates) ? fx.rates : FALLBACK_RATES;
-      if (country) {
+      var pricingObj = null;
+      if (apiPricing && apiPricing.plans && apiPricing.plans.standard && apiPricing.country) {
+        pricingObj = {
+          country: String(apiPricing.country).toUpperCase(),
+          tier: apiPricing.tier || "tier_a",
+          currency: apiPricing.currency || "usd",
+          cents: {
+            standard: apiPricing.plans.standard.cents,
+            director: apiPricing.plans.director.cents,
+            collector: apiPricing.plans.collector.cents,
+          },
+        };
+      } else if (geo && geo.country) {
+        pricingObj = resolveTierLocally(geo.country);
+      }
+      if (pricingObj) {
         try {
           if (window.sessionStorage) {
-            window.sessionStorage.setItem(cacheKey, JSON.stringify({ country: country, rates: fx && fx.rates ? fx.rates : null, ts: Date.now() }));
+            window.sessionStorage.setItem(cacheKey, JSON.stringify({ pricing: pricingObj, rates: fx && fx.rates ? fx.rates : null, ts: Date.now() }));
           }
         } catch (_e) { /* ignore */ }
-        applyPricing(country, rates);
+        applyPricing(pricingObj, rates);
       }
     });
   })();
