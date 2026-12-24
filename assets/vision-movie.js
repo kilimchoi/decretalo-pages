@@ -4849,10 +4849,10 @@
     var SAMPLES = lang === "es"
       ? {
           sofia_mx: {
-            board: "../../assets/video/board-sofia-mx.jpg?v=20261224v1",
-            selfie: "../../assets/video/selfie-sofia-mx.jpg?v=20261224v1",
-            video: "../../assets/video/vision-movie-sample-es.mp4?v=20261224v3",
-            poster: "../../assets/video/vision-movie-sample-es-poster.jpg?v=20261224v3",
+            board: "../../assets/video/board-sofia-mx.jpg?v=20261224v2",
+            selfie: "../../assets/video/selfie-sofia-mx.jpg?v=20261224v2",
+            video: "../../assets/video/vision-movie-sample-es.mp4?v=20261224v4",
+            poster: "../../assets/video/vision-movie-sample-es-poster.jpg?v=20261224v4",
             wide: false,
             labelEs: "Película de Sofía · 16mm Solar · Ejemplo en español",
             chapters: [

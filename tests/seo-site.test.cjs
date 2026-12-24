@@ -866,11 +866,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /!session\.audioUrl && draft\.audioMode !== "music"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v8/
+    /vision-movie\.js\?v=20261224v9/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v8/
+    /vision-movie\.js\?v=20261224v9/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder (matching live Aya Method flow)
