@@ -844,16 +844,32 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_ready"/);
   assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_failed"/);
   assert.match(vmScript, /trackPostHog\(\s*"vm_initiate_checkout"/);
+  assert.match(vmScript, /data-action="auto-board"/);
+  assert.match(vmScript, /function autoBuildStarterBoard\(/);
+  assert.match(vmScript, /var PRESELECTED_SCENES = \[/);
+  assert.match(vmScript, /var INTERLEAVED_SCENES = buildInterleavedScenes\(/);
+  assert.match(vmScript, /id="vm-scene-search"/);
+  assert.match(vmScript, /id="vm-wish-form"/);
+  assert.match(vmScript, /var MAX_WISH_LEN = 32;/);
+  assert.match(vmScript, /function addCustomWish\(/);
+  assert.match(vmScript, /function foldText\(/);
+  assert.match(vmScript, /if \(step === "board_preview"\)/);
+  assert.match(vmScript, /action === "remove-board"/);
+  assert.match(vmScript, /customWishes:/);
+  assert.match(vmScript, /uploadOwn:\s*"Upload my own board"/);
+  assert.match(vmScript, /uploadOwn:\s*"Subir mi propio board"/);
+  assert.match(vmScript, /data-action="submit-voice"/);
+  assert.match(vmScript, /!session\.audioUrl && draft\.audioMode !== "music"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v24/
+    /vision-movie\.js\?v=20261223v31/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v24/
+    /vision-movie\.js\?v=20261223v31/
   );
 
-  // 7. Direct-to-quiz (?start=quiz) emits vm_step_viewed for q1 on initial load
+  // 7. Direct-to-quiz (?start=quiz) lands directly on builder (matching live Aya Method flow)
   const quizStartRun = await runReturnScenario({
     search: "?start=quiz&utm_source=meta&utm_content=vid01_tasha_rm15_real",
     statusPayload: {},
@@ -862,11 +878,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     [
       "vm_step_viewed",
       {
-        step: "q1",
+        step: "builder",
         prev_step: "direct_ad",
         lang: "en",
         plan_tier: "director",
-        board_route: "",
+        board_route: "build",
       },
     ],
   ]);

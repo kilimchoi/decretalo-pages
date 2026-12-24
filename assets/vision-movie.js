@@ -17,7 +17,7 @@
       reset: "Reset",
       continue: "Continue",
       stepOf: "Step {n} of {t}",
-      stages: ["About you", "Board", "Photos & look", "Voice & cover", "Order"],
+      stages: ["Board", "Photos & look", "Voice & cover", "Order"],
       priceOneTime: "Starting at $39.99 USD",
       subBilling: "One-time payment · No subscription",
       deliveryEst: "Private link by email in under 2 hours",
@@ -120,7 +120,7 @@
         title: "See the year before you live it.",
         sub: "Pairing concrete first-person visuals with your own spoken affirmation makes abstract goals easier to recall and act on every day.",
         note: "Your drafts stay on this device until checkout. Photos are deleted after delivery and within 7 days, and are never used to train AI models.",
-        cta: "Choose my vision board",
+        cta: "See my vision board",
       },
       q9: {
         eyebrow: "Vision board",
@@ -137,12 +137,27 @@
       builder: {
         eyebrow: "Board builder",
         title: "What belongs in your 2027?",
-        sub: "Pick at least 6 scenes to shape the mood of your film.",
+        sub: "Pick at least 6 photos. Add as many as you like.",
         picks: "{n} picks",
         minHint: " · 6 min",
         clear: "Clear",
         makeBtn: "See my board",
-        more: "Show more",
+        more: "More photos",
+        searchPlaceholder: "Search all scenes (e.g. Paris, yoga, promotion)…",
+        searchClear: "Clear search",
+        noResults: "No scenes matched \"{q}\". Try \"Paris\", \"yoga\", \"home\", or \"coffee\".",
+        resultCount: "{n} matches",
+        resultCountOne: "1 match",
+        wishPlaceholder: "Add a custom wish (e.g. Run a marathon)",
+        wishAdd: "Add wish",
+        wishLabel: "Custom wish",
+        addFromSearch: "Add \"{q}\" as a custom wish",
+        boardReadyEyebrow: "Your board",
+        boardReadyTitle: "Your board is ready.",
+        boardReadySub: "Check your image before continuing.",
+        boardAttached: "Vision board attached",
+        removeBoard: "Remove board",
+        replaceBoard: "Replace",
       },
       collage: {
         eyebrow: "Your board",
@@ -153,6 +168,7 @@
         shuffle: "Shuffle",
         cta: "Make my movie",
         editPhotos: "Edit photos",
+        uploadOwn: "Upload my own board",
       },
       moment: {
         eyebrow: "Anchor scene",
@@ -243,6 +259,9 @@
           { id: "music", short: "Music Only", label: "Instrumental score only", desc: "Skip voice recording and let your scenes and music lead." },
         ],
         continueMusic: "Continue with music",
+        hintNeedAudio: "Record or upload your voice above to continue — or switch to Music Only.",
+        hintStopRec: "Tap stop to finish your recording before continuing.",
+        errNeedAudio: "Please record or upload your affirmation first — or select Music Only to skip.",
       },
       preview: {
         eyebrow: "Free preview",
@@ -408,7 +427,7 @@
       reset: "Reiniciar",
       continue: "Continuar",
       stepOf: "Paso {n} de {t}",
-      stages: ["Sobre ti", "Board", "Fotos y estilo", "Voz y portada", "Pedido"],
+      stages: ["Board", "Fotos y estilo", "Voz y portada", "Pedido"],
       priceOneTime: "Desde $39.99 USD",
       subBilling: "Pago único · Sin suscripción",
       deliveryEst: "Enlace privado por correo en menos de 2 horas",
@@ -511,7 +530,7 @@
         title: "Mira tu año antes de vivirlo.",
         sub: "Unir escenas concretas en primera persona con tu propia voz vuelve tus metas mucho más tangibles y fáciles de recordar cada día.",
         note: "Tu borrador se guarda en este dispositivo hasta el pago. Tus fotos se eliminan tras la entrega y en un máximo de 7 días; jamás se usan para entrenar IA.",
-        cta: "Elegir mi vision board",
+        cta: "Ver mi vision board",
       },
       q9: {
         eyebrow: "Vision board",
@@ -528,12 +547,27 @@
       builder: {
         eyebrow: "Tu tablero",
         title: "¿Qué entra en tu 2027?",
-        sub: "Elige al menos 6 escenas para definir el ambiente de tu película.",
+        sub: "Elige al menos 6 fotos. Agrega todas las que quieras.",
         picks: "{n} elegidas",
         minHint: " · mín. 6",
         clear: "Limpiar",
         makeBtn: "Ver mi tablero",
-        more: "Ver más",
+        more: "Más fotos",
+        searchPlaceholder: "Buscar en todas las escenas (ej. París, yoga, ascenso)…",
+        searchClear: "Limpiar búsqueda",
+        noResults: "No encontramos escenas para \"{q}\". Prueba \"París\", \"yoga\", \"casa\" o \"café\".",
+        resultCount: "{n} resultados",
+        resultCountOne: "1 resultado",
+        wishPlaceholder: "Agrega un deseo (ej. correr un maratón)",
+        wishAdd: "Agregar",
+        wishLabel: "Deseo propio",
+        addFromSearch: "Agregar \"{q}\" como deseo",
+        boardReadyEyebrow: "Tu board",
+        boardReadyTitle: "Tu board está listo.",
+        boardReadySub: "Revisa tu imagen antes de continuar.",
+        boardAttached: "Vision board adjunto",
+        removeBoard: "Quitar board",
+        replaceBoard: "Cambiar",
       },
       collage: {
         eyebrow: "Tu board",
@@ -544,6 +578,7 @@
         shuffle: "Mezclar",
         cta: "Crear mi película",
         editPhotos: "Editar fotos",
+        uploadOwn: "Subir mi propio board",
       },
       moment: {
         eyebrow: "Escena principal",
@@ -634,6 +669,9 @@
           { id: "music", short: "Solo música", label: "Solo banda sonora", desc: "Sin voz; deja que tus escenas y la música cuenten la historia." },
         ],
         continueMusic: "Continuar con música",
+        hintNeedAudio: "Graba o sube tu voz arriba para continuar — o elige Solo música.",
+        hintStopRec: "Toca detener para terminar tu grabación antes de continuar.",
+        errNeedAudio: "Graba o sube tu decreto primero — o selecciona Solo música para omitir.",
       },
       preview: {
         eyebrow: "Vista previa gratis",
@@ -849,8 +887,8 @@
       ["petcorner", "Pet by the sofa", "Mascota en el sofá"], ["archway", "Warm sunlit hall", "Pasillo luminoso"],
     ],
     Success: [
-      ["bizclass", "Window upgrade", "Vuelo en ejecutiva"], ["dreamjob", "Dream role", "Trabajo ideal"],
-      ["stage", "On the stage", "En el escenario"], ["bigcity", "Corner view", "Vista de ciudad"],
+      ["bizclass", "Business class", "Vuelo en ejecutiva"], ["dreamjob", "Dream role", "Trabajo ideal"],
+      ["promotion", "Promotion", "Ascenso"], ["stage", "On the stage", "En el escenario"], ["bigcity", "Corner view", "Vista de ciudad"],
       ["signed", "Contract signed", "Contrato firmado"], ["spotlight", "In the spotlight", "En primer plano"],
       ["soldout", "Sold-out launch", "Lanzamiento agotado"], ["artstudio", "My own studio", "Mi propio estudio"],
       ["beachoffice", "Beach workspace", "Oficina frente al mar"], ["dreamcar", "New car keys", "Auto nuevo"],
@@ -877,18 +915,18 @@
       ["tea", "Herbal night tea", "Té nocturno"], ["posture", "Calm confidence", "Postura serena"],
     ],
     Joy: [
-      ["flowers", "Fresh bouquet", "Ramo de flores"], ["carefree", "Carefree laugh", "Risa libre"],
-      ["sunset", "Quiet sunset", "Atardecer en calma"], ["birthday", "Birthday wish", "Deseo de cumpleaños"],
+      ["flowers", "Fresh bouquet", "Ramo de flores"], ["carefree", "Ocean breeze", "Brisa del mar"],
+      ["sunset", "Beach sunset", "Atardecer en la playa"], ["birthday", "Birthday wish", "Deseo de cumpleaños"],
       ["booth", "Photo booth", "Cabina de fotos"], ["swim", "Sunset swim", "Baño al atardecer"],
-      ["tulips", "Tulip field", "Campo de tulipanes"], ["golden", "Golden hour", "Hora dorada"],
-      ["ferris", "Ferris wheel", "Rueda de la fortuna"], ["lucky", "Lucky break", "Golpe de suerte"],
-      ["filmcam", "Shot on film", "En película"], ["little", "Little rituals", "Pequeños rituales"],
+      ["tulips", "Tulip field", "Campo de tulipanes"], ["golden", "Countryside sunset", "Atardecer rural"],
+      ["ferris", "Ferris wheel", "Rueda de la fortuna"],
+      ["filmcam", "Shot on film", "En película"], ["little", "Slow morning coffee", "Café tranquilo"],
       ["skate", "Roller skating", "Patinar al sol"], ["concert", "Live music", "Música en vivo"],
-      ["picnic2", "Park blanket", "Manta en el parque"], ["rain", "After the rain", "Después de la lluvia"],
+      ["picnic2", "Park picnic", "Picnic en el parque"],
       ["pottery", "Pottery wheel", "Cerámica artesanal"], ["outdoor", "Outdoor movie", "Cine al aire libre"],
-      ["aurora", "Starry sky", "Cielo estrellado"], ["dance", "Kitchen dance", "Baile en la cocina"],
+      ["aurora", "Milky Way", "Vía Láctea"], ["dance", "Spinning vinyl", "Vinilos en casa"],
       ["bakery", "Warm croissant", "Pan recién horneado"], ["icecream", "Summer gelato", "Helado de verano"],
-      ["sunsetdrive", "Open windows drive", "Manejar al atardecer"], ["spark", "Pure joy", "Alegría pura"],
+      ["sunsetdrive", "Coastal drive", "Ruta por la costa"], ["spark", "Sparkler night", "Noche de bengalas"],
     ],
   };
 
@@ -897,12 +935,13 @@
     Object.keys(SCENE_DATA).forEach(function (cat) {
       SCENE_DATA[cat].forEach(function (item) {
         var id = cat.toLowerCase() + "_" + item[0];
+        var effCat = (id === "success_bigcity" || id === "joy_dance") ? "Home" : cat;
         list.push({
           id: id,
-          category: cat,
+          category: effCat,
           en: item[1],
           es: item[2],
-          bg: SCENE_PALETTES[cat],
+          bg: SCENE_PALETTES[effCat],
           img: "../../assets/scenes/" + id + ".jpg",
         });
       });
@@ -913,6 +952,45 @@
   var SCENES = buildCatalog();
   var SCENE_MAP = {};
   SCENES.forEach(function (s) { SCENE_MAP[s.id] = s; });
+
+  var PRESELECTED_SCENES = [
+    "travel_amalfi",
+    "travel_paris",
+    "success_bizclass",
+    "joy_flowers",
+    "success_dreamjob",
+    "home_balcony",
+  ].filter(function (id) { return !!SCENE_MAP[id]; });
+
+  function buildInterleavedScenes() {
+    var cats = Object.keys(SCENE_DATA);
+    var buckets = cats.map(function (cat) {
+      return SCENES.filter(function (s) { return s.category === cat; });
+    });
+    var seen = {};
+    var out = [];
+    // Put the 6 pre-selected starter scenes near the top so users immediately see what's checked
+    PRESELECTED_SCENES.forEach(function (id) {
+      if (SCENE_MAP[id] && !seen[id]) {
+        seen[id] = true;
+        out.push(SCENE_MAP[id]);
+      }
+    });
+    var maxLen = 0;
+    buckets.forEach(function (b) { if (b.length > maxLen) maxLen = b.length; });
+    for (var i = 0; i < maxLen; i++) {
+      for (var c = 0; c < buckets.length; c++) {
+        var sc = buckets[c][i];
+        if (sc && !seen[sc.id]) {
+          seen[sc.id] = true;
+          out.push(sc);
+        }
+      }
+    }
+    return out;
+  }
+
+  var INTERLEAVED_SCENES = buildInterleavedScenes();
 
   function defaultDraft() {
     return {
@@ -925,10 +1003,11 @@
       becoming: [],
       affirmationId: "",
       affirmation: "",
-      boardRoute: "",
-      selectedScenes: [],
+      boardRoute: "build",
+      selectedScenes: PRESELECTED_SCENES.slice(),
+      customWishes: [],
       collageLayout: "scrapbook",
-      sceneOrder: [],
+      sceneOrder: PRESELECTED_SCENES.slice(),
       heroMomentId: "",
       style: "sun-bleached-16mm",
       secondStyle: "golden-haze-35mm",
@@ -950,7 +1029,24 @@
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultDraft();
       var parsed = JSON.parse(raw);
-      return Object.assign(defaultDraft(), parsed || {});
+      var merged = Object.assign(defaultDraft(), parsed || {});
+      if (!Array.isArray(merged.customWishes)) merged.customWishes = [];
+      var wishIds = {};
+      merged.customWishes.forEach(function (w) { if (w && w.id) wishIds[w.id] = true; });
+      if (Array.isArray(merged.selectedScenes)) {
+        merged.selectedScenes = merged.selectedScenes.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
+      } else {
+        merged.selectedScenes = PRESELECTED_SCENES.slice();
+      }
+      if (Array.isArray(merged.sceneOrder)) {
+        merged.sceneOrder = merged.sceneOrder.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
+      } else {
+        merged.sceneOrder = merged.selectedScenes.slice();
+      }
+      if (merged.heroMomentId && !SCENE_MAP[merged.heroMomentId] && !wishIds[merged.heroMomentId]) {
+        merged.heroMomentId = "";
+      }
+      return merged;
     } catch (_e) {
       return defaultDraft();
     }
@@ -1086,6 +1182,9 @@
     var base = getAffirmationText(draft, lang);
     var settingOpt = langCopy.q5.options.find(function (o) { return o.id === draft.setting; });
     var setting = settingOpt ? settingOpt.label : (draft.setting || (lang === "es" ? "el lugar que amo" : "where I feel most alive"));
+    if (draft.setting === "Somewhere new") {
+      setting = lang === "es" ? "un lugar nuevo" : "somewhere new";
+    }
     if (lang === "es") {
       var esPhrases = (draft.becoming || []).slice(0, 3).map(function (id) {
         return ES_BECOMING_PHRASES[id] || String(id).toLowerCase();
@@ -1149,6 +1248,7 @@
     analyser: null,
     waveRaf: null,
     activeCategory: "All",
+    sceneQuery: "",
     allLimit: 24,
     showDiscount: false,
     discountMsg: "",
@@ -1166,8 +1266,7 @@
 
   var LANDING_EL = document.getElementById("vm-landing");
   var STEPS = [
-    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9",
-    "builder", "collage", "moment", "people", "style", "ending", "voice",
+    "builder", "collage", "board_preview", "moment", "people", "style", "ending", "voice",
     "poster", "email", "preview", "checkout", "upsells",
   ];
 
@@ -1242,15 +1341,102 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function autoBuildStarterBoard() {
+    if (draft.selectedScenes && draft.selectedScenes.length >= 6) {
+      draft.boardRoute = "build";
+      if (!draft.sceneOrder || draft.sceneOrder.length !== draft.selectedScenes.length) {
+        draft.sceneOrder = draft.selectedScenes.slice();
+      }
+      return;
+    }
+    var picks = [];
+    function pushId(id) {
+      if (id && SCENE_MAP[id] && picks.indexOf(id) === -1 && picks.length < 6) {
+        picks.push(id);
+      }
+    }
+    var settingMap = {
+      "Paris": "travel_paris",
+      "Bali": "travel_bali",
+      "New York": "travel_nyc",
+      "Italian coast": "travel_amalfi",
+      "The Alps": "travel_alps",
+      "Right here": "home_fireside",
+      "Somewhere new": "travel_santorini",
+    };
+    var prideMap = {
+      home: "home_balcony",
+      trip: "travel_como",
+      love: "love_coffee",
+      job: "success_dreamjob",
+      savings: "success_savings",
+      health: "wellness_strength",
+    };
+    var chapterMap = {
+      fresh: "wellness_fresh",
+      bet: "success_stage",
+      love: "love_arms",
+      slow: "wellness_matcha",
+      people: "love_friends",
+      yes: "travel_roadtrip",
+    };
+    var eraMap = {
+      Adventure: ["travel_amalfi", "travel_cappadocia", "joy_sunsetdrive"],
+      Love: ["love_date", "love_beachlove", "love_sunday"],
+      Career: ["success_bizclass", "success_soldout", "success_bigcity"],
+      Home: ["home_kitchen2", "home_reading", "home_garden"],
+      Wellness: ["wellness_run", "wellness_yoga", "wellness_nourish"],
+      Freedom: ["success_freedom", "travel_maldives", "joy_carefree"],
+    };
+    var becomingMap = {
+      Strong: "wellness_strength",
+      Wealthy: "success_savings",
+      Loved: "love_hands",
+      Creative: "joy_pottery",
+      "At peace": "wellness_innerpeace",
+      Adventurous: "travel_iceland",
+      Radiant: "wellness_skin",
+      Playful: "joy_ferris",
+      Fearless: "wellness_summit",
+      Confident: "success_spotlight",
+      Free: "travel_clouds",
+      Fulfilled: "joy_flowers",
+    };
+    pushId(settingMap[draft.setting]);
+    pushId(prideMap[draft.pride]);
+    pushId(chapterMap[draft.chapter]);
+    (eraMap[draft.era] || []).forEach(pushId);
+    (draft.becoming || []).forEach(function (b) { pushId(becomingMap[b]); });
+    ["travel_paris", "love_coffee", "home_balcony", "wellness_matcha", "success_bizclass", "joy_flowers"].forEach(pushId);
+    draft.boardRoute = "build";
+    draft.selectedScenes = picks.slice(0, 6);
+    draft.sceneOrder = picks.slice(0, 6);
+  }
+
   function prevStep() {
+    if (draft.step === "builder" || draft.step === "q1") {
+      goTo("landing");
+      return;
+    }
+    if (draft.step === "collage" || draft.step === "board_preview") {
+      goTo("builder");
+      return;
+    }
+    if (draft.step === "people" && draft.boardRoute === "upload") {
+      goTo(session.boardPreviewUrl ? "board_preview" : "builder");
+      return;
+    }
     var idx = STEPS.indexOf(draft.step);
     if (idx <= 0) {
       goTo("landing");
       return;
     }
     var target = STEPS[idx - 1];
-    if ((target === "builder" || target === "collage" || target === "moment") && draft.boardRoute === "upload") {
-      target = "q9";
+    if ((target === "collage" || target === "board_preview" || target === "moment") && draft.boardRoute === "upload") {
+      target = session.boardPreviewUrl ? "board_preview" : "builder";
+    }
+    if (target === "board_preview" && draft.boardRoute !== "upload") {
+      target = "collage";
     }
     goTo(target);
   }
@@ -1295,6 +1481,7 @@
     session.audioDurationSec = 0;
     session.recStartMs = 0;
     session.activeCategory = "All";
+    session.sceneQuery = "";
     session.allLimit = 24;
     session.recSeconds = 0;
     session.recError = "";
@@ -1316,11 +1503,103 @@
     staleUrls.forEach(revokeSoon);
   }
 
+  function foldText(str) {
+    var s = String(str || "").toLowerCase();
+    try {
+      return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    } catch (_e) {
+      return s;
+    }
+  }
+
+  function getCustomWishScenes() {
+    var list = Array.isArray(draft.customWishes) ? draft.customWishes : [];
+    return list
+      .filter(function (w) { return w && w.id && w.text; })
+      .map(function (w) {
+        return {
+          id: w.id,
+          category: "Custom",
+          en: w.text,
+          es: w.text,
+          bg: "#f2e7dc",
+          isCustom: true,
+          text: w.text,
+        };
+      });
+  }
+
+  function resolveSceneById(id) {
+    if (!id) return null;
+    if (SCENE_MAP[id]) return SCENE_MAP[id];
+    var list = Array.isArray(draft.customWishes) ? draft.customWishes : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === id) {
+        return {
+          id: list[i].id,
+          category: "Custom",
+          en: list[i].text,
+          es: list[i].text,
+          bg: "#f2e7dc",
+          isCustom: true,
+          text: list[i].text,
+        };
+      }
+    }
+    return null;
+  }
+
+  var MAX_WISH_LEN = 32;
+
+  function addCustomWish(rawText) {
+    var cleaned = String(rawText || "").replace(/\s+/g, " ").trim().slice(0, MAX_WISH_LEN);
+    if (!cleaned) return false;
+    if (!Array.isArray(draft.customWishes)) draft.customWishes = [];
+    var existing = draft.customWishes.find(function (w) {
+      return w && String(w.text || "").toLowerCase() === cleaned.toLowerCase();
+    });
+    var id;
+    if (existing) {
+      id = existing.id;
+    } else {
+      id = "custom_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      draft.customWishes.push({ id: id, text: cleaned });
+    }
+    if (draft.selectedScenes.indexOf(id) === -1) {
+      draft.selectedScenes.push(id);
+      draft.sceneOrder.push(id);
+    }
+    session.sceneQuery = "";
+    saveDraft(draft);
+    render();
+    return true;
+  }
+
+  function renderSceneTile(sc) {
+    var active = draft.selectedScenes.indexOf(sc.id) !== -1;
+    if (sc.isCustom) {
+      return (
+        '<button type="button" class="vm-scene-tile vm-scene-tile--wish" data-scene="' + esc(sc.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+          '<span class="vm-scene-tile__check" aria-hidden="true">' + (active ? SVG_CHECK : SVG_PLUS) + "</span>" +
+          '<span class="vm-scene-wish__kicker">' + esc(t.builder.wishLabel) + "</span>" +
+          '<span class="vm-scene-wish__text">' + esc(sc.text) + "</span>" +
+        "</button>"
+      );
+    }
+    return (
+      '<button type="button" class="vm-scene-tile" data-scene="' + esc(sc.id) + '" aria-pressed="' + (active ? "true" : "false") + '" style="background:' + sc.bg + '">' +
+        '<img class="vm-scene-tile__img" src="' + esc(sc.img) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' +
+        '<span class="vm-scene-tile__check" aria-hidden="true">' + (active ? SVG_CHECK : SVG_PLUS) + "</span>" +
+        '<span class="vm-scene-tile__label">' + esc(sc[lang]) + "</span>" +
+      "</button>"
+    );
+  }
+
   function getSelectedScenes() {
     var base = draft.sceneOrder && draft.sceneOrder.length === draft.selectedScenes.length
       ? draft.sceneOrder
       : draft.selectedScenes;
-    return base.map(function (id) { return SCENE_MAP[id]; }).filter(Boolean);
+    return base.map(resolveSceneById).filter(Boolean);
   }
 
   function getEraLabel() {
@@ -1348,11 +1627,11 @@
   var PLAYBACK_BARS = [10, 18, 26, 14, 30, 22, 16, 28, 34, 20, 12, 24, 32, 19, 15, 29, 24, 13, 31, 27, 17, 25, 33, 21, 14, 22, 16, 11];
 
   var STAGE_MAP = {
-    q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0,
-    q9: 1, builder: 1, collage: 1, moment: 1,
-    people: 2, style: 2, ending: 2,
-    voice: 3, poster: 3,
-    email: 4, preview: 4, checkout: 4,
+    q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0,
+    builder: 0, collage: 0, board_preview: 0, moment: 0,
+    people: 1, style: 1, ending: 1,
+    voice: 2, poster: 2,
+    email: 3, preview: 3, checkout: 3,
   };
 
   function getStyleObjById(id) {
@@ -1650,7 +1929,7 @@
         "</div>" +
         '<div class="vm-notice">' + esc(t.q8.note) + "</div>" +
         '<div class="vm-actions vm-actions--center">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="q9"><span>' + esc(t.q8.cta) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="auto-board"><span>' + esc(t.q8.cta) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -1702,16 +1981,33 @@
     }
 
     if (step === "builder") {
-      var filtered = session.activeCategory === "All"
-        ? SCENES.slice(0, session.allLimit)
+      var qNorm = foldText((session.sceneQuery || "").trim());
+      var wishScenes = getCustomWishScenes();
+      var basePool = session.activeCategory === "All"
+        ? wishScenes.concat(INTERLEAVED_SCENES)
         : SCENES.filter(function (s) { return s.category === session.activeCategory; });
+      var matched = qNorm
+        ? basePool.filter(function (s) {
+            return (
+              foldText(s.en).indexOf(qNorm) !== -1 ||
+              foldText(s.es).indexOf(qNorm) !== -1 ||
+              foldText(s.category).indexOf(qNorm) !== -1 ||
+              foldText(s.id).indexOf(qNorm) !== -1
+            );
+          })
+        : basePool;
+      var filtered = (!qNorm && session.activeCategory === "All")
+        ? matched.slice(0, Math.max(session.allLimit, wishScenes.length + 24))
+        : matched;
       var chosen = getSelectedScenes();
       var slotHtml = "";
       if (chosen.length) {
         slotHtml = chosen.map(function (sc) {
           return (
-            '<div class="vm-dock-thumb">' +
-              '<img src="' + esc(sc.img) + '" alt="' + esc(sc[lang]) + '">' +
+            '<div class="vm-dock-thumb' + (sc.isCustom ? " vm-dock-thumb--wish" : "") + '">' +
+              (sc.isCustom
+                ? '<span class="vm-dock-thumb__wish">' + esc(sc.text) + "</span>"
+                : '<img src="' + esc(sc.img) + '" alt="' + esc(sc[lang]) + '">') +
               '<button type="button" class="vm-dock-thumb__x" data-scene="' + esc(sc.id) + '" aria-label="' + esc(t.people.remove + " " + sc[lang]) + '">' + SVG_X + "</button>" +
             "</div>"
           );
@@ -1721,33 +2017,48 @@
         slotHtml += '<div class="vm-dock-slot" aria-hidden="true">' + (sl + 1) + "</div>";
       }
 
+      var gridHtml = filtered.length
+        ? filtered.map(renderSceneTile).join("")
+        : '<div class="vm-scene-empty">' +
+            "<p>" + esc(fmt(t.builder.noResults, { q: session.sceneQuery.trim() })) + "</p>" +
+            '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, 60) })) + "</span></button>" +
+          "</div>";
+
+      var moreHtml = (!qNorm && session.activeCategory === "All" && filtered.length < matched.length)
+        ? '<button type="button" class="vm-btn-ghost" data-action="more-scenes">' + esc(t.builder.more) + " (" + filtered.length + "/" + matched.length + ")</button>"
+        : (qNorm && matched.length > 0 ? '<span class="vm-scene-result-count">' + esc(matched.length === 1 ? t.builder.resultCountOne : fmt(t.builder.resultCount, { n: matched.length })) + "</span>" : "");
+
       return (
         renderStepWrap("vm-step--grid", (
           '<div class="vm-step-head vm-step-head--tight">' +
             '<p class="eyebrow">' + esc(t.builder.eyebrow) + "</p>" +
             "<h2>" + esc(t.builder.title) + "</h2>" +
             "<p>" + esc(t.builder.sub) + "</p>" +
+            '<label class="vm-builder-upload">' +
+              '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
+              SVG_UPLOAD + "<span>" + esc(t.collage.uploadOwn) + "</span>" +
+            "</label>" +
+          "</div>" +
+          '<div class="vm-builder-tools">' +
+            '<div class="vm-scene-search">' +
+              '<svg class="vm-scene-search__icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/><path d="m13.6 13.6 3.6 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
+              '<input type="search" id="vm-scene-search" class="vm-scene-search__input" placeholder="' + esc(t.builder.searchPlaceholder) + '" value="' + esc(session.sceneQuery || "") + '" aria-label="' + esc(t.builder.searchPlaceholder) + '" autocomplete="off" enterkeyhint="search">' +
+              '<button type="button" id="vm-search-clear" class="vm-scene-search__clear" data-action="clear-search" aria-label="' + esc(t.builder.searchClear) + '"' + (qNorm ? "" : " hidden") + ">" + SVG_X + "</button>" +
+            "</div>" +
+            '<form class="vm-wish-form" id="vm-wish-form">' +
+              '<input type="text" id="vm-wish-input" class="vm-wish-form__input" maxlength="' + MAX_WISH_LEN + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishPlaceholder) + '" autocomplete="off">' +
+              '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.wishAdd) + "</span></button>" +
+            "</form>" +
           "</div>" +
           '<div class="vm-tabs">' +
           t.categories.map(function (c) {
             return '<button type="button" class="vm-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (session.activeCategory === c.id) + '">' + esc(c.label) + "</button>";
           }).join("") +
           "</div>" +
-          '<div class="vm-scene-grid">' +
-          filtered.map(function (sc) {
-            var active = draft.selectedScenes.indexOf(sc.id) !== -1;
-            return (
-              '<button type="button" class="vm-scene-tile" data-scene="' + esc(sc.id) + '" aria-pressed="' + (active ? "true" : "false") + '" style="background:' + sc.bg + '">' +
-                '<img class="vm-scene-tile__img" src="' + esc(sc.img) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' +
-                '<span class="vm-scene-tile__check" aria-hidden="true">' + (active ? SVG_CHECK : SVG_PLUS) + "</span>" +
-                '<span class="vm-scene-tile__label">' + esc(sc[lang]) + "</span>" +
-              "</button>"
-            );
-          }).join("") +
+          '<div class="vm-scene-grid' + (filtered.length ? "" : " is-empty") + '" id="vm-scene-grid">' +
+            gridHtml +
           "</div>" +
-          (session.activeCategory === "All" && session.allLimit < SCENES.length
-            ? '<div style="text-align:center;margin-top:1.1rem"><button type="button" class="vm-btn-ghost" data-action="more-scenes">' + esc(t.builder.more) + " (" + filtered.length + "/" + SCENES.length + ")</button></div>"
-            : "")
+          '<div id="vm-scene-more-wrap" style="text-align:center;margin-top:1.1rem">' + moreHtml + "</div>"
         )) +
         '<div class="vm-builder-dock">' +
           '<div class="vm-builder-dock__inner">' +
@@ -1778,9 +2089,11 @@
           '<div class="vm-collage-grid' + (useThreeCol ? " vm-collage-grid--3" : "") + '">' +
           collageScenes.map(function (sc) {
             return (
-              '<div class="vm-collage-print">' +
+              '<div class="vm-collage-print' + (sc.isCustom ? " vm-collage-print--wish" : "") + '">' +
                 (isScrapbook ? '<div class="vm-collage-print__frame">' : "") +
-                '<img src="' + esc(sc.img) + '" alt="' + esc(sc[lang]) + '" loading="eager" decoding="async">' +
+                (sc.isCustom
+                  ? '<div class="vm-collage-wish"><span class="vm-collage-wish__kicker">' + esc(t.builder.wishLabel) + '</span><span class="vm-collage-wish__text">' + esc(sc.text) + "</span></div>"
+                  : '<img src="' + esc(sc.img) + '" alt="' + esc(sc[lang]) + '" loading="eager" decoding="async">') +
                 (isScrapbook ? "</div>" : "") +
               "</div>"
             );
@@ -1798,6 +2111,50 @@
         '<div class="vm-collage-cta-stack">' +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full" style="min-height:50px" data-action="goto" data-target="moment"><span>' + esc(t.collage.cta) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
           '<button type="button" class="vm-btn-link" data-action="goto" data-target="builder">' + esc(t.collage.editPhotos) + "</button>" +
+          '<label class="vm-btn-link" style="cursor:pointer">' +
+            '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
+            SVG_UPLOAD + "<span>" + esc(t.collage.uploadOwn) + "</span>" +
+          "</label>" +
+        "</div>"
+      ));
+    }
+
+    if (step === "board_preview") {
+      if (!session.boardPreviewUrl) {
+        return renderStepWrap("vm-step--compact", (
+          '<div class="vm-step-head vm-step-head--tight">' +
+            '<p class="eyebrow">' + esc(t.builder.boardReadyEyebrow) + "</p>" +
+            "<h2>" + esc(t.q9.uploadTitle) + "</h2>" +
+            "<p>" + esc(t.q9.uploadSub) + "</p>" +
+          "</div>" +
+          '<div class="vm-actions vm-actions--center">' +
+            '<label class="vm-btn-primary vm-btn-primary--full" style="cursor:pointer">' +
+              '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
+              SVG_UPLOAD + "<span>" + esc(t.q9.uploadTitle) + "</span>" +
+            "</label>" +
+            '<button type="button" class="vm-btn-link" data-action="remove-board">' + esc(t.back) + "</button>" +
+          "</div>"
+        ));
+      }
+      return renderStepWrap("vm-step--compact", (
+        '<div class="vm-step-head vm-step-head--tight">' +
+          '<p class="eyebrow">' + esc(t.builder.boardReadyEyebrow) + "</p>" +
+          "<h2>" + esc(t.builder.boardReadyTitle) + "</h2>" +
+          "<p>" + esc(t.builder.boardReadySub) + "</p>" +
+        "</div>" +
+        '<div class="vm-board-polaroid">' +
+          '<span class="vm-board-polaroid__tape" aria-hidden="true"></span>' +
+          '<img src="' + esc(session.boardPreviewUrl) + '" alt="' + esc(t.builder.boardAttached) + '">' +
+        "</div>" +
+        '<div class="vm-board-polaroid__actions">' +
+          '<label class="vm-btn-link" style="cursor:pointer">' +
+            '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
+            SVG_UPLOAD + "<span>" + esc(t.builder.replaceBoard) + "</span>" +
+          "</label>" +
+          '<button type="button" class="vm-btn-link" data-action="remove-board">' + esc(t.builder.removeBoard) + "</button>" +
+        "</div>" +
+        '<div class="vm-actions vm-actions--center" style="max-width:440px;width:100%;margin:0.6rem auto 0">' +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="people"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -1815,7 +2172,11 @@
           var sel = draft.heroMomentId === sc.id;
           return (
             '<button type="button" class="vm-option vm-option--thumb" data-moment="' + esc(sc.id) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
-              '<span class="vm-option__main"><img class="vm-option__thumb" src="' + esc(sc.img) + '" alt="" loading="lazy" decoding="async"><span>' + esc(sc[lang]) + "</span></span>" +
+              '<span class="vm-option__main">' +
+                (sc.isCustom
+                  ? '<span class="vm-option__thumb vm-option__thumb--wish" aria-hidden="true">✦</span>'
+                  : '<img class="vm-option__thumb" src="' + esc(sc.img) + '" alt="" loading="lazy" decoding="async">') +
+                "<span>" + esc(sc[lang]) + "</span></span>" +
               (sel ? '<span class="vm-option__dot" aria-hidden="true"></span>' : '<span class="vm-option__chev" aria-hidden="true">' + SVG_ARROW_RIGHT + "</span>") +
             "</button>"
           );
@@ -1856,12 +2217,26 @@
         );
       }).join("");
 
+      var uploadedBoardPill = (draft.boardRoute === "upload" && session.boardPreviewUrl)
+        ? (
+          '<div class="vm-board-attached-pill">' +
+            '<img src="' + esc(session.boardPreviewUrl) + '" alt="' + esc(t.builder.boardAttached) + '">' +
+            '<div class="vm-board-attached-pill__meta">' +
+              "<strong>" + esc(t.builder.boardAttached) + "</strong>" +
+              (session.boardFile && session.boardFile.name ? "<span>" + esc(session.boardFile.name) + "</span>" : "") +
+            "</div>" +
+            '<button type="button" class="vm-btn-link vm-btn-link--inline" data-action="goto" data-target="board_preview">' + esc(t.builder.replaceBoard) + "</button>" +
+          "</div>"
+        )
+        : "";
+
       return renderStepWrap("vm-step--compact vm-step--people", (
         '<div class="vm-step-head vm-step-head--tight">' +
           '<p class="eyebrow">' + esc(t.people.eyebrow) + "</p>" +
           "<h2>" + esc(t.people.title) + "</h2>" +
           "<p>" + esc(t.people.sub) + "</p>" +
         "</div>" +
+        uploadedBoardPill +
         alertHtml +
         '<label class="vm-upload-zone">' +
           '<input type="file" id="vm-selfie-files" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" multiple>' +
@@ -2033,6 +2408,11 @@
           "</div>"
         : "";
 
+      var voiceReady = hasAudioClip || (!session.isRecording && draft.audioMode === "music");
+      var voicePendingHint = "";
+      if (session.isRecording) voicePendingHint = t.voice.hintStopRec;
+      else if (!voiceReady) voicePendingHint = t.voice.hintNeedAudio;
+
       var voiceCtaLabel = (!hasAudioClip && draft.audioMode === "music")
         ? t.voice.continueMusic
         : t.continue;
@@ -2059,8 +2439,9 @@
           "</div>" +
           '<p class="vm-mix-caption">' + esc(activeMode.desc) + "</p>" +
         "</div>" +
-        '<div class="vm-actions vm-actions--center" style="max-width:460px;width:100%;margin:1.15rem auto 0">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="poster"><span>' + esc(voiceCtaLabel) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+        (alertHtml || (voicePendingHint ? '<p class="vm-pending-hint" style="text-align:center;margin-top:1rem">' + esc(voicePendingHint) + "</p>" : "")) +
+        '<div class="vm-actions vm-actions--center" style="max-width:460px;width:100%;margin:' + ((alertHtml || voicePendingHint) ? "0.6rem" : "1.15rem") + ' auto 0">' +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (voiceReady ? "" : " is-pending") + '" data-action="submit-voice" aria-disabled="' + (!voiceReady) + '"><span>' + esc(voiceCtaLabel) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -2318,7 +2699,7 @@
           "</div>" +
         "</div>" +
         (missingBoard
-          ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingBoard) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="q9"><span>' + esc(t.checkout.readdBoard) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
+          ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingBoard) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="builder"><span>' + esc(t.checkout.readdBoard) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "") +
         (missingSelfies
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingSelfies) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="people"><span>' + esc(t.checkout.readdSelfies) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
@@ -2932,11 +3313,11 @@
 
     var orderId = generateOrderId();
     var selectedSceneLabels = draft.selectedScenes.map(function (id) {
-      return SCENE_MAP[id] ? SCENE_MAP[id][lang] : id;
+      var sc = resolveSceneById(id);
+      return sc ? sc[lang] : id;
     });
-    var heroMomentLabel = draft.heroMomentId && SCENE_MAP[draft.heroMomentId]
-      ? SCENE_MAP[draft.heroMomentId][lang]
-      : draft.heroMomentId;
+    var heroMomentObj = resolveSceneById(draft.heroMomentId);
+    var heroMomentLabel = heroMomentObj ? heroMomentObj[lang] : draft.heroMomentId;
 
     uploadOrderAssets(orderId).then(function (uploaded) {
       showCheckoutStatus(lang === "es" ? "Creando sesión segura de Stripe…" : "Creating secure Stripe session…");
@@ -2974,6 +3355,7 @@
             selectedScenes: draft.selectedScenes,
             sceneOrder: draft.sceneOrder,
             selectedSceneLabels: selectedSceneLabels,
+            customWishes: (Array.isArray(draft.customWishes) ? draft.customWishes : []).map(function (w) { return w.text; }),
             heroMomentId: draft.heroMomentId,
             heroMomentLabel: heroMomentLabel,
             guests: draft.guests,
@@ -3441,11 +3823,11 @@
 
     var sfFile = session.selfies[0].file;
     var selectedSceneLabels = draft.selectedScenes.map(function (id) {
-      return SCENE_MAP[id] ? SCENE_MAP[id][lang] : id;
+      var sc = resolveSceneById(id);
+      return sc ? sc[lang] : id;
     });
-    var heroMomentLabel = draft.heroMomentId && SCENE_MAP[draft.heroMomentId]
-      ? SCENE_MAP[draft.heroMomentId][lang]
-      : draft.heroMomentId;
+    var heroMomentObj = resolveSceneById(draft.heroMomentId);
+    var heroMomentLabel = heroMomentObj ? heroMomentObj[lang] : draft.heroMomentId;
 
     downscaleSelfieDataUrl(sfFile, 640, 0.82)
       .then(function (dataUrl) {
@@ -3695,6 +4077,58 @@
   }
 
   function bindStepInputs() {
+    var searchInput = document.getElementById("vm-scene-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        session.sceneQuery = searchInput.value || "";
+        var qNorm = foldText(session.sceneQuery.trim());
+        var clearBtn = document.getElementById("vm-search-clear");
+        if (clearBtn) clearBtn.hidden = !qNorm;
+        var gridEl = document.getElementById("vm-scene-grid");
+        var moreWrap = document.getElementById("vm-scene-more-wrap");
+        if (!gridEl) return;
+        var wishScenes = getCustomWishScenes();
+        var basePool = session.activeCategory === "All"
+          ? wishScenes.concat(INTERLEAVED_SCENES)
+          : SCENES.filter(function (s) { return s.category === session.activeCategory; });
+        var matched = qNorm
+          ? basePool.filter(function (s) {
+              return (
+                foldText(s.en).indexOf(qNorm) !== -1 ||
+                foldText(s.es).indexOf(qNorm) !== -1 ||
+                foldText(s.category).indexOf(qNorm) !== -1 ||
+                foldText(s.id).indexOf(qNorm) !== -1
+              );
+            })
+          : basePool;
+        var filtered = (!qNorm && session.activeCategory === "All")
+          ? matched.slice(0, Math.max(session.allLimit, wishScenes.length + 24))
+          : matched;
+        gridEl.classList.toggle("is-empty", !filtered.length);
+        gridEl.innerHTML = filtered.length
+          ? filtered.map(renderSceneTile).join("")
+          : '<div class="vm-scene-empty">' +
+              "<p>" + esc(fmt(t.builder.noResults, { q: session.sceneQuery.trim() })) + "</p>" +
+              '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, 60) })) + "</span></button>" +
+            "</div>";
+        if (moreWrap) {
+          moreWrap.innerHTML = (!qNorm && session.activeCategory === "All" && filtered.length < matched.length)
+            ? '<button type="button" class="vm-btn-ghost" data-action="more-scenes">' + esc(t.builder.more) + " (" + filtered.length + "/" + matched.length + ")</button>"
+            : (qNorm && matched.length > 0 ? '<span class="vm-scene-result-count">' + esc(matched.length === 1 ? t.builder.resultCountOne : fmt(t.builder.resultCount, { n: matched.length })) + "</span>" : "");
+        }
+      });
+    }
+
+    var wishForm = document.getElementById("vm-wish-form");
+    if (wishForm) {
+      wishForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var wi = document.getElementById("vm-wish-input");
+        if (!wi) return;
+        addCustomWish(wi.value);
+      });
+    }
+
     var boardInput = document.getElementById("vm-board-file");
     if (boardInput) {
       boardInput.addEventListener("change", function () {
@@ -3704,8 +4138,12 @@
         session.boardFile = f;
         session.boardPreviewUrl = setPreviewUrl(f);
         draft.boardRoute = "upload";
-        saveDraft(draft);
-        render();
+        if (draft.step === "collage" || draft.step === "builder" || draft.step === "board_preview") {
+          goTo("board_preview");
+        } else {
+          saveDraft(draft);
+          render();
+        }
         revokeSoon(oldBoardUrl);
       });
     }
@@ -3909,7 +4347,7 @@
     var startBtn = ev.target.closest("[data-vm-start]");
     if (startBtn) {
       ev.preventDefault();
-      goTo("q1");
+      goTo("builder");
       return;
     }
 
@@ -4028,6 +4466,7 @@
     var audioMode = btn.getAttribute("data-audio-mode");
     if (audioMode) {
       draft.audioMode = audioMode;
+      session.validationErr = "";
       saveDraft(draft);
       render();
       return;
@@ -4065,6 +4504,10 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     else if (action === "goto") goTo(btn.getAttribute("data-target"));
+    else if (action === "auto-board") {
+      autoBuildStarterBoard();
+      goTo("collage");
+    }
     else if (action === "route-build") {
       var prevBoardUrl = session.boardPreviewUrl;
       session.boardFile = null;
@@ -4072,6 +4515,20 @@
       draft.boardRoute = "build";
       goTo("builder");
       revokeSoon(prevBoardUrl);
+    } else if (action === "clear-search") {
+      session.sceneQuery = "";
+      render();
+      var si = document.getElementById("vm-scene-search");
+      if (si) si.focus();
+    } else if (action === "remove-board") {
+      var oldBu = session.boardPreviewUrl;
+      session.boardFile = null;
+      session.boardPreviewUrl = "";
+      draft.boardRoute = "build";
+      goTo("builder");
+      revokeSoon(oldBu);
+    } else if (action === "add-wish-from-search") {
+      addCustomWish(session.sceneQuery);
     } else if (action === "more-scenes") {
       session.allLimit += 24;
       render();
@@ -4102,6 +4559,18 @@
       draft.sceneOrder = arr;
       saveDraft(draft);
       render();
+    } else if (action === "submit-voice") {
+      if (session.isRecording) {
+        session.validationErr = t.voice.hintStopRec;
+        render();
+        return;
+      }
+      if (!session.audioUrl && draft.audioMode !== "music") {
+        session.validationErr = t.voice.errNeedAudio;
+        render();
+        return;
+      }
+      goTo("poster");
     } else if (action === "submit-people") {
       if (!session.selfies.length) {
         session.validationErr = t.people.errSelfie;
@@ -4247,11 +4716,11 @@
     render();
     pollOrderStatus(0);
   } else if (shouldStartQuiz) {
-    draft.step = "q1";
+    draft.step = "builder";
     saveDraft(draft);
     render();
     trackPostHog("vm_step_viewed", {
-      step: "q1",
+      step: "builder",
       prev_step: "direct_ad",
       lang: lang,
       plan_tier: draft.planTier || "",
