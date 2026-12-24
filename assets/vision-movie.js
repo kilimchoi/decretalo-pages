@@ -223,12 +223,12 @@
         endSub: "How should your movie close?",
         surprise: "Surprise me",
         styles: [
-          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg", label: "Sun\u2011Bleached 16mm", tag: "Default", desc: "Pastel sky, airy peach grain" },
-          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg", label: "35mm Golden Haze", tag: "", desc: "Warm champagne horizon haze" },
-          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg", label: "Soft Super 8", tag: "", desc: "Creamy honey nostalgic glow" },
-          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg", label: "Midnight Velvet", tag: "", desc: "Indigo night, amber bokeh" },
-          { id: "editorial-daylight", img: "../../assets/styles-preview/editorial-daylight.jpg", label: "Editorial Daylight", tag: "", desc: "Crisp limestone magazine light" },
-          { id: "kodachrome-vintage", img: "../../assets/styles-preview/kodachrome-vintage.jpg", label: "Kodachrome Vintage", tag: "", desc: "Cerulean sky, rich 1968 color" },
+          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg?v=20261224v2", label: "Sun\u2011Bleached 16mm", tag: "Default", desc: "Pastel sky, airy peach grain" },
+          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg?v=20261224v2", label: "35mm Golden Haze", tag: "", desc: "Warm champagne horizon haze" },
+          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg?v=20261224v2", label: "Soft Super 8", tag: "", desc: "Creamy honey nostalgic glow" },
+          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg?v=20261224v2", label: "Midnight Velvet", tag: "", desc: "Indigo night, amber bokeh" },
+          { id: "editorial-daylight", img: "../../assets/styles-preview/editorial-daylight.jpg?v=20261224v2", label: "Editorial Daylight", tag: "", desc: "Crisp limestone magazine light" },
+          { id: "kodachrome-vintage", img: "../../assets/styles-preview/kodachrome-vintage.jpg?v=20261224v2", label: "Kodachrome Vintage", tag: "", desc: "Cerulean sky, rich 1968 color" },
         ],
         endings: [
           { id: "sea", label: "A sunset by the sea" },
@@ -638,12 +638,12 @@
         endSub: "¿Cómo quieres cerrar tu video?",
         surprise: "Sorpréndeme",
         styles: [
-          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg", label: "16mm Sol y Mar", tag: "Favorita", desc: "Cielo pastel, grano suave" },
-          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg", label: "35mm Bruma Dorada", tag: "", desc: "Contraluz cálido champán" },
-          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg", label: "Super 8 Suave", tag: "", desc: "Destellos miel nostálgicos" },
-          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg", label: "Terciopelo Nocturno", tag: "", desc: "Índigo suave, bokeh ámbar" },
-          { id: "editorial-daylight", img: "../../assets/styles-preview/editorial-daylight.jpg", label: "Luz Editorial", tag: "", desc: "Claridad limpia de revista" },
-          { id: "kodachrome-vintage", img: "../../assets/styles-preview/kodachrome-vintage.jpg", label: "Kodachrome Vintage", tag: "", desc: "Color intenso estilo 1968" },
+          { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg?v=20261224v2", label: "16mm Sol y Mar", tag: "Favorita", desc: "Cielo pastel, grano suave" },
+          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg?v=20261224v2", label: "35mm Bruma Dorada", tag: "", desc: "Contraluz cálido champán" },
+          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg?v=20261224v2", label: "Super 8 Suave", tag: "", desc: "Destellos miel nostálgicos" },
+          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg?v=20261224v2", label: "Terciopelo Nocturno", tag: "", desc: "Índigo suave, bokeh ámbar" },
+          { id: "editorial-daylight", img: "../../assets/styles-preview/editorial-daylight.jpg?v=20261224v2", label: "Luz Editorial", tag: "", desc: "Claridad limpia de revista" },
+          { id: "kodachrome-vintage", img: "../../assets/styles-preview/kodachrome-vintage.jpg?v=20261224v2", label: "Kodachrome Vintage", tag: "", desc: "Color intenso estilo 1968" },
         ],
         endings: [
           { id: "sea", label: "Un atardecer frente al mar" },
@@ -4839,50 +4839,68 @@
   // Board + Selfie -> Film Showcase Triptych (Claire & Sofia + Chapter Scrubber)
   var showcaseEl = document.querySelector("[data-showcase]");
   if (showcaseEl) {
-    var SAMPLES = {
-      claire: {
-        board: "../../assets/video/board-claire.jpg?v=20261224v1",
-        selfie: "../../assets/video/selfie-claire.jpg?v=20261224v2",
-        video: "../../assets/video/vision-movie-sample.mp4?v=20261224v1",
-        poster: "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v1",
-        labelEn: "Claire's 2027 film · Sun-Bleached 16mm · Fictional example",
-        labelEs: "Película de Claire · 16mm Solar · Ejemplo ficticio",
-        chapters: lang === "es"
-          ? [
-              { sec: 0, time: "00:00", label: "Apertura en París" },
-              { sec: 21, time: "00:21", label: "Santorini" },
-              { sec: 27, time: "00:27", label: "Libertad" },
-              { sec: 51, time: "00:51", label: "Amor" },
-            ]
-          : [
+    var SAMPLES = lang === "es"
+      ? {
+          sofia_mx: {
+            board: "../../assets/video/board-sofia-mx.jpg?v=20261224v1",
+            selfie: "../../assets/video/selfie-sofia-mx.jpg?v=20261224v1",
+            video: "../../assets/video/vision-movie-sample-es.mp4?v=20261224v3",
+            poster: "../../assets/video/vision-movie-sample-es-poster.jpg?v=20261224v3",
+            wide: false,
+            labelEs: "Película de Sofía · 16mm Solar · Ejemplo en español",
+            chapters: [
+              { sec: 0, time: "00:00", label: "Reinicio" },
+              { sec: 10, time: "00:10", label: "Proyecto" },
+              { sec: 22, time: "00:22", label: "Santorini" },
+              { sec: 46, time: "00:46", label: "Amor" },
+            ],
+          },
+          founder_es: {
+            board: "../../assets/video/board-sofia.jpg?v=20261224v1",
+            selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
+            video: "../../assets/video/sample-founder-es.mp4?v=20261224v1",
+            poster: "../../assets/video/sample-founder-es-poster.jpg?v=20261224v1",
+            wide: true,
+            labelEs: "Película de Camila · 35mm Bruma Dorada · Ejemplo en español",
+            chapters: [
+              { sec: 0, time: "00:00", label: "Mañana" },
+              { sec: 21, time: "00:21", label: "Fuerza" },
+              { sec: 33, time: "00:33", label: "Costa" },
+              { sec: 46, time: "00:46", label: "Amigos" },
+            ],
+          },
+        }
+      : {
+          claire: {
+            board: "../../assets/video/board-claire.jpg?v=20261224v1",
+            selfie: "../../assets/video/selfie-claire.jpg?v=20261224v2",
+            video: "../../assets/video/vision-movie-sample.mp4?v=20261224v1",
+            poster: "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v1",
+            wide: false,
+            labelEn: "Claire's 2027 film · Sun-Bleached 16mm · Fictional example",
+            chapters: [
               { sec: 0, time: "00:00", label: "Paris opening" },
               { sec: 21, time: "00:21", label: "Santorini" },
               { sec: 27, time: "00:27", label: "Freedom" },
               { sec: 51, time: "00:51", label: "Love" },
             ],
-      },
-      sofia: {
-        board: "../../assets/video/board-sofia.jpg?v=20261224v1",
-        selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
-        video: "../../assets/video/sample-sofia.mp4?v=20261224v1",
-        poster: "../../assets/video/sample-sofia-poster.jpg?v=20261224v1",
-        labelEn: "Sofia's 2027 film · 35mm Golden Haze · Fictional example",
-        labelEs: "Película de Sofía · 35mm Bruma Dorada · Ejemplo ficticio",
-        chapters: lang === "es"
-          ? [
-              { sec: 0, time: "00:00", label: "Mañana" },
-              { sec: 21, time: "00:21", label: "Fuerza" },
-              { sec: 39, time: "00:39", label: "Costa" },
-              { sec: 45, time: "00:45", label: "Amigos" },
-            ]
-          : [
+          },
+          sofia: {
+            board: "../../assets/video/board-sofia.jpg?v=20261224v1",
+            selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
+            video: "../../assets/video/sample-sofia.mp4?v=20261224v1",
+            poster: "../../assets/video/sample-sofia-poster.jpg?v=20261224v1",
+            wide: false,
+            labelEn: "Sofia's 2027 film · 35mm Golden Haze · Fictional example",
+            chapters: [
               { sec: 0, time: "00:00", label: "Morning" },
               { sec: 21, time: "00:21", label: "Strength" },
               { sec: 39, time: "00:39", label: "Coastal work" },
               { sec: 45, time: "00:45", label: "Friends toast" },
             ],
-      },
-    };
+          },
+        };
+    var scTriptych = showcaseEl.querySelector(".vm-triptych");
     var scBoardImg = showcaseEl.querySelector("[data-sc-board]");
     var scSelfieImg = showcaseEl.querySelector("[data-sc-selfie]");
     var scPlayer = showcaseEl.querySelector("[data-sc-player]");
@@ -4893,7 +4911,7 @@
     var scChaptersWrap = showcaseEl.querySelector("[data-sc-chapters]");
     var scNote = showcaseEl.querySelector("[data-sc-note]");
     attachAutoHideControls(scPlayer, scVideo, 1800);
-    var activeSampleKey = "claire";
+    var activeSampleKey = lang === "es" ? "sofia_mx" : "claire";
     var pendingSeekSec = null;
     var pendingSeekAt = 0;
     var seekRetryDone = false;
@@ -4966,6 +4984,8 @@
       });
       if (scBoardImg) scBoardImg.src = data.board;
       if (scSelfieImg) scSelfieImg.src = data.selfie;
+      if (scTriptych) scTriptych.classList.toggle("vm-triptych--wide", Boolean(data.wide));
+      if (scPlayer) scPlayer.classList.toggle("vm-triptych__player--wide", Boolean(data.wide));
       if (scNote) scNote.textContent = lang === "es" ? data.labelEs : data.labelEn;
       scVideo.pause();
       scVideo.src = data.video;
@@ -5079,7 +5099,7 @@
         setActiveChapterByTime(scVideo.currentTime);
       });
     }
-    renderChapters("claire");
+    renderChapters(activeSampleKey);
   }
 
   // Interactive 6 Film Stock Previewer
@@ -5097,7 +5117,7 @@
       stockStudio.querySelectorAll("[data-stock-id]").forEach(function (b) {
         b.setAttribute("aria-pressed", b === chip ? "true" : "false");
       });
-      if (stImg) stImg.src = "../../assets/styles-preview/" + sid + ".jpg";
+      if (stImg) stImg.src = "../../assets/styles-preview/" + sid + ".jpg?v=20261224v2";
       if (stName) stName.textContent = stObj.label;
       if (stDesc) stDesc.textContent = stObj.desc;
     });
@@ -5205,6 +5225,111 @@
     }, { threshold: 0.08 });
     document.querySelectorAll("[data-sticky-hide-zone]").forEach(function (el) { obs.observe(el); });
   }
+
+  // IP-based localized price display (progressive enhancement; Stripe bills USD unless Adaptive Pricing is enabled)
+  (function initGeoPricing() {
+    var priceNodes = document.querySelectorAll("[data-vm-price-usd]");
+    if (!priceNodes.length || typeof window.fetch !== "function") return;
+    var COUNTRY_TO_CCY = {
+      MX: "MXN", CO: "COP", CL: "CLP", AR: "ARS", PE: "PEN", UY: "UYU", CR: "CRC", GT: "GTQ", DO: "DOP", BR: "BRL",
+      ES: "EUR", DE: "EUR", FR: "EUR", IT: "EUR", NL: "EUR", PT: "EUR", BE: "EUR", AT: "EUR", IE: "EUR", FI: "EUR",
+      GR: "EUR", LU: "EUR", SK: "EUR", SI: "EUR", EE: "EUR", LV: "EUR", LT: "EUR", CY: "EUR", MT: "EUR", HR: "EUR",
+      GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD", CH: "CHF", JP: "JPY", KR: "KRW",
+    };
+    var FALLBACK_RATES = {
+      MXN: 19.93, EUR: 0.936, GBP: 0.784, CAD: 1.437, AUD: 1.539, BRL: 5.653,
+      COP: 3480, CLP: 1018, PEN: 3.488, ARS: 1629, UYU: 41.45, CRC: 443.2,
+      GTQ: 7.662, DOP: 60.85, JPY: 161.8, KRW: 1338, CHF: 0.866, NZD: 1.861,
+    };
+    var ROUND_1000 = { COP: true, CLP: true, ARS: true };
+    var ROUND_100 = { CRC: true, JPY: true, KRW: true };
+    var PREFIX_MAP = {
+      MXN: "MX$", CAD: "CA$", AUD: "A$", NZD: "NZ$", COP: "COP ", CLP: "CLP ", ARS: "ARS ",
+      CRC: "₡", GTQ: "Q", DOP: "RD$", UYU: "$U", PEN: "S/", BRL: "R$", GBP: "£", CHF: "CHF ", JPY: "¥", KRW: "₩",
+    };
+    function formatLocal(usd, ccy, rates) {
+      var rate = Number((rates && rates[ccy]) || FALLBACK_RATES[ccy]);
+      if (!isFinite(rate) || rate <= 0) return null;
+      var raw = usd * rate;
+      var rounded = ROUND_1000[ccy]
+        ? Math.round(raw / 1000) * 1000
+        : ROUND_100[ccy]
+        ? Math.round(raw / 100) * 100
+        : Math.round(raw);
+      var num = rounded.toLocaleString(lang === "es" ? "es-ES" : "en-US");
+      if (ccy === "EUR") return lang === "es" ? ("~" + num + " €") : ("~€" + num);
+      if (ccy === "MXN") return "~$" + num + " MXN";
+      return "~" + (PREFIX_MAP[ccy] || (ccy + " ")) + num;
+    }
+    function applyPricing(country, rates) {
+      var cc = String(country || "").toUpperCase();
+      var ccy = COUNTRY_TO_CCY[cc];
+      if (!ccy) return;
+      var stickySub = document.querySelector("[data-vm-sticky-sub]");
+      priceNodes.forEach(function (el) {
+        var usd = Number(el.getAttribute("data-vm-price-usd") || "39.99");
+        var local = formatLocal(usd, ccy, rates);
+        if (!local) return;
+        var mode = el.getAttribute("data-vm-price-mode");
+        var usdStr = "$" + usd.toFixed(2) + " USD";
+        if (mode === "sticky") {
+          el.textContent = (lang === "es" ? "Desde " : "From ") + local;
+          if (stickySub) stickySub.textContent = (lang === "es" ? "Pago único · " : "One-time · ") + usdStr;
+        } else {
+          el.textContent = local + " (" + usdStr + ")";
+        }
+      });
+    }
+    var overrideCountry = (qs.get("country") || "").trim().toUpperCase();
+    var cacheKey = "vm_geo_fx_v1";
+    function fetchWithTimeout(url, ms) {
+      var ctrl = typeof window.AbortController === "function" ? new window.AbortController() : null;
+      var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, ms) : null;
+      return window.fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) {
+        if (tid) clearTimeout(tid);
+        return r.ok ? r.json() : null;
+      }).catch(function () {
+        if (tid) clearTimeout(tid);
+        return null;
+      });
+    }
+    var cached = null;
+    try {
+      var rawCache = window.sessionStorage && window.sessionStorage.getItem(cacheKey);
+      if (rawCache) {
+        var parsed = JSON.parse(rawCache);
+        if (parsed && parsed.ts && (Date.now() - parsed.ts < 12 * 3600 * 1000)) cached = parsed;
+      }
+    } catch (_e) { /* ignore storage errors */ }
+    if (overrideCountry) {
+      applyPricing(overrideCountry, (cached && cached.rates) || FALLBACK_RATES);
+      fetchWithTimeout("https://open.er-api.com/v6/latest/USD", 2500).then(function (fx) {
+        if (fx && fx.rates) applyPricing(overrideCountry, fx.rates);
+      });
+      return;
+    }
+    if (cached && cached.country) {
+      applyPricing(cached.country, cached.rates || FALLBACK_RATES);
+      return;
+    }
+    Promise.all([
+      fetchWithTimeout("https://api.country.is/", 2500),
+      fetchWithTimeout("https://open.er-api.com/v6/latest/USD", 2500),
+    ]).then(function (res) {
+      var geo = res[0];
+      var fx = res[1];
+      var country = geo && geo.country ? String(geo.country).toUpperCase() : "";
+      var rates = (fx && fx.rates) ? fx.rates : FALLBACK_RATES;
+      if (country) {
+        try {
+          if (window.sessionStorage) {
+            window.sessionStorage.setItem(cacheKey, JSON.stringify({ country: country, rates: fx && fx.rates ? fx.rates : null, ts: Date.now() }));
+          }
+        } catch (_e) { /* ignore */ }
+        applyPricing(country, rates);
+      }
+    });
+  })();
 
   // Post-payment Stripe return handler (?order=...&session_id=...) & direct-to-quiz ad routing
   var returnedOrder = (qs.get("order") || "").trim();
