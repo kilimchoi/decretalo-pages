@@ -1336,6 +1336,11 @@
     if (draft.step === "checkout" && step !== "checkout") {
       session.checkoutBusy = false;
     }
+    if (step !== "landing") {
+      document.querySelectorAll("#vm-landing video, #vm-landing audio").forEach(function (el) {
+        try { el.pause(); } catch (_e) { /* ignore */ }
+      });
+    }
     session.validationErr = "";
     session.stillsNotice = "";
     draft.step = step;
@@ -4431,6 +4436,11 @@
     var startBtn = ev.target.closest("[data-vm-start]");
     if (startBtn) {
       ev.preventDefault();
+      var chosenPlan = startBtn.getAttribute("data-vm-plan");
+      if (chosenPlan === "standard" || chosenPlan === "director" || chosenPlan === "collector") {
+        draft.planTier = chosenPlan;
+        saveDraft(draft);
+      }
       goTo("builder");
       return;
     }
@@ -4713,6 +4723,40 @@
     }
   });
 
+  function attachAutoHideControls(frameEl, videoEl, delayMs) {
+    if (!frameEl || !videoEl) return;
+    var hideTimer = null;
+    var ms = delayMs || 1800;
+    function clearHideTimer() {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    }
+    function hideNow() {
+      clearHideTimer();
+      frameEl.classList.remove("show-controls");
+    }
+    function showBriefly() {
+      if (videoEl.paused || videoEl.ended) {
+        hideNow();
+        return;
+      }
+      frameEl.classList.add("show-controls");
+      clearHideTimer();
+      hideTimer = setTimeout(function () {
+        frameEl.classList.remove("show-controls");
+        hideTimer = null;
+      }, ms);
+    }
+    frameEl.addEventListener("pointerenter", showBriefly);
+    frameEl.addEventListener("pointermove", showBriefly);
+    frameEl.addEventListener("pointerleave", hideNow);
+    videoEl.addEventListener("play", hideNow);
+    videoEl.addEventListener("pause", hideNow);
+    videoEl.addEventListener("ended", hideNow);
+  }
+
   // Custom minimal hero sample player (no native browser controls)
   var heroPlayer = document.querySelector("[data-hero-player]");
   if (heroPlayer) {
@@ -4720,6 +4764,7 @@
     var heroPlayBtn = heroPlayer.querySelector("[data-hero-play]");
     var heroMuteBtn = heroPlayer.querySelector("[data-hero-mute]");
     var heroBar = heroPlayer.querySelector("[data-hero-progress]");
+    attachAutoHideControls(heroPlayer, heroVideo, 1800);
     function syncHeroUi() {
       if (!heroVideo) return;
       var playing = !heroVideo.paused && !heroVideo.ended;
@@ -4781,8 +4826,387 @@
     }
   }
 
-  // Post-payment Stripe return handler (?order=...&session_id=...) & direct-to-quiz ad routing
+  // Paid-funnel header narrowing (hide off-funnel nav links for ad traffic)
   var qs = new URLSearchParams(window.location.search || "");
+  if (
+    (qs.get("utm_source") || qs.get("fbclid") || qs.get("ttclid") || qs.get("gclid")) &&
+    document.body &&
+    document.body.classList
+  ) {
+    document.body.classList.add("vm-paid-funnel");
+  }
+
+  // Board + Selfie -> Film Showcase Triptych (Claire & Sofia + Chapter Scrubber)
+  var showcaseEl = document.querySelector("[data-showcase]");
+  if (showcaseEl) {
+    var SAMPLES = {
+      claire: {
+        board: "../../assets/video/board-claire.jpg?v=20261224v1",
+        selfie: "../../assets/video/selfie-claire.jpg?v=20261224v2",
+        video: "../../assets/video/vision-movie-sample.mp4?v=20261224v1",
+        poster: "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v1",
+        labelEn: "Claire's 2027 film · Sun-Bleached 16mm · Fictional example",
+        labelEs: "Película de Claire · 16mm Solar · Ejemplo ficticio",
+        chapters: lang === "es"
+          ? [
+              { sec: 0, time: "00:00", label: "Apertura en París" },
+              { sec: 21, time: "00:21", label: "Santorini" },
+              { sec: 27, time: "00:27", label: "Libertad" },
+              { sec: 51, time: "00:51", label: "Amor" },
+            ]
+          : [
+              { sec: 0, time: "00:00", label: "Paris opening" },
+              { sec: 21, time: "00:21", label: "Santorini" },
+              { sec: 27, time: "00:27", label: "Freedom" },
+              { sec: 51, time: "00:51", label: "Love" },
+            ],
+      },
+      sofia: {
+        board: "../../assets/video/board-sofia.jpg?v=20261224v1",
+        selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
+        video: "../../assets/video/sample-sofia.mp4?v=20261224v1",
+        poster: "../../assets/video/sample-sofia-poster.jpg?v=20261224v1",
+        labelEn: "Sofia's 2027 film · 35mm Golden Haze · Fictional example",
+        labelEs: "Película de Sofía · 35mm Bruma Dorada · Ejemplo ficticio",
+        chapters: lang === "es"
+          ? [
+              { sec: 0, time: "00:00", label: "Mañana" },
+              { sec: 21, time: "00:21", label: "Fuerza" },
+              { sec: 39, time: "00:39", label: "Costa" },
+              { sec: 45, time: "00:45", label: "Amigos" },
+            ]
+          : [
+              { sec: 0, time: "00:00", label: "Morning" },
+              { sec: 21, time: "00:21", label: "Strength" },
+              { sec: 39, time: "00:39", label: "Coastal work" },
+              { sec: 45, time: "00:45", label: "Friends toast" },
+            ],
+      },
+    };
+    var scBoardImg = showcaseEl.querySelector("[data-sc-board]");
+    var scSelfieImg = showcaseEl.querySelector("[data-sc-selfie]");
+    var scPlayer = showcaseEl.querySelector("[data-sc-player]");
+    var scVideo = showcaseEl.querySelector("[data-sc-video]");
+    var scPlayBtn = showcaseEl.querySelector("[data-sc-play]");
+    var scMuteBtn = showcaseEl.querySelector("[data-sc-mute]");
+    var scBar = showcaseEl.querySelector("[data-sc-progress]");
+    var scChaptersWrap = showcaseEl.querySelector("[data-sc-chapters]");
+    var scNote = showcaseEl.querySelector("[data-sc-note]");
+    attachAutoHideControls(scPlayer, scVideo, 1800);
+    var activeSampleKey = "claire";
+    var pendingSeekSec = null;
+    var pendingSeekAt = 0;
+    var seekRetryDone = false;
+
+    function clearPendingSeek() {
+      pendingSeekSec = null;
+      pendingSeekAt = 0;
+      seekRetryDone = false;
+    }
+
+    function applyPendingSeek() {
+      if (pendingSeekSec === null || !scVideo || scVideo.readyState < 1) return false;
+      var target = pendingSeekSec;
+      if (isFinite(scVideo.duration) && scVideo.duration > 0) {
+        target = Math.max(0, Math.min(scVideo.duration - 0.1, target));
+      }
+      if (scVideo.seekable && scVideo.seekable.length > 0) {
+        var maxSeekable = scVideo.seekable.end(scVideo.seekable.length - 1);
+        if (isFinite(maxSeekable) && maxSeekable > 0 && target > maxSeekable) {
+          return false;
+        }
+      }
+      try {
+        scVideo.currentTime = target;
+        if (scBar && isFinite(scVideo.duration) && scVideo.duration > 0) {
+          scBar.style.transform = "scaleX(" + Math.max(0, Math.min(1, target / scVideo.duration)).toFixed(4) + ")";
+        }
+        return true;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function setActiveChapterByTime(sec) {
+      var chs = SAMPLES[activeSampleKey].chapters;
+      var activeIdx = 0;
+      for (var i = 0; i < chs.length; i++) {
+        if (sec + 0.35 >= chs[i].sec) activeIdx = i;
+      }
+      if (scChaptersWrap) {
+        var btns = scChaptersWrap.querySelectorAll(".vm-chapter-btn");
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle("is-active", j === activeIdx);
+        }
+      }
+    }
+
+    function syncScUi() {
+      if (!scVideo || !scPlayer) return;
+      var playing = !scVideo.paused && !scVideo.ended;
+      scPlayer.classList.toggle("is-playing", playing);
+      if (scPlayBtn) scPlayBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+      if (scMuteBtn) scMuteBtn.setAttribute("aria-pressed", scVideo.muted ? "true" : "false");
+    }
+
+    function renderChapters(key) {
+      if (!scChaptersWrap || !SAMPLES[key]) return;
+      scChaptersWrap.innerHTML = SAMPLES[key].chapters.map(function (ch, idx) {
+        return '<button type="button" class="vm-chapter-btn' + (idx === 0 ? " is-active" : "") + '" data-chapter-sec="' + ch.sec + '"><span>' + esc(ch.time) + "</span>" + esc(ch.label) + "</button>";
+      }).join("");
+    }
+
+    function selectSample(key) {
+      var data = SAMPLES[key];
+      if (!data || !scVideo) return;
+      activeSampleKey = key;
+      clearPendingSeek();
+      showcaseEl.querySelectorAll("[data-sample-switch]").forEach(function (tab) {
+        tab.setAttribute("aria-selected", tab.getAttribute("data-sample-switch") === key ? "true" : "false");
+      });
+      if (scBoardImg) scBoardImg.src = data.board;
+      if (scSelfieImg) scSelfieImg.src = data.selfie;
+      if (scNote) scNote.textContent = lang === "es" ? data.labelEs : data.labelEn;
+      scVideo.pause();
+      scVideo.src = data.video;
+      scVideo.poster = data.poster;
+      try { scVideo.load(); } catch (_e) { /* ignore */ }
+      scVideo.currentTime = 0;
+      if (scBar) scBar.style.transform = "scaleX(0)";
+      renderChapters(key);
+      syncScUi();
+    }
+
+    function toggleScPlay() {
+      if (!scVideo) return;
+      if (scVideo.paused || scVideo.ended) {
+        if (heroVideo && !heroVideo.paused) heroVideo.pause();
+        var pr = scVideo.play();
+        if (pr && typeof pr.catch === "function") pr.catch(function () {});
+      } else {
+        clearPendingSeek();
+        scVideo.pause();
+      }
+    }
+
+    showcaseEl.addEventListener("click", function (ev) {
+      var tab = ev.target.closest("[data-sample-switch]");
+      if (tab) {
+        selectSample(tab.getAttribute("data-sample-switch"));
+        return;
+      }
+      var chBtn = ev.target.closest("[data-chapter-sec]");
+      if (chBtn && scVideo) {
+        var targetSec = Number(chBtn.getAttribute("data-chapter-sec") || "0");
+        pendingSeekSec = targetSec;
+        pendingSeekAt = Date.now();
+        seekRetryDone = false;
+        setActiveChapterByTime(targetSec);
+        if (scBar && isFinite(scVideo.duration) && scVideo.duration > 0) {
+          scBar.style.transform = "scaleX(" + Math.max(0, Math.min(1, targetSec / scVideo.duration)).toFixed(4) + ")";
+        }
+        var soughtNow = false;
+        if (scVideo.readyState >= 1) {
+          soughtNow = applyPendingSeek();
+        } else {
+          try { scVideo.load(); } catch (_e) { /* ignore */ }
+        }
+        if (heroVideo && !heroVideo.paused) heroVideo.pause();
+        var pr2 = scVideo.play();
+        if (pr2 && typeof pr2.then === "function") {
+          pr2.then(function () {
+            if (pendingSeekSec !== null && (!soughtNow || Math.abs(scVideo.currentTime - pendingSeekSec) > 1.5)) {
+              if (!seekRetryDone) {
+                seekRetryDone = true;
+                applyPendingSeek();
+              }
+            }
+          }).catch(function () {});
+        }
+        return;
+      }
+      if (ev.target.closest("[data-sc-mute]") && scVideo) {
+        ev.stopPropagation();
+        scVideo.muted = !scVideo.muted;
+        syncScUi();
+        return;
+      }
+      if (ev.target.closest("[data-sc-play]") || ev.target === scVideo) {
+        ev.stopPropagation();
+        toggleScPlay();
+      }
+    });
+
+    if (scVideo) {
+      scVideo.addEventListener("loadedmetadata", function () {
+        if (pendingSeekSec !== null) applyPendingSeek();
+      });
+      scVideo.addEventListener("canplay", function () {
+        if (pendingSeekSec === null) return;
+        if (Math.abs(scVideo.currentTime - pendingSeekSec) <= 1.5 || seekRetryDone) {
+          if (Math.abs(scVideo.currentTime - pendingSeekSec) <= 1.5) clearPendingSeek();
+          return;
+        }
+        seekRetryDone = true;
+        applyPendingSeek();
+      });
+      scVideo.addEventListener("seeked", function () {
+        if (pendingSeekSec === null) return;
+        if (Math.abs(scVideo.currentTime - pendingSeekSec) <= 1.5 || Date.now() - pendingSeekAt > 1500 || seekRetryDone) {
+          clearPendingSeek();
+          setActiveChapterByTime(scVideo.currentTime);
+        }
+      });
+      scVideo.addEventListener("play", syncScUi);
+      scVideo.addEventListener("pause", syncScUi);
+      scVideo.addEventListener("ended", function () {
+        clearPendingSeek();
+        if (scBar) scBar.style.transform = "scaleX(0)";
+        syncScUi();
+      });
+      scVideo.addEventListener("timeupdate", function () {
+        if (pendingSeekSec !== null) {
+          if (Math.abs(scVideo.currentTime - pendingSeekSec) <= 1.5 || Date.now() - pendingSeekAt > 2000) {
+            clearPendingSeek();
+          } else {
+            return;
+          }
+        }
+        if (scBar && isFinite(scVideo.duration) && scVideo.duration > 0) {
+          var ratio = Math.max(0, Math.min(1, scVideo.currentTime / scVideo.duration));
+          scBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        }
+        setActiveChapterByTime(scVideo.currentTime);
+      });
+    }
+    renderChapters("claire");
+  }
+
+  // Interactive 6 Film Stock Previewer
+  var stockStudio = document.querySelector("[data-stock-studio]");
+  if (stockStudio) {
+    var stImg = stockStudio.querySelector("[data-stock-img]");
+    var stName = stockStudio.querySelector("[data-stock-name]");
+    var stDesc = stockStudio.querySelector("[data-stock-desc]");
+    stockStudio.addEventListener("click", function (ev) {
+      var chip = ev.target.closest("[data-stock-id]");
+      if (!chip) return;
+      var sid = chip.getAttribute("data-stock-id");
+      var stObj = (t.style && t.style.styles || []).find(function (s) { return s.id === sid; });
+      if (!stObj) return;
+      stockStudio.querySelectorAll("[data-stock-id]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === chip ? "true" : "false");
+      });
+      if (stImg) stImg.src = "../../assets/styles-preview/" + sid + ".jpg";
+      if (stName) stName.textContent = stObj.label;
+      if (stDesc) stDesc.textContent = stObj.desc;
+    });
+  }
+
+  // Live 3-Mode Synced Audio Mix Demo Player (Soft Blend / Clear Voice / Music Only)
+  var audioStudio = document.querySelector("[data-audio-studio]");
+  if (audioStudio) {
+    var aEl = audioStudio.querySelector("[data-audio-el]");
+    var aPlay = audioStudio.querySelector("[data-audio-play]");
+    var aFill = audioStudio.querySelector("[data-audio-fill]");
+    var aCur = audioStudio.querySelector("[data-audio-cur]");
+    var aDesc = audioStudio.querySelector("[data-audio-desc]");
+    var AUDIO_MODES = {
+      blend: {
+        src: "../../assets/audio/vm-demo-blend.mp3?v=20261224v1",
+        descEn: "Your voice softly tucked beneath the soundtrack — ideal for effortless daily replays.",
+        descEs: "Tu voz integrada suavemente bajo la música — ideal para escuchar cada mañana sin incomodidad.",
+      },
+      clear: {
+        src: "../../assets/audio/vm-demo-clear.mp3?v=20261224v1",
+        descEn: "Your spoken affirmation warm and clear upfront over a gently ducked score.",
+        descEs: "Tu afirmación clara y cálida al frente sobre la música suavizada.",
+      },
+      music: {
+        src: "../../assets/audio/vm-demo-music.mp3?v=20261224v1",
+        descEn: "Pure cinematic score only — no voice recording required.",
+        descEs: "Solo la banda sonora cinematográfica — sin necesidad de grabar tu voz.",
+      },
+    };
+    function syncAudioUi() {
+      if (!aEl || !aPlay) return;
+      var playing = !aEl.paused && !aEl.ended;
+      aPlay.classList.toggle("is-playing", playing);
+      aPlay.setAttribute("aria-pressed", playing ? "true" : "false");
+    }
+    audioStudio.addEventListener("click", function (ev) {
+      var modeBtn = ev.target.closest("[data-audio-demo-mode]");
+      if (modeBtn && aEl) {
+        var modeKey = modeBtn.getAttribute("data-audio-demo-mode");
+        var cfg = AUDIO_MODES[modeKey];
+        if (!cfg) return;
+        audioStudio.querySelectorAll("[data-audio-demo-mode]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b === modeBtn ? "true" : "false");
+        });
+        if (aDesc) aDesc.textContent = lang === "es" ? cfg.descEs : cfg.descEn;
+        var wasPlaying = !aEl.paused && !aEl.ended;
+        var prevTime = aEl.currentTime || 0;
+        aEl.src = cfg.src;
+        aEl.addEventListener("loadedmetadata", function onMeta() {
+          aEl.removeEventListener("loadedmetadata", onMeta);
+          try { if (prevTime > 0 && prevTime < aEl.duration) aEl.currentTime = prevTime; } catch (_e) { /* ignore */ }
+          if (wasPlaying) {
+            var p = aEl.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          }
+        });
+        if (!wasPlaying && prevTime === 0) syncAudioUi();
+        return;
+      }
+      if (ev.target.closest("[data-audio-play]") && aEl) {
+        if (aEl.paused || aEl.ended) {
+          if (heroVideo && !heroVideo.paused) heroVideo.pause();
+          var sv = document.querySelector("[data-sc-video]");
+          if (sv && !sv.paused) sv.pause();
+          var p2 = aEl.play();
+          if (p2 && typeof p2.catch === "function") p2.catch(function () {});
+        } else {
+          aEl.pause();
+        }
+      }
+    });
+    if (aEl) {
+      aEl.addEventListener("play", syncAudioUi);
+      aEl.addEventListener("pause", syncAudioUi);
+      aEl.addEventListener("ended", function () {
+        if (aFill) aFill.style.transform = "scaleX(0)";
+        if (aCur) aCur.textContent = "0:00";
+        syncAudioUi();
+      });
+      aEl.addEventListener("timeupdate", function () {
+        if (aCur) aCur.textContent = formatTimer(aEl.currentTime || 0);
+        if (aFill && isFinite(aEl.duration) && aEl.duration > 0) {
+          aFill.style.transform = "scaleX(" + Math.max(0, Math.min(1, aEl.currentTime / aEl.duration)).toFixed(4) + ")";
+        }
+      });
+    }
+  }
+
+  // Scroll-gated Sticky Bottom CTA
+  var stickyCta = document.querySelector("[data-sticky-cta]");
+  if (stickyCta && typeof window.IntersectionObserver === "function") {
+    var hiddenZones = { hero: true, closing: false };
+    function refreshSticky() {
+      var shouldShow = !hiddenZones.hero && !hiddenZones.closing && draft.step === "landing";
+      stickyCta.classList.toggle("is-visible", shouldShow);
+      stickyCta.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+    }
+    var obs = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var zone = entry.target.getAttribute("data-sticky-hide-zone");
+        if (zone) hiddenZones[zone] = entry.isIntersecting;
+      });
+      refreshSticky();
+    }, { threshold: 0.08 });
+    document.querySelectorAll("[data-sticky-hide-zone]").forEach(function (el) { obs.observe(el); });
+  }
+
+  // Post-payment Stripe return handler (?order=...&session_id=...) & direct-to-quiz ad routing
   var returnedOrder = (qs.get("order") || "").trim();
   var returnedSession = (qs.get("session_id") || "").trim();
   var startParam = (qs.get("start") || "").trim().toLowerCase();

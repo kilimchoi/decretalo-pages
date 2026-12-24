@@ -160,6 +160,8 @@ body[data-campaign^="vision_movie_"] .nav-links a.nav-lang {
   min-height: 40px;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
@@ -177,8 +179,8 @@ body[data-campaign^="vision_movie_"] .nav-links a.nav-lang {
   }
 }
 
-/* Override mobile drawer background from dark styles.css */
-@media (max-width: 820px) {
+/* Override mobile drawer background from dark styles.css (matches 720px drawer breakpoint) */
+@media (max-width: 720px) {
   body[data-campaign^="vision_movie_"] .nav-links {
     background: rgba(250, 247, 242, 0.98);
     border-color: var(--vm-line-strong);
@@ -862,7 +864,8 @@ body[data-campaign^="vision_movie_"] .eyebrow {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .vm-hero-sample__frame.is-playing:hover .vm-hero-play {
+  .vm-hero-sample__frame.is-playing.show-controls .vm-hero-play,
+  .vm-hero-sample__frame.is-playing .vm-hero-play:focus-visible {
     opacity: 1;
     pointer-events: auto;
   }
@@ -5173,5 +5176,687 @@ button.vm-ticket-strip__thumb--btn:focus-visible {
   }
   .vm-ribbon--right {
     transform: scaleX(-1) !important;
+  }
+}
+
+/* ==========================================================================
+   Landing Upgrade: Zero-Leak Header, Triptych, Film/Audio Studio,
+   Privacy Shield, Closing CTA & Sticky Bar
+   ========================================================================== */
+
+body.vm-paid-funnel .vm-nav-leak {
+  display: none !important;
+}
+
+.vm-hero-micro-proof {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  color: var(--vm-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vm-hero-micro-proof strong {
+  color: var(--vm-ink);
+}
+
+.vm-hero-micro-proof::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vm-rose);
+  flex: none;
+}
+
+/* --- Section 2: Board + Selfie -> Film Triptych --- */
+.vm-sample-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0 auto 2rem;
+  flex-wrap: wrap;
+}
+
+.vm-sample-tab {
+  appearance: none;
+  border: 1px solid var(--vm-line-strong);
+  background: var(--vm-surface);
+  color: var(--vm-ink);
+  border-radius: 14px;
+  padding: 0.65rem 1.05rem;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 180ms ease;
+}
+
+.vm-sample-tab img {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: center 22%;
+  flex: none;
+}
+
+.vm-sample-tab__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.vm-sample-tab__meta strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vm-ink);
+}
+
+.vm-sample-tab__meta span {
+  font-size: 0.76rem;
+  color: var(--vm-muted);
+}
+
+.vm-sample-tab[aria-selected="true"] {
+  border-color: var(--vm-ink);
+  background: #fffdf9;
+  box-shadow: 0 8px 22px rgba(42, 26, 15, 0.1);
+}
+
+.vm-triptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 286px) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.75rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.vm-triptych__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.vm-triptych__polaroid {
+  position: relative;
+  width: 100%;
+  max-width: 248px;
+  background: #fffdf9;
+  padding: 10px 10px 30px;
+  border-radius: 4px;
+  border: 1px solid rgba(31, 24, 20, 0.08);
+  box-shadow: var(--vm-shadow-print);
+}
+
+.vm-triptych__polaroid--left {
+  transform: rotate(-3deg);
+}
+
+.vm-triptych__polaroid--right {
+  max-width: 210px;
+  transform: rotate(3.2deg);
+}
+
+.vm-triptych__tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 68px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(235, 224, 206, 0.78);
+  border: 1px solid rgba(31, 24, 20, 0.06);
+  box-shadow: 0 2px 5px rgba(31, 24, 20, 0.08);
+  pointer-events: none;
+}
+
+.vm-triptych__polaroid img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+}
+
+.vm-triptych__polaroid figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  text-align: center;
+  font-family: var(--vm-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--vm-muted);
+}
+
+.vm-triptych__arrow {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vm-rose);
+}
+
+.vm-triptych__player {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 5px solid #fffdf9;
+  background: #1f1814;
+  box-shadow: 0 26px 64px rgba(42, 26, 15, 0.22), 0 4px 14px rgba(42, 26, 15, 0.08);
+  cursor: pointer;
+}
+
+.vm-triptych__player video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vm-triptych__player.is-playing .vm-hero-play {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vm-triptych__player.is-playing.show-controls .vm-hero-play,
+.vm-triptych__player.is-playing .vm-hero-play:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vm-triptych__player.is-playing .vm-hero-play__icon-play {
+  display: none;
+}
+
+.vm-triptych__player.is-playing .vm-hero-play__icon-pause {
+  display: block;
+}
+
+.vm-triptych__player:not(.is-playing) .vm-hero-play__icon-pause {
+  display: none;
+}
+
+.vm-triptych__player video:not([muted]) ~ .vm-hero-mute .vm-hero-mute__icon-off,
+.vm-triptych__player .vm-hero-mute[aria-pressed="false"] .vm-hero-mute__icon-off {
+  display: none;
+}
+
+.vm-triptych__player .vm-hero-mute[aria-pressed="true"] .vm-hero-mute__icon-on {
+  display: none;
+}
+
+.vm-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 720px;
+  margin: 1.5rem auto 0;
+}
+
+.vm-chapter-btn {
+  appearance: none;
+  border: 1px solid var(--vm-line-strong);
+  background: var(--vm-surface);
+  color: var(--vm-ink);
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  min-height: 40px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.vm-chapter-btn span {
+  font-variant-numeric: tabular-nums;
+  color: var(--vm-rose);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+.vm-chapter-btn.is-active {
+  background: var(--vm-ink);
+  border-color: var(--vm-ink);
+  color: var(--vm-bg);
+}
+
+.vm-chapter-btn.is-active span {
+  color: #f3c6b9;
+}
+
+.vm-sample-note {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--vm-tertiary);
+  margin: 0.9rem auto 0;
+  max-width: 560px;
+}
+
+/* --- Section 4: Film Stock + Live 3-Mode Audio Studio --- */
+.vm-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.vm-studio-card {
+  background: var(--vm-surface);
+  border: 1px solid var(--vm-line);
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: 0 12px 34px rgba(42, 26, 15, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vm-studio-card__head h3 {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.vm-studio-card__head p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--vm-muted);
+}
+
+.vm-stock-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  background: #1f1814;
+}
+
+.vm-stock-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  display: block;
+}
+
+.vm-stock-stage__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2rem 1rem 0.9rem;
+  background: linear-gradient(to top, rgba(20, 14, 10, 0.82), transparent);
+  color: #fffdf9;
+}
+
+.vm-stock-stage__overlay strong {
+  display: block;
+  font-family: var(--vm-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.vm-stock-stage__overlay span {
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.vm-stock-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.vm-stock-chip {
+  appearance: none;
+  border: 1px solid var(--vm-line-strong);
+  background: #faf7f2;
+  color: var(--vm-ink);
+  border-radius: 10px;
+  padding: 0.48rem 0.55rem;
+  min-height: 44px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.vm-stock-chip[aria-pressed="true"] {
+  background: var(--vm-ink);
+  border-color: var(--vm-ink);
+  color: var(--vm-bg);
+}
+
+.vm-audio-demo-box {
+  background: #f5efe6;
+  border: 1px solid var(--vm-line);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+
+.vm-audio-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  background: rgba(31, 24, 20, 0.06);
+  padding: 0.28rem;
+  border-radius: 12px;
+}
+
+.vm-audio-mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--vm-muted);
+  border-radius: 9px;
+  padding: 0.55rem 0.35rem;
+  min-height: 44px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.vm-audio-mode-btn[aria-pressed="true"] {
+  background: var(--vm-surface);
+  color: var(--vm-ink);
+  box-shadow: 0 2px 8px rgba(31, 24, 20, 0.1);
+}
+
+.vm-audio-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--vm-ink);
+  line-height: 1.45;
+  min-height: 2.6em;
+}
+
+.vm-audio-player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.vm-audio-play-btn {
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--vm-ink);
+  color: var(--vm-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+
+.vm-audio-play-btn:active {
+  transform: scale(0.95);
+}
+
+.vm-audio-play-btn.is-playing .vm-a-play {
+  display: none;
+}
+
+.vm-audio-play-btn.is-playing .vm-a-pause {
+  display: block;
+}
+
+.vm-audio-play-btn:not(.is-playing) .vm-a-pause {
+  display: none;
+}
+
+.vm-audio-track {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.vm-audio-rail {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(31, 24, 20, 0.12);
+  overflow: hidden;
+}
+
+.vm-audio-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--vm-rose);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.vm-audio-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vm-muted);
+}
+
+.vm-audio-quote {
+  margin: 0;
+  font-family: var(--vm-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--vm-muted);
+  border-left: 2px solid var(--vm-rose);
+  padding-left: 0.85rem;
+}
+
+/* --- Section 5: Dedicated Privacy Shield Card --- */
+.vm-privacy-card {
+  background: #f5efe6;
+  border: 1px solid var(--vm-line-strong);
+  border-radius: 22px;
+  padding: 2rem;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.vm-privacy-card__head {
+  text-align: center;
+  max-width: 580px;
+  margin: 0 auto 1.6rem;
+}
+
+.vm-privacy-card__head h2 {
+  margin: 0.3rem 0 0.4rem;
+}
+
+.vm-privacy-card__head p {
+  margin: 0;
+  color: var(--vm-muted);
+  font-size: 0.94rem;
+}
+
+.vm-privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.vm-privacy-item {
+  background: var(--vm-surface);
+  border: 1px solid var(--vm-line);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.vm-privacy-item svg {
+  color: var(--vm-rose);
+  flex: none;
+  margin-top: 2px;
+}
+
+.vm-privacy-item strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--vm-ink);
+  margin-bottom: 0.18rem;
+}
+
+.vm-privacy-item p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--vm-muted);
+  line-height: 1.42;
+}
+
+.vm-privacy-links {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  font-size: 0.84rem;
+}
+
+.vm-privacy-links a {
+  color: var(--vm-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- Section 7: Final Closing CTA --- */
+.vm-closing-cta {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem 0 0.5rem;
+}
+
+.vm-closing-cta h2 {
+  margin: 0.35rem 0 0.6rem;
+}
+
+.vm-closing-cta p {
+  margin: 0 auto 1.35rem;
+  color: var(--vm-muted);
+  font-size: 0.96rem;
+}
+
+/* --- Scroll-gated Sticky Bottom CTA --- */
+.vm-sticky-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--vm-line-strong);
+  transform: translateY(115%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-out), opacity 180ms ease;
+}
+
+.vm-sticky-cta.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body[data-vm-mode="studio"] .vm-sticky-cta {
+  display: none !important;
+}
+
+.vm-sticky-cta__inner {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.vm-sticky-cta__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.vm-sticky-cta__meta strong {
+  font-size: 0.9rem;
+  color: var(--vm-ink);
+}
+
+.vm-sticky-cta__meta span {
+  font-size: 0.74rem;
+  color: var(--vm-muted);
+}
+
+.vm-sticky-cta .vm-btn-primary {
+  padding: 0.6rem 1.2rem;
+  min-height: 44px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+  .vm-studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .vm-triptych {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    max-width: 320px;
+  }
+  .vm-triptych__polaroid--left {
+    max-width: 210px;
+    transform: rotate(-2deg);
+  }
+  .vm-triptych__polaroid--right {
+    max-width: 170px;
+    transform: rotate(2deg);
+  }
+  .vm-triptych__player {
+    max-width: 264px;
+    margin: 0 auto;
+  }
+  .vm-privacy-card {
+    padding: 1.35rem;
+  }
+  .vm-privacy-grid {
+    grid-template-columns: 1fr;
+  }
+  .vm-stock-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../../assets/decretalo-logo.png">
     <link rel="stylesheet" href="../../assets/styles.css?v=20261216">
-    <link rel="stylesheet" href="../../assets/vision-movie.css?v=20261223v28">
+    <link rel="stylesheet" href="../../assets/vision-movie.css?v=20261224v3">
     <script>
       window.DECRETALO_VISION_API_BASE = "https://decretalo-api.onrender.com";
     </script>
@@ -106,8 +106,8 @@
           </svg>
         </button>
         <div class="nav-links" id="primary-nav" data-nav-links>
-          <a href="#how-it-works">How it works</a>
-          <a href="../guides/">Journal</a>
+          <a href="#examples" class="vm-nav-leak">Examples</a>
+          <a href="../guides/" class="vm-nav-leak">Journal</a>
           <a href="../../es/pelicula-de-vision/" class="nav-lang" hreflang="es" lang="es">ES</a>
           <button type="button" class="vm-nav-secondary" data-vm-start>Claim mine</button>
         </div>
@@ -117,7 +117,8 @@
     <main id="main">
       <!-- Landing Experience -->
       <div id="vm-landing">
-        <section class="vm-shell vm-shell--hero">
+        <!-- 1. Hero -->
+        <section class="vm-shell vm-shell--hero" data-sticky-hide-zone="hero">
           <div class="container">
             <div class="vm-hero">
               <div>
@@ -132,8 +133,10 @@
                     <span>Claim my 2027 movie</span>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
-                  <a class="vm-btn-ghost" href="#how-it-works">How it works</a>
+                  <a class="vm-btn-ghost" href="#examples">Watch examples</a>
                 </div>
+
+                <p class="vm-hero-micro-proof"><strong>Free 3-frame preview</strong> starring you before you pay a cent.</p>
 
                 <ul class="vm-trust-strip" aria-label="Included guarantees">
                   <li>
@@ -196,7 +199,81 @@
           </div>
         </section>
 
-        <section class="section section-bordered vm-section-after-hero" id="how-it-works">
+        <!-- 2. Board + Selfie -> Film Interactive Triptych -->
+        <section class="section section-bordered vm-section-after-hero" id="examples" data-showcase>
+          <div class="container">
+            <header class="section-header" style="text-align:center;margin-inline:auto">
+              <p class="eyebrow">Board + selfie → cinema</p>
+              <h2>Watch how one board becomes a <em>60s film.</em></h2>
+              <p>Switch between two different stories — then jump to any chapter to see how consistent likeness stays from frame 1 to the final shot.</p>
+            </header>
+
+            <div class="vm-sample-tabs" role="tablist" aria-label="Sample films">
+              <button type="button" class="vm-sample-tab" role="tab" aria-selected="true" data-sample-switch="claire">
+                <img src="../../assets/video/selfie-claire.jpg?v=20261224v2" alt="" loading="lazy">
+                <span class="vm-sample-tab__meta">
+                  <strong>Claire · Reset &amp; Love</strong>
+                  <span>Santorini · Lake · Sunset · 60s</span>
+                </span>
+              </button>
+              <button type="button" class="vm-sample-tab" role="tab" aria-selected="false" data-sample-switch="sofia">
+                <img src="../../assets/video/selfie-sofia.jpg?v=20261224v1" alt="" loading="lazy">
+                <span class="vm-sample-tab__meta">
+                  <strong>Sofia · Founder &amp; Fitness</strong>
+                  <span>Studio · Gym · Friends toast · 60s</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="vm-triptych">
+              <div class="vm-triptych__side">
+                <figure class="vm-triptych__polaroid vm-triptych__polaroid--left" style="margin:0">
+                  <span class="vm-triptych__tape" aria-hidden="true"></span>
+                  <img src="../../assets/video/board-claire.jpg?v=20261224v1" alt="Vision board collage input" data-sc-board loading="lazy">
+                  <figcaption>1. Their vision board</figcaption>
+                </figure>
+              </div>
+
+              <div class="vm-triptych__player" data-sc-player>
+                <span class="vm-hero-sample__badge">60S · 1080P HD</span>
+                <video
+                  src="../../assets/video/vision-movie-sample.mp4?v=20261224v1"
+                  poster="../../assets/video/vision-movie-sample-poster.jpg?v=20261224v1"
+                  playsinline
+                  preload="metadata"
+                  data-sc-video
+                >
+                  Your browser does not support embedded video playback.
+                </video>
+                <button type="button" class="vm-hero-play" data-sc-play aria-label="Play example film" aria-pressed="false">
+                  <svg class="vm-hero-play__icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2v13.6c0 .8.85 1.3 1.54.9l11.2-6.8a1.05 1.05 0 0 0 0-1.8L8.54 4.3A1.05 1.05 0 0 0 7 5.2Z"/></svg>
+                  <svg class="vm-hero-play__icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.4"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.4"/></svg>
+                </button>
+                <button type="button" class="vm-hero-mute" data-sc-mute aria-label="Mute example film" aria-pressed="false">
+                  <svg class="vm-hero-mute__icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5.5 6.5 9H3.5v6h3l4.5 3.5V5.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M15.5 8.8a5 5 0 0 1 0 6.4M18.4 6a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                  <svg class="vm-hero-mute__icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5.5 6.5 9H3.5v6h3l4.5 3.5V5.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m16 9.5 5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </button>
+                <div class="vm-hero-progress" aria-hidden="true">
+                  <div class="vm-hero-progress__bar" data-sc-progress></div>
+                </div>
+              </div>
+
+              <div class="vm-triptych__side">
+                <figure class="vm-triptych__polaroid vm-triptych__polaroid--right" style="margin:0">
+                  <span class="vm-triptych__tape" aria-hidden="true"></span>
+                  <img src="../../assets/video/selfie-claire.jpg?v=20261224v2" alt="Source selfie portrait" data-sc-selfie loading="lazy">
+                  <figcaption>2. One clear selfie</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <div class="vm-chapters" data-sc-chapters aria-label="Jump to film chapter"></div>
+            <p class="vm-sample-note" data-sc-note>Claire's 2027 film · Sun-Bleached 16mm · Fictional example</p>
+          </div>
+        </section>
+
+        <!-- 3. How It Works -->
+        <section class="section section-bordered" id="how-it-works">
           <div class="container">
             <header class="section-header">
               <p class="eyebrow">How it works</p>
@@ -215,39 +292,134 @@
               </article>
               <article class="card">
                 <span class="vm-step-num" aria-hidden="true">03</span>
-                <h3>Receive your private link</h3>
-                <p>See your free personalized preview, pick your plan starting at $39.99 (one-time, no subscription), and receive your film by email in under 2 hours.</p>
+                <h3>Preview free, get it in &lt;2h</h3>
+                <p>See your free 3-frame personalized preview first, pick your plan starting at $39.99 one-time, and receive your private film link by email.</p>
               </article>
-            </div>
-
-            <div class="vm-diff-banner">
-              <div>
-                <p class="eyebrow" style="margin:0">Studio audio mixing</p>
-                <h3>Hear the feeling — <em>never an awkward voice note</em></h3>
-                <p>Play your recorded affirmation warmly over music, keep your film instrumental, or softly blend your voice beneath the soundtrack so you can replay it every morning effortlessly.</p>
-              </div>
-              <button type="button" class="vm-btn-primary" data-vm-start>
-                <span>Claim my 2027 movie</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
             </div>
           </div>
         </section>
 
+        <!-- 4. Interactive Film Stock + Audio Mix Studio -->
+        <section class="section section-bordered" id="feel">
+          <div class="container">
+            <header class="section-header">
+              <p class="eyebrow">Look &amp; sound studio</p>
+              <h2>Choose how it <em>looks and sounds.</em></h2>
+              <p>Preview all 6 film stocks — and literally hear the difference between a clear voiceover, instrumental music, and your voice softly tucked beneath the score.</p>
+            </header>
+
+            <div class="vm-studio-grid">
+              <div class="vm-studio-card" data-stock-studio>
+                <div class="vm-studio-card__head">
+                  <p class="eyebrow" style="margin:0">6 cinema stocks</p>
+                  <h3>Graded like real film</h3>
+                </div>
+                <div class="vm-stock-stage">
+                  <img src="../../assets/styles-preview/sun-bleached-16mm.jpg" alt="Sun-Bleached 16mm preview" data-stock-img loading="lazy">
+                  <div class="vm-stock-stage__overlay">
+                    <strong data-stock-name>Sun&#8209;Bleached 16mm</strong>
+                    <span data-stock-desc>Pastel sky, airy peach grain</span>
+                  </div>
+                </div>
+                <div class="vm-stock-chips" role="group" aria-label="Film stock previews">
+                  <button type="button" class="vm-stock-chip" data-stock-id="sun-bleached-16mm" aria-pressed="true">16mm Sun&#8209;Bleached</button>
+                  <button type="button" class="vm-stock-chip" data-stock-id="golden-haze-35mm" aria-pressed="false">35mm Golden Haze</button>
+                  <button type="button" class="vm-stock-chip" data-stock-id="soft-super-8" aria-pressed="false">Soft Super 8</button>
+                  <button type="button" class="vm-stock-chip" data-stock-id="midnight-velvet" aria-pressed="false">Midnight Velvet</button>
+                  <button type="button" class="vm-stock-chip" data-stock-id="editorial-daylight" aria-pressed="false">Editorial Daylight</button>
+                  <button type="button" class="vm-stock-chip" data-stock-id="kodachrome-vintage" aria-pressed="false">Kodachrome 1968</button>
+                </div>
+              </div>
+
+              <div class="vm-studio-card" data-audio-studio>
+                <div class="vm-studio-card__head">
+                  <p class="eyebrow" style="margin:0">Studio audio mixing</p>
+                  <h3>Hear all 3 mixes live</h3>
+                  <p>Tap between modes while playing — never an awkward raw voice note.</p>
+                </div>
+                <div class="vm-audio-demo-box">
+                  <div class="vm-audio-modes" role="group" aria-label="Audio mix mode demo">
+                    <button type="button" class="vm-audio-mode-btn" data-audio-demo-mode="blend" aria-pressed="true">Soft Blend</button>
+                    <button type="button" class="vm-audio-mode-btn" data-audio-demo-mode="clear" aria-pressed="false">Clear Voice</button>
+                    <button type="button" class="vm-audio-mode-btn" data-audio-demo-mode="music" aria-pressed="false">Music Only</button>
+                  </div>
+                  <p class="vm-audio-desc" data-audio-desc>Your voice softly tucked beneath the soundtrack — ideal for effortless daily replays.</p>
+                  <audio preload="none" src="../../assets/audio/vm-demo-blend.mp3?v=20261224v1" data-audio-el></audio>
+                  <div class="vm-audio-player-row">
+                    <button type="button" class="vm-audio-play-btn" data-audio-play aria-label="Play audio mix sample" aria-pressed="false">
+                      <svg class="vm-a-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2v13.6c0 .8.85 1.3 1.54.9l11.2-6.8a1.05 1.05 0 0 0 0-1.8L8.54 4.3A1.05 1.05 0 0 0 7 5.2Z"/></svg>
+                      <svg class="vm-a-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.4"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.4"/></svg>
+                    </button>
+                    <div class="vm-audio-track">
+                      <div class="vm-audio-rail"><div class="vm-audio-fill" data-audio-fill></div></div>
+                      <div class="vm-audio-times"><span data-audio-cur>0:00</span><span>0:10</span></div>
+                    </div>
+                  </div>
+                  <p class="vm-audio-quote">Switch modes mid-playback to hear the exact studio balance — your film is mixed around your own voice.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dedicated Privacy Shield Card -->
+        <section class="section section-bordered" id="privacy">
+          <div class="container">
+            <div class="vm-privacy-card">
+              <div class="vm-privacy-card__head">
+                <p class="eyebrow" style="margin:0">Privacy promise</p>
+                <h2>Your photos stay <em>yours.</em></h2>
+                <p>Uploading a selfie should feel calm and transparent — here's exactly what happens to your files.</p>
+              </div>
+              <div class="vm-privacy-grid">
+                <div class="vm-privacy-item">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                  <div>
+                    <strong>Drafts stay on your device</strong>
+                    <p>Before checkout, your board and choices stay inside your own browser. Preview thumbnails are checked in memory and never stored.</p>
+                  </div>
+                </div>
+                <div class="vm-privacy-item">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                  <div>
+                    <strong>Deleted within 7 days</strong>
+                    <p>After your private download link is delivered, full selfies, guest photos, and voice notes are automatically purged within 7 days.</p>
+                  </div>
+                </div>
+                <div class="vm-privacy-item">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7l-8-4Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <div>
+                    <strong>Never used to train AI</strong>
+                    <p>Your likeness and voice are used strictly to render your private film — never sold, published, or used to train models.</p>
+                  </div>
+                </div>
+                <div class="vm-privacy-item">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.75"/><path d="M19 8v6M22 11h-6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                  <div>
+                    <strong>Explicit 18+ consent</strong>
+                    <p>Adult guests are only included with explicit permission confirmed before rendering, and private delivery links expire after 30 days.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="vm-privacy-links">
+                <a href="../privacy/">Privacy Policy</a>
+                <a href="../terms/#vision-movie">Terms &amp; 14-day Refunds</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. FAQ + Final Closing CTA -->
         <section class="section section-bordered">
           <div class="container">
             <header class="section-header">
-              <p class="eyebrow">Privacy &amp; FAQ</p>
+              <p class="eyebrow">Frequently asked questions</p>
               <h2>Straight answers before you begin.</h2>
             </header>
             <div class="vm-faq-list">
               <details class="vm-faq-item">
                 <summary>What if I haven't made a vision board yet?</summary>
                 <p>Skip uploading — choose at least 6 scenes from our 143 curated options and preview your board in Mosaic or Scrapbook mode in under 2 minutes.</p>
-              </details>
-              <details class="vm-faq-item">
-                <summary>What plans are available and what's included?</summary>
-                <p>Plans start at $39.99 USD one-time with your own voice and under 2-hour delivery. You can compare full options (30s 720p up to 60s 1080p HD with a second cut, Stories cut, and printable stills) right at checkout after your free preview.</p>
               </details>
               <details class="vm-faq-item">
                 <summary>Can someone else appear in my film?</summary>
@@ -258,16 +430,40 @@
                 <p>No. Main checkout is a single one-time payment starting at $39.99 USD. Optional add-ons (2027 Vision Book PDF, Custom End-Credits Song, or Express &lt;30 min delivery) are only offered after purchase.</p>
               </details>
               <details class="vm-faq-item">
-                <summary>How long do you keep my selfies and audio?</summary>
-                <p>Drafts stay locally on your device until checkout. Selfie thumbnails are processed briefly in memory for clarity checks and your free 3-frame preview (never stored before checkout). After delivery, uploaded photos and voice files are deleted within 7 days and are never used to train AI models.</p>
-              </details>
-              <details class="vm-faq-item">
                 <summary>What if the finished film doesn't feel right?</summary>
                 <p>AI video can occasionally miss subtle details even from clear photos. Reply to your delivery email within 14 days for a full refund to your original payment method.</p>
               </details>
             </div>
           </div>
         </section>
+
+        <section class="section section-bordered" data-sticky-hide-zone="closing">
+          <div class="container">
+            <div class="vm-closing-cta">
+              <p class="eyebrow" style="margin:0">2027 edition</p>
+              <h2>Stop looking at static pins. <em>Step inside them.</em></h2>
+              <p>Takes under 2 minutes to build — see 3 personalized frames starring you before you pay.</p>
+              <button type="button" class="vm-btn-primary" data-vm-start>
+                <span>Claim my 2027 movie</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Scroll-gated Sticky Bottom Bar -->
+      <div class="vm-sticky-cta" data-sticky-cta aria-hidden="true">
+        <div class="vm-sticky-cta__inner">
+          <div class="vm-sticky-cta__meta">
+            <strong>From $39.99</strong>
+            <span>One-time · Free 3-frame preview</span>
+          </div>
+          <button type="button" class="vm-btn-primary" data-vm-start>
+            <span>Claim mine</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Interactive Studio Funnel Mount -->
@@ -312,6 +508,6 @@
     </footer>
 
     <script src="../../assets/site.js?v=20261223ph2" defer></script>
-    <script src="../../assets/vision-movie.js?v=20261223v33" defer></script>
+    <script src="../../assets/vision-movie.js?v=20261224v4" defer></script>
   </body>
 </html>
