@@ -825,6 +825,7 @@ body[data-campaign^="vision_movie_"] .eyebrow {
   transform: translate(-50%, -50%);
   width: 54px;
   height: 54px;
+  padding: 0;
   border-radius: var(--r-pill);
   border: 1px solid rgba(255, 253, 249, 0.65);
   background: rgba(31, 24, 20, 0.56);
@@ -839,7 +840,7 @@ body[data-campaign^="vision_movie_"] .eyebrow {
 }
 
 .vm-hero-play__icon-play {
-  transform: translateX(2px);
+  display: block;
 }
 
 .vm-hero-play__icon-pause {
@@ -3555,7 +3556,7 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
 }
 
 .vm-player-play__tri {
-  transform: translateX(2px);
+  display: block;
 }
 
 .vm-player-play__pause {
