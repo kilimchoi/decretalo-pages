@@ -4893,10 +4893,10 @@
             ],
           },
           sofia: {
-            board: "../../assets/video/board-sofia.jpg?v=20261224v1",
+            board: "../../assets/video/board-sofia-p400.jpg?v=20261224v1",
             selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
-            video: "../../assets/video/sample-sofia.mp4?v=20261224v1",
-            poster: "../../assets/video/sample-sofia-poster.jpg?v=20261224v1",
+            video: "../../assets/video/sample-sofia.mp4?v=20261224v2",
+            poster: "../../assets/video/sample-sofia-poster.jpg?v=20261224v2",
             wide: false,
             labelEn: "Sofia's 2027 film · 35mm Golden Haze · Fictional example",
             chapters: [
