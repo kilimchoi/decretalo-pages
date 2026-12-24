@@ -4865,15 +4865,15 @@
           founder_es: {
             board: "../../assets/video/board-sofia.jpg?v=20261224v1",
             selfie: "../../assets/video/selfie-sofia.jpg?v=20261224v1",
-            video: "../../assets/video/sample-founder-es.mp4?v=20261224v1",
-            poster: "../../assets/video/sample-founder-es-poster.jpg?v=20261224v1",
-            wide: true,
+            video: "../../assets/video/sample-founder-es.mp4?v=20261224v2",
+            poster: "../../assets/video/sample-founder-es-poster.jpg?v=20261224v2",
+            wide: false,
             labelEs: "Película de Camila · 35mm Bruma Dorada · Ejemplo en español",
             chapters: [
               { sec: 0, time: "00:00", label: "Mañana" },
               { sec: 21, time: "00:21", label: "Fuerza" },
-              { sec: 33, time: "00:33", label: "Costa" },
-              { sec: 46, time: "00:46", label: "Amigos" },
+              { sec: 39, time: "00:39", label: "Costa" },
+              { sec: 45, time: "00:45", label: "Amigos" },
             ],
           },
         }
