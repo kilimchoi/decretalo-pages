@@ -5265,18 +5265,15 @@
       var cc = String(country || "").toUpperCase();
       var ccy = COUNTRY_TO_CCY[cc];
       if (!ccy) return;
-      var stickySub = document.querySelector("[data-vm-sticky-sub]");
       priceNodes.forEach(function (el) {
         var usd = Number(el.getAttribute("data-vm-price-usd") || "39.99");
         var local = formatLocal(usd, ccy, rates);
         if (!local) return;
         var mode = el.getAttribute("data-vm-price-mode");
-        var usdStr = "$" + usd.toFixed(2) + " USD";
         if (mode === "sticky") {
           el.textContent = (lang === "es" ? "Desde " : "From ") + local;
-          if (stickySub) stickySub.textContent = (lang === "es" ? "Pago único · " : "One-time · ") + usdStr;
         } else {
-          el.textContent = local + " (" + usdStr + ")";
+          el.textContent = local;
         }
       });
     }
