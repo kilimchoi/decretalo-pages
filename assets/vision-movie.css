@@ -5191,10 +5191,11 @@ body.vm-paid-funnel .vm-nav-leak {
 .vm-hero-micro-proof {
   margin: 0.65rem 0 0;
   font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--vm-muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: block;
+  position: relative;
+  padding-left: 0.9rem;
 }
 
 .vm-hero-micro-proof strong {
@@ -5203,11 +5204,13 @@ body.vm-paid-funnel .vm-nav-leak {
 
 .vm-hero-micro-proof::before {
   content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
   width: 6px;
   height: 6px;
   border-radius: 999px;
   background: var(--vm-rose);
-  flex: none;
 }
 
 /* --- Section 2: Board + Selfie -> Film Triptych --- */
