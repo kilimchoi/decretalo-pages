@@ -852,6 +852,10 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /id="vm-wish-form"/);
   assert.match(vmScript, /var MAX_WISH_LEN = 32;/);
   assert.match(vmScript, /function addCustomWish\(/);
+  assert.match(vmScript, /function isAllowedBoardImage\(/);
+  assert.match(vmScript, /function fetchWithTimeout\(/);
+  assert.match(vmScript, /result\.data\.status === "skipped"/);
+  assert.match(vmScript, /if \(!isZeroTotal\)/);
   assert.match(vmScript, /function foldText\(/);
   assert.match(vmScript, /if \(step === "board_preview"\)/);
   assert.match(vmScript, /action === "remove-board"/);
@@ -862,11 +866,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /!session\.audioUrl && draft\.audioMode !== "music"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v31/
+    /vision-movie\.js\?v=20261223v32/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261223v31/
+    /vision-movie\.js\?v=20261223v32/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder (matching live Aya Method flow)
