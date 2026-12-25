@@ -974,20 +974,22 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v14/
+    /vision-movie\.css\?v=20261225v15/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v14/
+    /vision-movie\.css\?v=20261225v15/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v29/
+    /vision-movie\.js\?v=20261225v30/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v29/
+    /vision-movie\.js\?v=20261225v30/
   );
+  assert.match(vmCss, /\.vm-builder-sticky\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*56px;/);
+  assert.match(vmScript, /class="vm-builder-sticky"/);
   assert.match(vmScript, /vm_builder_blocked_cta/);
   assert.match(vmScript, /vm_wish_empty_submit/);
   assert.match(vmScript, /aria-disabled="true"/);

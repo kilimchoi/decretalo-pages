@@ -2481,22 +2481,26 @@
             "</label>" +
           "</div>" +
           alertHtml +
-          '<div class="vm-builder-tools">' +
-            '<div class="vm-scene-search">' +
-              '<svg class="vm-scene-search__icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/><path d="m13.6 13.6 3.6 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
-              '<input type="search" id="vm-scene-search" class="vm-scene-search__input" placeholder="' + esc(t.builder.searchPlaceholder) + '" value="' + esc(session.sceneQuery || "") + '" aria-label="' + esc(t.builder.searchPlaceholder) + '" autocomplete="off" enterkeyhint="search">' +
-              '<button type="button" id="vm-search-clear" class="vm-scene-search__clear" data-action="clear-search" aria-label="' + esc(t.builder.searchClear) + '"' + (qNorm ? "" : " hidden") + ">" + SVG_X + "</button>" +
+          '<div class="vm-builder-sticky">' +
+            '<div class="vm-builder-tools">' +
+              '<div class="vm-scene-search">' +
+                '<svg class="vm-scene-search__icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/><path d="m13.6 13.6 3.6 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
+                '<input type="search" id="vm-scene-search" class="vm-scene-search__input" placeholder="' + esc(t.builder.searchPlaceholder) + '" value="' + esc(session.sceneQuery || "") + '" aria-label="' + esc(t.builder.searchPlaceholder) + '" autocomplete="off" enterkeyhint="search">' +
+                '<button type="button" id="vm-search-clear" class="vm-scene-search__clear" data-action="clear-search" aria-label="' + esc(t.builder.searchClear) + '"' + (qNorm ? "" : " hidden") + ">" + SVG_X + "</button>" +
+              "</div>" +
+              '<div class="vm-wish-wrap">' +
+                '<form class="vm-wish-form" id="vm-wish-form">' +
+                  '<input type="text" id="vm-wish-input" class="vm-wish-form__input" maxlength="' + MAX_WISH_LEN + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishPlaceholder) + '" autocomplete="off">' +
+                  '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.wishAdd) + "</span></button>" +
+                "</form>" +
+                '<p class="vm-wish-err" id="vm-wish-err" role="alert" aria-live="polite" hidden></p>' +
+              "</div>" +
             "</div>" +
-            '<form class="vm-wish-form" id="vm-wish-form">' +
-              '<input type="text" id="vm-wish-input" class="vm-wish-form__input" maxlength="' + MAX_WISH_LEN + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishPlaceholder) + '" autocomplete="off">' +
-              '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.wishAdd) + "</span></button>" +
-            "</form>" +
-            '<p class="vm-wish-err" id="vm-wish-err" role="alert" aria-live="polite" hidden></p>' +
-          "</div>" +
-          '<div class="vm-tabs">' +
-          t.categories.map(function (c) {
-            return '<button type="button" class="vm-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (session.activeCategory === c.id) + '">' + esc(c.label) + "</button>";
-          }).join("") +
+            '<div class="vm-tabs">' +
+            t.categories.map(function (c) {
+              return '<button type="button" class="vm-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (session.activeCategory === c.id) + '">' + esc(c.label) + "</button>";
+            }).join("") +
+            "</div>" +
           "</div>" +
           '<div class="vm-scene-grid' + (filtered.length ? "" : " is-empty") + '" id="vm-scene-grid">' +
             gridHtml +
