@@ -17,7 +17,7 @@
       reset: "Reset",
       continue: "Continue",
       stepOf: "Step {n} of {t}",
-      stages: ["Board", "Photos & look", "Voice & cover", "Order"],
+      stages: ["Board", "Selfie & stills", "Look, voice & clip", "Cover & order"],
       priceOneTime: "Starting at $39.99 USD",
       subBilling: "One-time payment · No subscription",
       deliveryEst: "Private link by email in under 2 hours",
@@ -159,6 +159,15 @@
         removeBoard: "Remove board",
         replaceBoard: "Replace",
         badBoardFile: "Please choose an image file (JPG, PNG, WebP, HEIC, or AVIF).",
+        extracting: "Reading your vision board…",
+        extractHeading: "We spotted these goals on your board",
+        extractSub: "Tap your centerpiece moment, remove any misread, or add anything missed.",
+        extractPlaceholder: "Add a missed goal…",
+        extractAddBtn: "Add goal",
+        extractNotBoard: "This doesn't look like a vision board collage — swap it or add your goals below.",
+        extractMaxHint: "Up to 20 goals per board — remove one to add another.",
+        extractLooksGood: "Looks good",
+        extractCenterpiece: "Centerpiece",
       },
       collage: {
         eyebrow: "Your board",
@@ -175,6 +184,10 @@
         eyebrow: "Anchor scene",
         title: "What is your centerpiece moment?",
         sub: "Choose one scene to anchor the film. The rest of your board guides colors and details.",
+        uploadSub: "Type the main goal from your board or tap a scene below. Your board inspires the rest.",
+        inputPlaceholder: "e.g. Opening my studio, Italian coast…",
+        orLabel: "OR PICK ONE",
+        errEmpty: "Describe your centerpiece moment or tap one of the scenes below.",
       },
       people: {
         eyebrow: "Cast yourself",
@@ -274,26 +287,42 @@
         subFallback: "We couldn't generate live frames right now — your poster and film stock are ready below.",
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
         pill: "PREVIEW",
-        videoPill: "5S TEASER · WATERMARKED",
-        videoLoading: "Animating a 5s watermarked teaser from your hero frame (~60–75s)…",
-        videoReadyNote: "5s silent watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
+        videoPill: "4S TEASER · WATERMARKED",
+        videoLoading: "Animating your 4s clip in Muse Video 2 (~35–75s)…",
+        videoReadyNote: "4s watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
         stage1: "Reading your selfie & chosen film stock…",
         stage2: "Lighting & framing 3 magazine portraits…",
         stage3: "Developing color grade & analog grain…",
         stage4: "Almost ready — polishing your final frames…",
         guestNote: "Any guests or pets you added appear in your full rendered film.",
-        cta: "Choose my plan",
-        skipToCheckout: "Continue to plans",
+        cta: "Customize look & continue",
+        skipToCheckout: "Continue to look & voice",
         note: "Preview frames are created briefly in memory and never stored before checkout.",
         checkoutStripLabel: "Your preview",
-        videoBadgeShort: "5s teaser",
-        videoPendingShort: "Animating 5s…",
-        videoTeaserLabel: "5s silent watermarked teaser · full film unlocks below",
+        videoBadgeShort: "4s teaser",
+        videoPendingShort: "Animating 4s…",
+        videoTeaserLabel: "4s watermarked teaser · full film unlocks below",
         styleMismatchNote: "Preview shown in {usedStyle}. Your final film renders in {chosenStyle}.",
         regenerateBtn: "Re-render in {chosenStyle}",
         tapToExpand: "Tap to expand",
         closePreview: "Close preview",
-        lightboxVideoCap: "{label} · 5s silent watermarked preview",
+        lightboxVideoCap: "{label} · 4s watermarked preview",
+        filmEyebrow: "4s film preview",
+        filmTitleLoading: "Bringing your centerpiece to life…",
+        filmTitleReady: "Your 4s film preview is live.",
+        filmTitleFallback: "Your 60s film is queued to animate.",
+        filmSubLoading: "Generating a 4s preview clip with Muse Video 2 in {style}. Usually ~35–75 seconds — stay here to watch it live, or continue below while it finishes.",
+        filmSubReady: "Watch your centerpiece moment in {style}. Full 1080p HD film unlocks at checkout.",
+        filmSubFallback: "Live video preview is unavailable right now — your full film will still animate your centerpiece moment in {style}.",
+        filmSubRateLimited: "You've already used today's free video preview — your full film will still animate your centerpiece moment in {style}.",
+        filmStage1: "Sending your centerpiece scene to Muse Video 2…",
+        filmStage2: "Animating natural motion & lighting…",
+        filmStage3: "Applying your chosen film stock & grain…",
+        filmStage4: "Almost ready — finalizing your 4s clip…",
+        filmVoicePlay: "Play with your voice",
+        filmVoiceStop: "Mute voice",
+        filmCta: "Continue to cover",
+        filmWmText: "DECRÉTALO · PREVIEW",
       },
       poster: {
         eyebrow: "Cover art",
@@ -309,10 +338,10 @@
         sub: "We'll email a private 30-day download link in under 2 hours once your film is ready.",
         label: "Delivery email",
         placeholder: "you@example.com",
-        disclosure: "Continuing saves your email and preferences on this device. Your free preview starts developing as soon as you finish your photos; full files upload securely at checkout.",
+        disclosure: "Continuing saves your email and preferences on this device. Full files upload securely at checkout.",
         marketing: "Send me occasional tips and updates from Decrétalo. Optional, unsubscribe anytime.",
         errEmail: "Enter a valid email address.",
-        cta: "See my free preview",
+        cta: "Continue to checkout",
       },
       checkout: {
         eyebrow: "Choose your plan",
@@ -432,7 +461,7 @@
       reset: "Reiniciar",
       continue: "Continuar",
       stepOf: "Paso {n} de {t}",
-      stages: ["Board", "Fotos y estilo", "Voz y portada", "Pedido"],
+      stages: ["Board", "Selfie y previa", "Estilo, voz y clip", "Portada y pedido"],
       priceOneTime: "Desde $39.99 USD",
       subBilling: "Pago único · Sin suscripción",
       deliveryEst: "Enlace privado por correo en menos de 2 horas",
@@ -574,6 +603,15 @@
         removeBoard: "Quitar board",
         replaceBoard: "Cambiar",
         badBoardFile: "Elige una imagen válida (JPG, PNG, WebP, HEIC o AVIF).",
+        extracting: "Leyendo tu vision board…",
+        extractHeading: "Detectamos estas metas en tu board",
+        extractSub: "Toca tu momento protagonista, quita cualquier error o agrega lo que falte.",
+        extractPlaceholder: "Agrega una meta…",
+        extractAddBtn: "Agregar",
+        extractNotBoard: "Esto no parece un collage de vision board — cámbialo o agrega tus metas abajo.",
+        extractMaxHint: "Máximo 20 metas por board — quita una para agregar otra.",
+        extractLooksGood: "Se ve bien",
+        extractCenterpiece: "Protagonista",
       },
       collage: {
         eyebrow: "Tu board",
@@ -590,6 +628,10 @@
         eyebrow: "Escena principal",
         title: "¿Cuál es tu momento protagonista?",
         sub: "Elige una escena central; el resto de tu board guía colores y detalles.",
+        uploadSub: "Escribe la meta principal de tu board o toca una escena abajo. Tu board inspira el resto.",
+        inputPlaceholder: "ej. Abrir mi estudio, costa italiana…",
+        orLabel: "O ELIGE UNA",
+        errEmpty: "Escribe tu momento central o toca una de las escenas abajo.",
       },
       people: {
         eyebrow: "Protagonista",
@@ -689,26 +731,42 @@
         subFallback: "No pudimos generar fotogramas en vivo ahora — tu póster y estilo siguen listos abajo.",
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
         pill: "PREVIA",
-        videoPill: "5S · CON MARCA DE AGUA",
-        videoLoading: "Animando un adelanto de 5s con marca de agua (~60–75s)…",
-        videoReadyNote: "Adelanto mudo de 5s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
+        videoPill: "4S · CON MARCA DE AGUA",
+        videoLoading: "Animando tu adelanto de 4s en Muse Video 2 (~35–75s)…",
+        videoReadyNote: "Adelanto de 4s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
         stage1: "Leyendo tu selfie y estilo elegido…",
         stage2: "Iluminando y encuadrando 3 retratos editoriales…",
         stage3: "Revelando color y grano de película…",
         stage4: "Casi listo — afinando tus fotogramas…",
         guestNote: "Tus invitados y mascotas aparecerán en la película final completa.",
-        cta: "Elegir mi plan",
-        skipToCheckout: "Continuar a los planes",
+        cta: "Personalizar estilo y seguir",
+        skipToCheckout: "Continuar a estilo y voz",
         note: "Los fotogramas se generan brevemente en memoria y no se guardan antes del pago.",
         checkoutStripLabel: "Tu vista previa",
-        videoBadgeShort: "5s previa",
-        videoPendingShort: "Animando 5s…",
-        videoTeaserLabel: "Adelanto mudo de 5s con marca de agua · película completa abajo",
+        videoBadgeShort: "4s previa",
+        videoPendingShort: "Animando 4s…",
+        videoTeaserLabel: "Adelanto de 4s con marca de agua · película completa abajo",
         styleMismatchNote: "Vista previa en {usedStyle}. Tu película final usará {chosenStyle}.",
         regenerateBtn: "Regenerar en {chosenStyle}",
         tapToExpand: "Toca para ampliar",
         closePreview: "Cerrar vista previa",
-        lightboxVideoCap: "{label} · adelanto mudo de 5s con marca de agua",
+        lightboxVideoCap: "{label} · adelanto de 4s con marca de agua",
+        filmEyebrow: "Previa en video · 4s",
+        filmTitleLoading: "Dándole vida a tu momento central…",
+        filmTitleReady: "Tu adelanto de 4s está listo.",
+        filmTitleFallback: "Tu película de 60s incluirá esta escena.",
+        filmSubLoading: "Generando un clip de 4s con Muse Video 2 en {style}. Suele tardar ~35–75 segundos — quédate para verlo o continúa mientras termina.",
+        filmSubReady: "Mira tu momento central en {style}. La película 1080p HD completa se desbloquea al pagar.",
+        filmSubFallback: "La previa en video no está disponible ahora — tu película completa animará tu momento central en {style}.",
+        filmSubRateLimited: "Ya usaste tu previa en video gratis de hoy — tu película completa animará tu momento central en {style}.",
+        filmStage1: "Enviando tu escena central a Muse Video 2…",
+        filmStage2: "Animando movimiento natural e iluminación…",
+        filmStage3: "Aplicando tu estilo visual y grano…",
+        filmStage4: "Casi listo — afinando tu clip de 4s…",
+        filmVoicePlay: "Reproducir con tu voz",
+        filmVoiceStop: "Silenciar voz",
+        filmCta: "Continuar a portada",
+        filmWmText: "DECRÉTALO · PREVIA",
       },
       poster: {
         eyebrow: "Portada",
@@ -724,10 +782,10 @@
         sub: "Te mandaremos un enlace privado de 30 días en menos de 2 horas cuando tu película esté lista.",
         label: "Correo de entrega",
         placeholder: "tu@correo.com",
-        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Tu vista previa se genera en memoria al terminar tus fotos; los archivos completos se suben al pagar.",
+        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Tus archivos completos se suben de forma segura al pagar.",
         marketing: "Envíame novedades y consejos de Decrétalo. Opcional, cancela cuando quieras.",
         errEmail: "Escribe un correo válido.",
-        cta: "Ver mi vista previa gratis",
+        cta: "Ir al pago",
       },
       checkout: {
         eyebrow: "Elige tu plan",
@@ -1019,6 +1077,10 @@
       collageLayout: "scrapbook",
       sceneOrder: [],
       heroMomentId: "",
+      heroMomentText: "",
+      extractedScenes: [],
+      boardMoodAesthetic: "",
+      boardQuotes: [],
       style: "sun-bleached-16mm",
       secondStyle: "golden-haze-35mm",
       planTier: "director",
@@ -1034,12 +1096,35 @@
     };
   }
 
+  var MAX_HERO_MOMENT_LEN = 64;
+  var VALID_STEPS = {
+    landing: 1, q1: 1, q2: 1, q3: 1, q4: 1, q5: 1, q6: 1, q7: 1, q8: 1, q9: 1,
+    builder: 1, collage: 1, board_preview: 1, moment: 1, people: 1, preview: 1,
+    style: 1, ending: 1, voice: 1, film_preview: 1, poster: 1, email: 1,
+    checkout: 1, upsells: 1, confirmed: 1,
+  };
+  var VALID_STYLES = {
+    "sun-bleached-16mm": 1, "golden-haze-35mm": 1, "soft-super-8": 1,
+    "midnight-velvet": 1, "editorial-daylight": 1, "kodachrome-vintage": 1,
+  };
+  var VALID_ENDINGS = { sea: 1, rooftop: 1, smile: 1, home: 1 };
+  var VALID_AUDIO_MODES = { subliminal: 1, audible: 1, music: 1 };
+  var VALID_PLANS = { standard: 1, director: 1, collector: 1 };
+
   function loadDraft() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultDraft();
       var parsed = JSON.parse(raw);
       var merged = Object.assign(defaultDraft(), parsed || {});
+      if (!VALID_STEPS[merged.step]) merged.step = "landing";
+      if (merged.boardRoute !== "upload" && merged.boardRoute !== "build") merged.boardRoute = "build";
+      if (!VALID_STYLES[merged.style]) merged.style = "sun-bleached-16mm";
+      if (!VALID_STYLES[merged.secondStyle]) merged.secondStyle = "golden-haze-35mm";
+      if (!VALID_ENDINGS[merged.ending]) merged.ending = "sea";
+      if (!VALID_AUDIO_MODES[merged.audioMode]) merged.audioMode = "subliminal";
+      if (!VALID_PLANS[merged.planTier]) merged.planTier = "director";
+      if (!Array.isArray(merged.guests)) merged.guests = [];
       if (!Array.isArray(merged.customWishes)) merged.customWishes = [];
       var wishIds = {};
       merged.customWishes.forEach(function (w) { if (w && w.id) wishIds[w.id] = true; });
@@ -1056,6 +1141,20 @@
       if (merged.heroMomentId && !SCENE_MAP[merged.heroMomentId] && !wishIds[merged.heroMomentId]) {
         merged.heroMomentId = "";
       }
+      if (typeof merged.heroMomentText !== "string") merged.heroMomentText = "";
+      else merged.heroMomentText = merged.heroMomentText.trim().slice(0, MAX_HERO_MOMENT_LEN);
+      if (!Array.isArray(merged.extractedScenes)) merged.extractedScenes = [];
+      else {
+        merged.extractedScenes = merged.extractedScenes
+          .map(function (s) { return String(s || "").trim().slice(0, MAX_HERO_MOMENT_LEN); })
+          .filter(Boolean)
+          .slice(0, 20);
+      }
+      if (merged.boardRoute === "upload" && merged.extractedScenes.length > 0 && !merged.heroMomentText && !merged.heroMomentId) {
+        merged.heroMomentText = merged.extractedScenes[0].slice(0, MAX_HERO_MOMENT_LEN);
+      }
+      if (!Array.isArray(merged.boardQuotes)) merged.boardQuotes = [];
+      if (typeof merged.boardMoodAesthetic !== "string") merged.boardMoodAesthetic = "";
       return merged;
     } catch (_e) {
       return defaultDraft();
@@ -1236,13 +1335,15 @@
   var session = {
     boardFile: null,
     boardPreviewUrl: "",
+    boardExtract: { status: "idle", seq: 0, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" },
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
     previewSessionKey: (window.crypto && typeof window.crypto.randomUUID === "function")
       ? ("vm_" + window.crypto.randomUUID().replace(/-/g, ""))
       : ("vm_" + Math.random().toString(36).slice(2) + Date.now().toString(36)),
     preview: { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: 0 },
-    previewVideo: { status: "idle", key: "", taskId: "", blobUrl: "", seq: 0 },
+    previewVideo: { status: "idle", key: "", taskId: "", blobUrl: "", seq: 0, startedAt: 0 },
+    previewVideoTick: null,
     guestPhotos: {}, // idx -> { name, file, url }
     audioFile: null,
     audioUrl: "",
@@ -1272,13 +1373,14 @@
     orderError: "",
     upsellBusy: "",
     checkoutBusy: false,
+    styleTouched: false,
     pricing: null,
   };
 
   var LANDING_EL = document.getElementById("vm-landing");
   var STEPS = [
-    "builder", "collage", "board_preview", "moment", "people", "style", "ending", "voice",
-    "poster", "email", "preview", "checkout", "upsells",
+    "builder", "collage", "board_preview", "moment", "people", "preview",
+    "style", "ending", "voice", "film_preview", "poster", "email", "checkout", "upsells",
   ];
 
   function stopAudioMeter() {
@@ -1328,11 +1430,44 @@
     session.recStartMs = 0;
   }
 
+  function stopStepMedia() {
+    ["vm-film-voice-audio", "vm-film-preview-video", "vm-playback-audio"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && typeof el.pause === "function") {
+        try { el.pause(); } catch (_e) { /* ignore */ }
+      }
+    });
+  }
+
+  function clearUploadBoardState() {
+    var oldUrl = session.boardPreviewUrl;
+    session.boardFile = null;
+    session.boardPreviewUrl = "";
+    session.boardExtract = {
+      status: "idle",
+      seq: ((session.boardExtract && session.boardExtract.seq) || 0) + 1,
+      isValidBoard: true,
+      uncertainReads: [],
+      suggestedFilmStock: "",
+    };
+    session.styleTouched = false;
+    draft.boardRoute = "build";
+    draft.extractedScenes = [];
+    draft.boardMoodAesthetic = "";
+    draft.boardQuotes = [];
+    draft.heroMomentText = "";
+    draft.heroMomentId = "";
+    return oldUrl;
+  }
+
   function goTo(step) {
     closePreviewLightbox();
     var prevStep = draft.step;
     if (draft.step === "voice" && step !== "voice" && session.isRecording) {
       stopActiveRecording();
+    }
+    if (prevStep !== step) {
+      stopStepMedia();
     }
     if (draft.step === "checkout" && step !== "checkout") {
       session.checkoutBusy = false;
@@ -1357,6 +1492,11 @@
     }
     render();
     if (step === "preview") runPreviewGeneration();
+    if (step === "film_preview") ensurePreviewVideoTick();
+    if (step !== "film_preview" && session.previewVideoTick) {
+      clearInterval(session.previewVideoTick);
+      session.previewVideoTick = null;
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -1441,7 +1581,11 @@
       goTo("builder");
       return;
     }
-    if (draft.step === "people" && draft.boardRoute === "upload") {
+    if (draft.step === "moment") {
+      goTo(draft.boardRoute === "upload" ? (session.boardPreviewUrl ? "board_preview" : "builder") : "collage");
+      return;
+    }
+    if (draft.step === "people" && draft.boardRoute === "upload" && draft.extractedScenes.length > 0) {
       goTo(session.boardPreviewUrl ? "board_preview" : "builder");
       return;
     }
@@ -1451,7 +1595,7 @@
       return;
     }
     var target = STEPS[idx - 1];
-    if ((target === "collage" || target === "board_preview" || target === "moment") && draft.boardRoute === "upload") {
+    if ((target === "collage" || target === "board_preview") && draft.boardRoute === "upload") {
       target = session.boardPreviewUrl ? "board_preview" : "builder";
     }
     if (target === "board_preview" && draft.boardRoute !== "upload") {
@@ -1489,11 +1633,13 @@
     });
     session.boardFile = null;
     session.boardPreviewUrl = "";
+    session.boardExtract = { status: "idle", seq: (session.boardExtract.seq || 0) + 1, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
     session.selfies = [];
     session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: (session.selfieCheck.seq || 0) + 1 };
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: (session.preview.seq || 0) + 1 };
+    if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
     if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
-    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
+    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1, startedAt: 0 };
     session.guestPhotos = {};
     session.audioFile = null;
     session.audioUrl = "";
@@ -1507,6 +1653,7 @@
     session.showDiscount = false;
     session.discountMsg = "";
     session.checkoutBusy = false;
+    session.styleTouched = false;
     session.upsellBusy = "";
     session.validationErr = "";
     session.orderId = "";
@@ -1656,10 +1803,32 @@
   var STAGE_MAP = {
     q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0,
     builder: 0, collage: 0, board_preview: 0, moment: 0,
-    people: 1, style: 1, ending: 1,
-    voice: 2, poster: 2,
-    email: 3, preview: 3, checkout: 3,
+    people: 1, preview: 1,
+    style: 2, ending: 2, voice: 2, film_preview: 2,
+    poster: 3, email: 3, checkout: 3,
   };
+
+  function renderVideoWatermarkHtml(compact) {
+    var wm = esc(t.preview.filmWmText || "DECRÉTALO · PREVIEW");
+    if (compact) {
+      return '<span class="vm-video-wm vm-video-wm--compact" aria-hidden="true"><span>' + wm + "</span></span>";
+    }
+    return (
+      '<span class="vm-video-wm" aria-hidden="true">' +
+        "<span>" + wm + "</span>" +
+        "<span>" + wm + "</span>" +
+        "<span>" + wm + "</span>" +
+      "</span>"
+    );
+  }
+
+  function getHeroMomentLabel() {
+    if (draft.heroMomentId) {
+      var sc = resolveSceneById(draft.heroMomentId);
+      return sc ? sc[lang] : draft.heroMomentId;
+    }
+    return String(draft.heroMomentText || "").trim();
+  }
 
   function getStyleObjById(id) {
     return t.style.styles.find(function (s) { return s.id === id; }) || t.style.styles[0];
@@ -2164,6 +2333,52 @@
           "</div>"
         ));
       }
+      var be = session.boardExtract || { status: "idle", isValidBoard: true };
+      var hasExtracted = Array.isArray(draft.extractedScenes) && draft.extractedScenes.length > 0;
+      var boardNextTarget = hasExtracted ? "people" : "moment";
+      var boardExtractHtml = "";
+      if (be.status === "loading") {
+        boardExtractHtml =
+          '<div class="vm-selfie-check-box vm-selfie-check-box--checking vm-board-extract-status" role="status" aria-live="polite">' +
+            '<span class="vm-selfie-spinner" aria-hidden="true"></span>' +
+            "<span>" + esc(t.builder.extracting) + "</span>" +
+          "</div>";
+      } else {
+        var notBoardBanner = be.status === "ok" && be.isValidBoard === false
+          ? '<div class="vm-selfie-check-box vm-selfie-check-box--warn vm-board-extract-status" role="status" aria-live="polite">' +
+              "<span>" + esc(t.builder.extractNotBoard) + "</span>" +
+            "</div>"
+          : "";
+        var curHero = String(draft.heroMomentText || "").trim().toLowerCase();
+        var chipsHtml = hasExtracted
+          ? '<div class="vm-board-chips-wrap">' +
+              '<p class="vm-board-chips__title">' + esc(t.builder.extractHeading) + "</p>" +
+              '<p class="vm-board-chips__sub">' + esc(t.builder.extractSub) + "</p>" +
+              '<div class="vm-goal-chips" role="list">' +
+              draft.extractedScenes.map(function (label, ci) {
+                var isStar = curHero && label.toLowerCase() === curHero;
+                return (
+                  '<div class="vm-goal-chip' + (isStar ? " is-centerpiece" : "") + '" role="listitem">' +
+                    '<button type="button" class="vm-goal-chip__main" data-board-star="' + ci + '" aria-pressed="' + (isStar ? "true" : "false") + '">' +
+                      (isStar ? '<span class="vm-goal-chip__star" aria-hidden="true">★</span>' : "") +
+                      "<span>" + esc(label) + "</span>" +
+                      (isStar ? '<span class="vm-goal-chip__badge">' + esc(t.builder.extractCenterpiece) + "</span>" : "") +
+                    "</button>" +
+                    '<button type="button" class="vm-goal-chip__x" data-board-remove="' + ci + '" aria-label="' + esc(t.people.remove + " " + label) + '">' + SVG_X + "</button>" +
+                  "</div>"
+                );
+              }).join("") +
+              "</div>" +
+            "</div>"
+          : "";
+        var addGoalFormHtml = (be.status === "ok" || hasExtracted)
+          ? '<form class="vm-wish-form vm-board-goal-form" id="vm-board-goal-form">' +
+              '<input type="text" id="vm-board-goal-input" class="vm-wish-form__input" maxlength="' + MAX_HERO_MOMENT_LEN + '" placeholder="' + esc(t.builder.extractPlaceholder) + '" aria-label="' + esc(t.builder.extractPlaceholder) + '" autocomplete="off">' +
+              '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.extractAddBtn) + "</span></button>" +
+            "</form>"
+          : "";
+        boardExtractHtml = notBoardBanner + chipsHtml + addGoalFormHtml;
+      }
       return renderStepWrap("vm-step--compact", (
         '<div class="vm-step-head vm-step-head--tight">' +
           '<p class="eyebrow">' + esc(t.builder.boardReadyEyebrow) + "</p>" +
@@ -2182,20 +2397,35 @@
           "</label>" +
           '<button type="button" class="vm-btn-link" data-action="remove-board">' + esc(t.builder.removeBoard) + "</button>" +
         "</div>" +
-        '<div class="vm-actions vm-actions--center" style="max-width:440px;width:100%;margin:0.6rem auto 0">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="people"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+        '<div id="vm-board-extract-slot">' + boardExtractHtml + "</div>" +
+        '<div class="vm-actions vm-actions--center" style="max-width:440px;width:100%;margin:0.8rem auto 0">' +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="' + boardNextTarget + '"><span>' + esc(hasExtracted ? t.builder.extractLooksGood : t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
 
     if (step === "moment") {
-      var list = getSelectedScenes();
+      var isUploadMoment = draft.boardRoute === "upload";
+      var list = isUploadMoment
+        ? FEATURED_SCENES.map(resolveSceneById).filter(Boolean)
+        : getSelectedScenes();
+      var uploadFormHtml = isUploadMoment
+        ? (
+          '<form class="vm-wish-form" id="vm-moment-form" style="max-width:520px;margin:0 auto 0.25rem">' +
+            '<input type="text" id="vm-moment-input" class="vm-wish-form__input" maxlength="' + MAX_HERO_MOMENT_LEN + '" placeholder="' + esc(t.moment.inputPlaceholder) + '" value="' + esc(draft.heroMomentText || "") + '" aria-label="' + esc(t.moment.title) + '" autocomplete="off">' +
+            '<button type="submit" class="vm-wish-form__btn"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          "</form>" +
+          alertHtml +
+          '<div class="vm-or-divider" style="max-width:520px;margin:0.9rem auto"><span>' + esc(t.moment.orLabel) + "</span></div>"
+        )
+        : "";
       return renderStepWrap("", (
         '<div class="vm-step-head">' +
           '<p class="eyebrow">' + esc(t.moment.eyebrow) + "</p>" +
           "<h2>" + esc(t.moment.title) + "</h2>" +
-          "<p>" + esc(t.moment.sub) + "</p>" +
+          "<p>" + esc(isUploadMoment ? t.moment.uploadSub : t.moment.sub) + "</p>" +
         "</div>" +
+        uploadFormHtml +
         '<div class="vm-options vm-options--grid2">' +
         list.map(function (sc) {
           var sel = draft.heroMomentId === sc.id;
@@ -2475,6 +2705,73 @@
       ));
     }
 
+    if (step === "film_preview") {
+      var fv = session.previewVideo || { status: "idle", blobUrl: "", startedAt: 0 };
+      var heroFr = (session.preview && session.preview.status === "ok" && session.preview.frames && session.preview.frames[0])
+        ? session.preview.frames[0]
+        : null;
+      var fvReady = fv.status === "ready" && !!fv.blobUrl;
+      var fvLoading = fv.status === "loading" && !!heroFr;
+      var fvRateLimited = fv.status === "rate_limited";
+      var fvElapsed = fv.startedAt ? Math.max(0, Math.floor((Date.now() - fv.startedAt) / 1000)) : 0;
+      var fvPct = Math.min(92, Math.round(12 + 80 * (1 - Math.exp(-fvElapsed / 32))));
+      var fvStage = fvElapsed < 8
+        ? t.preview.filmStage1
+        : (fvElapsed < 24 ? t.preview.filmStage2 : (fvElapsed < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
+      var fvStyleLabel = getStyleObj().label;
+      var fvTitle = fvReady
+        ? t.preview.filmTitleReady
+        : (fvLoading ? t.preview.filmTitleLoading : t.preview.filmTitleFallback);
+      var fvSub = fvReady
+        ? fmt(t.preview.filmSubReady, { style: fvStyleLabel })
+        : (fvLoading
+            ? fmt(t.preview.filmSubLoading, { style: fvStyleLabel })
+            : (fvRateLimited
+                ? fmt(t.preview.filmSubRateLimited, { style: fvStyleLabel })
+                : fmt(t.preview.filmSubFallback, { style: fvStyleLabel })));
+      var fvMedia = "";
+      if (fvReady) {
+        var posterAttr = heroFr && heroFr.dataUrl ? ' poster="' + esc(heroFr.dataUrl) + '"' : "";
+        fvMedia =
+          '<div class="vm-fvid-card vm-fvid-card--ready">' +
+            '<video id="vm-film-preview-video" src="' + esc(fv.blobUrl) + '"' + posterAttr + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+            renderVideoWatermarkHtml(false) +
+            '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>" +
+          "</div>" +
+          (session.audioUrl
+            ? '<audio id="vm-film-voice-audio" src="' + esc(session.audioUrl) + '" preload="auto"></audio>' +
+              '<div class="vm-fvid-voice-row">' +
+                '<button type="button" class="vm-btn-ghost vm-btn-ghost--pill" data-action="toggle-film-voice" id="vm-film-voice-btn">' + esc(t.preview.filmVoicePlay) + "</button>" +
+              "</div>"
+            : "") +
+          '<p class="vm-preview-vid-note">' + esc(t.preview.videoReadyNote) + "</p>";
+      } else if (fvLoading) {
+        fvMedia =
+          '<div class="vm-fvid-card vm-fvid-card--loading">' +
+            '<img src="' + esc(heroFr.dataUrl) + '" alt="' + esc(heroFr.label || "") + '" draggable="false">' +
+            '<div class="vm-fvid-scrim" role="status" aria-live="polite">' +
+              '<span class="vm-selfie-spinner vm-fvid-spinner" aria-hidden="true"></span>' +
+              '<div class="vm-fvid-bar-track" aria-hidden="true"><span id="vm-fvid-bar" style="width:' + fvPct + '%"></span></div>' +
+              '<p class="vm-fvid-timer" id="vm-fvid-timer"><span class="tabular">' + formatTimer(fvElapsed) + "</span> · " + fvPct + "%</p>" +
+              '<p class="vm-fvid-stage" id="vm-fvid-stage">' + esc(fvStage) + "</p>" +
+            "</div>" +
+          "</div>";
+      } else {
+        fvMedia = renderPosterHtml();
+      }
+      return renderStepWrap("vm-step--narrow vm-step--film-preview", (
+        '<div class="vm-step-head vm-step-head--tight">' +
+          '<p class="eyebrow">' + esc(t.preview.filmEyebrow) + "</p>" +
+          "<h2>" + esc(fvTitle) + "</h2>" +
+          "<p>" + esc(fvSub) + "</p>" +
+        "</div>" +
+        fvMedia +
+        '<div class="vm-actions vm-actions--center" style="max-width:420px;width:100%;margin:1.1rem auto 0">' +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="poster"><span>' + esc(t.preview.filmCta) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+        "</div>"
+      ));
+    }
+
     if (step === "poster") {
       var curTitle = getLocalizedPosterTitle(draft, lang);
       return renderStepWrap("vm-step--narrow", (
@@ -2550,6 +2847,7 @@
                   var isHeroVid = fi === 0 && hasVideo;
                   var mediaHtml = isHeroVid
                     ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+                      renderVideoWatermarkHtml(false) +
                       '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>" +
                       '<span class="vm-expand-cue" aria-hidden="true">' + SVG_EXPAND + "</span>"
                     : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
@@ -2602,7 +2900,7 @@
           : "") +
         '<p class="vm-muted-note" style="text-align:center;margin:0.35rem 0 0.8rem">' + esc(t.preview.note) + "</p>" +
         '<div class="vm-actions vm-actions--center" style="max-width:420px;width:100%;margin:0 auto">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="checkout"><span>' + esc(isReady ? t.preview.cta : t.preview.skipToCheckout) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="style"><span>' + esc(isReady ? t.preview.cta : t.preview.skipToCheckout) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -2633,6 +2931,7 @@
       var coVideoSlotInner = previewFrames.length
         ? (coHasVideo
             ? '<video src="' + esc(coVid.blobUrl) + '" poster="' + esc(previewFrames[0].dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+              renderVideoWatermarkHtml(true) +
               '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
               '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
             : '<img src="' + esc(previewFrames[0].dataUrl) + '" alt="' + esc(previewFrames[0].label || titleText) + '" draggable="false">' +
@@ -3362,17 +3661,29 @@
       showCheckoutStatus(t.checkout.missingBoard);
       return;
     }
+    var missingGuestPhoto = draft.guests.some(function (_g, gi) {
+      return !session.guestPhotos[gi] || !session.guestPhotos[gi].file;
+    });
+    if (missingGuestPhoto) {
+      showCheckoutStatus(t.checkout.missingGuests);
+      return;
+    }
+    if (draft.audioMode !== "music" && !session.audioFile) {
+      showCheckoutStatus(t.checkout.missingAudio);
+      return;
+    }
     if (session.checkoutBusy) return;
     session.checkoutBusy = true;
     showCheckoutStatus(lang === "es" ? "Subiendo tus archivos de forma segura…" : "Uploading your files securely…");
 
     var orderId = generateOrderId();
-    var selectedSceneLabels = draft.selectedScenes.map(function (id) {
-      var sc = resolveSceneById(id);
-      return sc ? sc[lang] : id;
-    });
-    var heroMomentObj = resolveSceneById(draft.heroMomentId);
-    var heroMomentLabel = heroMomentObj ? heroMomentObj[lang] : draft.heroMomentId;
+    var selectedSceneLabels = (draft.boardRoute === "upload" && Array.isArray(draft.extractedScenes) && draft.extractedScenes.length)
+      ? draft.extractedScenes.slice()
+      : draft.selectedScenes.map(function (id) {
+          var sc = resolveSceneById(id);
+          return sc ? sc[lang] : id;
+        });
+    var heroMomentLabel = getHeroMomentLabel();
 
     uploadOrderAssets(orderId).then(function (uploaded) {
       showCheckoutStatus(lang === "es" ? "Creando sesión segura de Stripe…" : "Creating secure Stripe session…");
@@ -3410,6 +3721,9 @@
             selectedScenes: draft.selectedScenes,
             sceneOrder: draft.sceneOrder,
             selectedSceneLabels: selectedSceneLabels,
+            extractedScenes: Array.isArray(draft.extractedScenes) ? draft.extractedScenes : [],
+            boardMoodAesthetic: draft.boardMoodAesthetic || "",
+            boardQuotes: Array.isArray(draft.boardQuotes) ? draft.boardQuotes : [],
             customWishes: (Array.isArray(draft.customWishes) ? draft.customWishes : []).map(function (w) { return w.text; }),
             heroMomentId: draft.heroMomentId,
             heroMomentLabel: heroMomentLabel,
@@ -3663,6 +3977,7 @@
       draft.style || "",
       draft.ending || "",
       draft.heroMomentId || "",
+      draft.heroMomentText || "",
       draft.era || "",
       draft.setting || "",
       sfSig,
@@ -3711,7 +4026,8 @@
         '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
         '<div class="vm-lightbox__media">' +
           (showVideo
-            ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>'
+            ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+              renderVideoWatermarkHtml(false)
             : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(label) + '" draggable="false">') +
         "</div>" +
         '<p class="vm-lightbox__cap">' + esc(cap) + "</p>" +
@@ -3732,8 +4048,32 @@
     var prevSeq = session.preview && session.preview.seq ? session.preview.seq : 0;
     if (session.previewTick) { clearInterval(session.previewTick); session.previewTick = null; }
     session.preview = { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: prevSeq + 1 };
+    if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
     if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
-    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1 };
+    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1, startedAt: 0 };
+  }
+
+  function ensurePreviewVideoTick() {
+    if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
+    if (draft.step !== "film_preview" || !session.previewVideo || session.previewVideo.status !== "loading") return;
+    session.previewVideoTick = window.setInterval(function () {
+      if (draft.step !== "film_preview" || !session.previewVideo || session.previewVideo.status !== "loading") {
+        clearInterval(session.previewVideoTick);
+        session.previewVideoTick = null;
+        return;
+      }
+      var s = Math.max(0, Math.floor((Date.now() - (session.previewVideo.startedAt || Date.now())) / 1000));
+      var pct = Math.min(92, Math.round(12 + 80 * (1 - Math.exp(-s / 32))));
+      var stage = s < 8
+        ? t.preview.filmStage1
+        : (s < 24 ? t.preview.filmStage2 : (s < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
+      var barEl = document.getElementById("vm-fvid-bar");
+      var timerEl = document.getElementById("vm-fvid-timer");
+      var stageEl = document.getElementById("vm-fvid-stage");
+      if (barEl) barEl.style.width = pct + "%";
+      if (timerEl) timerEl.innerHTML = '<span class="tabular">' + formatTimer(s) + "</span> · " + pct + "%";
+      if (stageEl) stageEl.textContent = stage;
+    }, 1000);
   }
 
   function patchCheckoutPreviewVideo() {
@@ -3746,8 +4086,10 @@
     var heroFrame = pv.frames[0];
     slot.classList.toggle("vm-co-video--playing", hasVideo);
     slot.setAttribute("data-preview-kind", hasVideo ? "video" : "still");
+    slot.setAttribute("aria-label", (heroFrame.label || getLocalizedPosterTitle(draft, lang)) + " — " + t.preview.tapToExpand);
     slot.innerHTML = hasVideo
       ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(heroFrame.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+        renderVideoWatermarkHtml(true) +
         '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
         '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
       : '<img src="' + esc(heroFrame.dataUrl) + '" alt="' + esc(heroFrame.label || "") + '" draggable="false">' +
@@ -3759,13 +4101,21 @@
     if (noteEl) noteEl.hidden = !hasVideo;
   }
 
+  function refreshPreviewVideoStep() {
+    if (session.previewVideoTick && (!session.previewVideo || session.previewVideo.status !== "loading")) {
+      clearInterval(session.previewVideoTick);
+      session.previewVideoTick = null;
+    }
+    if (draft.step === "preview" || draft.step === "film_preview") render();
+    else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+  }
+
   function pollPreviewVideo(taskId, key, mySeq, attempt) {
     if (session.previewVideo.seq !== mySeq || attempt > 32) {
       if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
-        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
         trackPostHog("vm_preview_video_failed", { reason: "timeout", lang: lang });
-        if (draft.step === "preview") render();
-        else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+        refreshPreviewVideoStep();
       }
       return;
     }
@@ -3779,10 +4129,9 @@
             return null;
           }
           if (!res.ok) {
-            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
             trackPostHog("vm_preview_video_failed", { reason: "http_error", status: res.status, lang: lang });
-            if (draft.step === "preview") render();
-            else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+            refreshPreviewVideoStep();
             return null;
           }
           return res.blob();
@@ -3790,24 +4139,22 @@
         .then(function (blob) {
           if (!blob || session.previewVideo.seq !== mySeq) return;
           var oldUrl = session.previewVideo.blobUrl;
-          session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq };
+          session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq, startedAt: session.previewVideo.startedAt || 0 };
           trackPostHog(
             "vm_preview_video_ready",
-            { lang: lang, style: (session.preview && session.preview.usedStyle) || draft.style },
+            { lang: lang, style: draft.style },
             "vm_ph_pvid_" + session.previewSessionKey + "_" + key
           );
           if (oldUrl) revokeSoon(oldUrl);
-          if (draft.step === "preview") render();
-          else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+          refreshPreviewVideoStep();
         })
         .catch(function () {
           if (session.previewVideo.seq !== mySeq) return;
           if (attempt < 4) pollPreviewVideo(taskId, key, mySeq, attempt + 1);
           else {
-            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+            session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
             trackPostHog("vm_preview_video_failed", { reason: "network_error", lang: lang });
-            if (draft.step === "preview") render();
-            else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+            refreshPreviewVideoStep();
           }
         });
     }, 3500);
@@ -3816,15 +4163,24 @@
   function startPreviewVideo(heroFrame, key) {
     var cleanEmail = (draft.email || "").trim();
     if (!API_BASE || !heroFrame || !heroFrame.dataUrl || (!cleanEmail && !session.previewSessionKey)) return;
+    if (session.previewVideo.status === "rate_limited") return;
     if (session.previewVideo.key === key && (session.previewVideo.status === "loading" || session.previewVideo.status === "ready")) return;
     var mySeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
-    session.previewVideo = { status: "idle", key: key, taskId: "", blobUrl: "", seq: mySeq };
+    var startedAt = Date.now();
+    session.previewVideo = { status: "loading", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: startedAt };
+    ensurePreviewVideoTick();
+    trackPostHog("vm_preview_video_started", {
+      lang: lang,
+      style: draft.style,
+      has_voice: !!session.audioUrl,
+      board_route: draft.boardRoute || "",
+    });
 
     var videoPayload = {
       sessionKey: session.previewSessionKey,
       heroImage: heroFrame.dataUrl,
-      style: (session.preview && session.preview.usedStyle) || draft.style,
-      heroMomentLabel: heroFrame.label || "",
+      style: draft.style || (session.preview && session.preview.usedStyle) || "sun-bleached-16mm",
+      heroMomentLabel: getHeroMomentLabel() || heroFrame.label || "",
     };
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) videoPayload.email = cleanEmail;
 
@@ -3839,25 +4195,51 @@
       .then(function (result) {
         if (session.previewVideo.seq !== mySeq) return;
         if (result.ok && result.data && result.data.status === "skipped") {
-          session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+          session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
+          refreshPreviewVideoStep();
+          return;
+        }
+        if (result.status === 429) {
+          session.previewVideo = { status: "rate_limited", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
+          trackPostHog("vm_preview_video_failed", { reason: "rate_limited", status: 429, lang: lang });
+          refreshPreviewVideoStep();
           return;
         }
         if (!result.ok || !result.data || result.data.status !== "submitted" || !result.data.taskId) {
-          session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+          session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
           trackPostHog("vm_preview_video_failed", { reason: "submit_failed", status: result.status, lang: lang });
+          refreshPreviewVideoStep();
           return;
         }
         session.previewVideo.status = "loading";
         session.previewVideo.taskId = result.data.taskId;
-        if (draft.step === "preview") render();
-        else if (draft.step === "checkout") patchCheckoutPreviewVideo();
+        refreshPreviewVideoStep();
+        ensurePreviewVideoTick();
         pollPreviewVideo(result.data.taskId, key, mySeq, 0);
       })
       .catch(function () {
         if (session.previewVideo.seq !== mySeq) return;
-        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq };
+        session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
         trackPostHog("vm_preview_video_failed", { reason: "network_error", lang: lang });
+        refreshPreviewVideoStep();
       });
+  }
+
+  function launchFilmPreview() {
+    var heroFrame = (session.preview && session.preview.status === "ok" && session.preview.frames && session.preview.frames[0])
+      ? session.preview.frames[0]
+      : null;
+    if (heroFrame) {
+      var vidKey = [
+        lang,
+        draft.style || "",
+        draft.ending || "",
+        getHeroMomentLabel(),
+        heroFrame.label || "",
+      ].join("|");
+      startPreviewVideo(heroFrame, vidKey);
+    }
+    goTo("film_preview");
   }
 
   function runPreviewGeneration() {
@@ -3897,13 +4279,12 @@
     var sfFile = session.selfies[0].file;
     var isUploadBoard = draft.boardRoute === "upload";
     var selectedSceneLabels = isUploadBoard
-      ? []
+      ? (Array.isArray(draft.extractedScenes) ? draft.extractedScenes.slice() : [])
       : draft.selectedScenes.map(function (id) {
           var sc = resolveSceneById(id);
           return sc ? sc[lang] : id;
         });
-    var heroMomentObj = isUploadBoard ? null : resolveSceneById(draft.heroMomentId);
-    var heroMomentLabel = isUploadBoard ? "" : (heroMomentObj ? heroMomentObj[lang] : draft.heroMomentId);
+    var heroMomentLabel = getHeroMomentLabel();
 
     downscaleSelfieDataUrl(sfFile, 640, 0.82)
       .then(function (dataUrl) {
@@ -3992,7 +4373,6 @@
           "vm_ph_vc_" + session.previewSessionKey
         );
         if (draft.step === "preview" || draft.step === "checkout") render();
-        if (result.data.frames[0]) startPreviewVideo(result.data.frames[0], key);
       })
       .catch(function () {
         if (session.preview.seq !== nextSeq) return;
@@ -4068,6 +4448,112 @@
     });
   }
 
+  function runBoardExtraction(file) {
+    var nextSeq = ((session.boardExtract && session.boardExtract.seq) || 0) + 1;
+    if (!API_BASE || !file) {
+      session.boardExtract = { status: "idle", seq: nextSeq, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
+      return;
+    }
+    var startedAt = Date.now();
+    session.boardExtract = { status: "loading", seq: nextSeq, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
+    if (draft.step === "board_preview") render();
+
+    downscaleSelfieDataUrl(file, 1024, 0.84)
+      .then(function (dataUrl) {
+        if (session.boardExtract.seq !== nextSeq) return null;
+        if (!dataUrl) {
+          trackPostHog("vm_board_extracted", {
+            status: "downscale_failed",
+            duration_ms: Date.now() - startedAt,
+            theme_count: 0,
+            is_valid_board: true,
+            lang: lang,
+          });
+          session.boardExtract = { status: "skipped", seq: nextSeq, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
+          if (draft.step === "board_preview") render();
+          return null;
+        }
+        return fetch(API_BASE + "/api/vision-movie/board/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: dataUrl, lang: lang }),
+        }).then(function (res) {
+          return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+        });
+      })
+      .then(function (result) {
+        if (!result || session.boardExtract.seq !== nextSeq) return;
+        if (!result.ok || !result.data || result.data.status !== "ok") {
+          trackPostHog("vm_board_extracted", {
+            status: result.status === 429 ? "rate_limited" : "api_error",
+            duration_ms: Date.now() - startedAt,
+            theme_count: 0,
+            is_valid_board: true,
+            lang: lang,
+          });
+          session.boardExtract = { status: "skipped", seq: nextSeq, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
+          if (draft.step === "board_preview") render();
+          return;
+        }
+        var d = result.data;
+        if (draft.boardRoute !== "upload") return;
+        var isValidBoard = d.isValidBoard !== false;
+        var themes = isValidBoard && Array.isArray(d.themes)
+          ? d.themes.map(function (th) { return String(th && th.label || "").trim().slice(0, MAX_HERO_MOMENT_LEN); }).filter(Boolean).slice(0, 20)
+          : [];
+        draft.extractedScenes = themes;
+        draft.boardMoodAesthetic = String(d.moodAesthetic || "").trim().slice(0, 180);
+        draft.boardQuotes = Array.isArray(d.quotes) ? d.quotes.slice(0, 8) : [];
+        var hasUserHero = !!((draft.heroMomentText || "").trim() || draft.heroMomentId);
+        if (isValidBoard && !hasUserHero) {
+          if (d.centerpieceSuggestion) {
+            draft.heroMomentText = String(d.centerpieceSuggestion).trim().slice(0, MAX_HERO_MOMENT_LEN);
+            draft.heroMomentId = "";
+          } else if (themes.length) {
+            draft.heroMomentText = themes[0].slice(0, MAX_HERO_MOMENT_LEN);
+            draft.heroMomentId = "";
+          }
+        }
+        if (
+          isValidBoard &&
+          draft.step === "board_preview" &&
+          !session.styleTouched &&
+          d.suggestedFilmStock &&
+          t.style.styles.some(function (s) { return s.id === d.suggestedFilmStock; })
+        ) {
+          draft.style = d.suggestedFilmStock;
+        }
+        saveDraft(draft);
+        session.boardExtract = {
+          status: "ok",
+          seq: nextSeq,
+          isValidBoard: isValidBoard,
+          uncertainReads: Array.isArray(d.uncertainReads) ? d.uncertainReads : [],
+          suggestedFilmStock: d.suggestedFilmStock || "",
+        };
+        trackPostHog("vm_board_extracted", {
+          status: "ok",
+          duration_ms: Date.now() - startedAt,
+          theme_count: themes.length,
+          is_valid_board: isValidBoard,
+          lang: lang,
+        });
+        if (draft.step === "board_preview") render();
+      })
+      .catch(function () {
+        if (session.boardExtract.seq !== nextSeq) return;
+        trackPostHog("vm_board_extracted", {
+          status: "network_error",
+          duration_ms: Date.now() - startedAt,
+          theme_count: 0,
+          is_valid_board: true,
+          lang: lang,
+        });
+        session.boardExtract = { status: "skipped", seq: nextSeq, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" };
+        if (draft.step === "board_preview") render();
+      });
+  }
+
   function runSelfieValidation() {
     var nextSeq = (session.selfieCheck && session.selfieCheck.seq ? session.selfieCheck.seq : 0) + 1;
     if (!API_BASE || !session.selfies.length) {
@@ -4078,6 +4564,7 @@
     session.selfieCheck = { status: "checking", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
     updateSelfieCheckUI();
     var snapshot = session.selfies.slice(0, 3);
+    var validateStartedAt = Date.now();
     Promise.all(snapshot.map(function (sf) { return downscaleSelfieDataUrl(sf.file); }))
       .then(function (urls) {
         if (session.selfieCheck.seq !== nextSeq) return null;
@@ -4090,6 +4577,12 @@
           }
         });
         if (!images.length) {
+          trackPostHog("vm_selfie_validated", {
+            status: "no_image",
+            duration_ms: Date.now() - validateStartedAt,
+            warning_count: 0,
+            lang: lang,
+          });
           session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
           updateSelfieCheckUI();
           return null;
@@ -4100,12 +4593,19 @@
           body: JSON.stringify({ lang: lang, images: images }),
         })
           .then(function (res) {
-            return res.json().then(function (data) { return { ok: res.ok, data: data, sentIndices: sentIndices }; });
+            return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data, sentIndices: sentIndices }; });
           });
       })
       .then(function (result) {
         if (!result || session.selfieCheck.seq !== nextSeq) return;
         if (!result.ok || !result.data || result.data.status !== "ok") {
+          trackPostHog("vm_selfie_validated", {
+            status: "api_error",
+            http_status: result.status || 0,
+            duration_ms: Date.now() - validateStartedAt,
+            warning_count: 0,
+            lang: lang,
+          });
           session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
           updateSelfieCheckUI();
           return;
@@ -4135,6 +4635,12 @@
         mappedPhotos.forEach(function (mp) {
           mp.warnings.forEach(function (w) { allWarnings.push(w); });
         });
+        trackPostHog("vm_selfie_validated", {
+          status: "ok",
+          duration_ms: Date.now() - validateStartedAt,
+          warning_count: allWarnings.length,
+          lang: lang,
+        });
         session.selfieCheck = {
           status: "ok",
           provider: result.data.provider || "",
@@ -4147,12 +4653,88 @@
       })
       .catch(function () {
         if (session.selfieCheck.seq !== nextSeq) return;
+        trackPostHog("vm_selfie_validated", {
+          status: "network_error",
+          duration_ms: Date.now() - validateStartedAt,
+          warning_count: 0,
+          lang: lang,
+        });
         session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: nextSeq };
         updateSelfieCheckUI();
       });
   }
 
   function bindStepInputs() {
+    var boardGoalForm = document.getElementById("vm-board-goal-form");
+    if (boardGoalForm) {
+      boardGoalForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var gi = document.getElementById("vm-board-goal-input");
+        if (!gi) return;
+        var cleaned = String(gi.value || "").replace(/\s+/g, " ").trim().slice(0, MAX_HERO_MOMENT_LEN);
+        if (!cleaned) return;
+        if (!Array.isArray(draft.extractedScenes)) draft.extractedScenes = [];
+        var existingMatch = draft.extractedScenes.find(function (s) { return s.toLowerCase() === cleaned.toLowerCase(); });
+        if (existingMatch) {
+          draft.heroMomentText = existingMatch.slice(0, MAX_HERO_MOMENT_LEN);
+          draft.heroMomentId = "";
+          session.validationErr = "";
+          trackPostHog("vm_board_chip_toggled", { action: "star", lang: lang });
+          saveDraft(draft);
+          render();
+          return;
+        }
+        if (draft.extractedScenes.length >= 20) {
+          session.validationErr = t.builder.extractMaxHint;
+          render();
+          return;
+        }
+        draft.extractedScenes.push(cleaned);
+        if (!(draft.heroMomentText || "").trim() || draft.extractedScenes.length === 1) {
+          draft.heroMomentText = cleaned.slice(0, MAX_HERO_MOMENT_LEN);
+          draft.heroMomentId = "";
+        }
+        session.validationErr = "";
+        trackPostHog("vm_board_chip_toggled", { action: "add", lang: lang });
+        saveDraft(draft);
+        render();
+      });
+    }
+
+    var momentForm = document.getElementById("vm-moment-form");
+    var momentInput = document.getElementById("vm-moment-input");
+    if (momentInput) {
+      momentInput.addEventListener("input", function () {
+        draft.heroMomentText = String(momentInput.value || "").slice(0, MAX_HERO_MOMENT_LEN);
+        if (draft.heroMomentText.trim()) draft.heroMomentId = "";
+        saveDraft(draft);
+      });
+    }
+    if (momentForm) {
+      momentForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var cleaned = String(momentInput ? momentInput.value : draft.heroMomentText || "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, MAX_HERO_MOMENT_LEN);
+        if (!cleaned) {
+          session.validationErr = t.moment.errEmpty;
+          render();
+          return;
+        }
+        draft.heroMomentText = cleaned;
+        draft.heroMomentId = "";
+        trackPostHog("vm_moment_selected", {
+          moment_id: "upload_custom",
+          is_custom: true,
+          text_len: cleaned.length,
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
+        goTo("people");
+      });
+    }
+
     var searchInput = document.getElementById("vm-scene-search");
     if (searchInput) {
       searchInput.addEventListener("input", function () {
@@ -4185,7 +4767,7 @@
           ? filtered.map(renderSceneTile).join("")
           : '<div class="vm-scene-empty">' +
               "<p>" + esc(fmt(t.builder.noResults, { q: session.sceneQuery.trim() })) + "</p>" +
-              '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, 60) })) + "</span></button>" +
+              '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, MAX_WISH_LEN) })) + "</span></button>" +
             "</div>";
         if (moreWrap) {
           moreWrap.innerHTML = (!qNorm && session.activeCategory === "All" && filtered.length < matched.length)
@@ -4216,15 +4798,12 @@
     var boardPolaroidImg = document.getElementById("vm-board-polaroid-img");
     if (boardPolaroidImg) {
       boardPolaroidImg.addEventListener("error", function () {
-        var badUrl = session.boardPreviewUrl;
+        var badUrl = clearUploadBoardState();
         trackPostHog("vm_board_upload_rejected", {
           reason: "decode_error",
           step: draft.step,
           lang: lang,
         });
-        session.boardFile = null;
-        session.boardPreviewUrl = "";
-        draft.boardRoute = "build";
         session.validationErr = t.builder.badBoardFile;
         goTo("builder");
         revokeSoon(badUrl);
@@ -4250,21 +4829,28 @@
         var oldBoardUrl = session.boardPreviewUrl;
         var fromStep = draft.step;
         session.validationErr = "";
+        session.styleTouched = false;
         session.boardFile = f;
         session.boardPreviewUrl = setPreviewUrl(f);
         draft.boardRoute = "upload";
+        draft.extractedScenes = [];
+        draft.boardMoodAesthetic = "";
+        draft.boardQuotes = [];
+        draft.heroMomentText = "";
+        draft.heroMomentId = "";
         trackPostHog("vm_board_uploaded", {
           mime_type: String(f.type || "").split(";")[0].trim().toLowerCase() || "unknown",
           size_kb: Math.round((f.size || 0) / 1024),
           from_step: fromStep,
           lang: lang,
         });
-        if (draft.step === "collage" || draft.step === "builder" || draft.step === "board_preview") {
+        if (draft.step === "q9" || draft.step === "collage" || draft.step === "builder" || draft.step === "board_preview") {
           goTo("board_preview");
         } else {
           saveDraft(draft);
           render();
         }
+        runBoardExtraction(f);
         revokeSoon(oldBoardUrl);
       });
     }
@@ -4524,6 +5110,38 @@
       return;
     }
 
+    var boardStarIdx = btn.getAttribute("data-board-star");
+    if (boardStarIdx != null) {
+      var bsi = parseInt(boardStarIdx, 10);
+      var starLabel = draft.extractedScenes && draft.extractedScenes[bsi];
+      if (starLabel) {
+        draft.heroMomentText = String(starLabel).slice(0, MAX_HERO_MOMENT_LEN);
+        draft.heroMomentId = "";
+        session.validationErr = "";
+        trackPostHog("vm_board_chip_toggled", { action: "star", lang: lang });
+        saveDraft(draft);
+        render();
+      }
+      return;
+    }
+
+    var boardRemIdx = btn.getAttribute("data-board-remove");
+    if (boardRemIdx != null) {
+      var bri = parseInt(boardRemIdx, 10);
+      if (Array.isArray(draft.extractedScenes) && bri >= 0 && bri < draft.extractedScenes.length) {
+        var removedLabel = draft.extractedScenes[bri];
+        draft.extractedScenes.splice(bri, 1);
+        if (String(draft.heroMomentText || "").trim().toLowerCase() === String(removedLabel || "").toLowerCase()) {
+          draft.heroMomentText = draft.extractedScenes.length ? String(draft.extractedScenes[0]).slice(0, MAX_HERO_MOMENT_LEN) : "";
+        }
+        session.validationErr = "";
+        trackPostHog("vm_board_chip_toggled", { action: "remove", lang: lang });
+        saveDraft(draft);
+        render();
+      }
+      return;
+    }
+
     var sceneId = btn.getAttribute("data-scene");
     if (sceneId) {
       var si = draft.selectedScenes.indexOf(sceneId);
@@ -4560,6 +5178,7 @@
     var momentId = btn.getAttribute("data-moment");
     if (momentId) {
       draft.heroMomentId = momentId;
+      draft.heroMomentText = "";
       trackPostHog("vm_moment_selected", {
         moment_id: momentId,
         is_custom: momentId.indexOf("custom_") === 0,
@@ -4616,6 +5235,7 @@
     var styleId = btn.getAttribute("data-style");
     if (styleId) {
       draft.style = styleId;
+      session.styleTouched = true;
       trackPostHog("vm_style_selected", {
         style_id: styleId,
         board_route: draft.boardRoute || "",
@@ -4696,10 +5316,7 @@
       goTo("collage");
     }
     else if (action === "route-build") {
-      var prevBoardUrl = session.boardPreviewUrl;
-      session.boardFile = null;
-      session.boardPreviewUrl = "";
-      draft.boardRoute = "build";
+      var prevBoardUrl = clearUploadBoardState();
       goTo("builder");
       revokeSoon(prevBoardUrl);
     } else if (action === "clear-search") {
@@ -4708,14 +5325,11 @@
       var si = document.getElementById("vm-scene-search");
       if (si) si.focus();
     } else if (action === "remove-board") {
-      var oldBu = session.boardPreviewUrl;
       trackPostHog("vm_board_removed", {
         from_step: draft.step,
         lang: lang,
       });
-      session.boardFile = null;
-      session.boardPreviewUrl = "";
-      draft.boardRoute = "build";
+      var oldBu = clearUploadBoardState();
       goTo("builder");
       revokeSoon(oldBu);
     } else if (action === "add-wish-from-search") {
@@ -4766,7 +5380,7 @@
         render();
         return;
       }
-      goTo("poster");
+      launchFilmPreview();
     } else if (action === "submit-people") {
       if (!session.selfies.length) {
         trackPostHog("vm_people_blocked", {
@@ -4801,7 +5415,7 @@
         render();
         return;
       }
-      goTo("style");
+      goTo("preview");
     } else if (action === "regenerate-preview") {
       invalidatePreview();
       runPreviewGeneration();
@@ -4829,9 +5443,38 @@
       session.recSeconds = 0;
       render();
       revokeSoon(prevAudioUrl);
+    } else if (action === "toggle-film-voice") {
+      var fvAud = document.getElementById("vm-film-voice-audio");
+      var fvVid = document.getElementById("vm-film-preview-video");
+      var fvBtn = document.getElementById("vm-film-voice-btn");
+      if (fvAud) {
+        if (fvAud.paused) {
+          try { fvAud.currentTime = 0; } catch (_e) { /* ignore */ }
+          if (fvVid) { try { fvVid.currentTime = 0; fvVid.play(); } catch (_e) { /* ignore */ } }
+          fvAud.onended = function () {
+            if (fvBtn) fvBtn.textContent = t.preview.filmVoicePlay;
+          };
+          fvAud.onpause = function () {
+            if (fvBtn) fvBtn.textContent = t.preview.filmVoicePlay;
+          };
+          var vp = fvAud.play();
+          if (vp && typeof vp.then === "function") {
+            vp.then(function () {
+              if (fvBtn && !fvAud.paused) fvBtn.textContent = t.preview.filmVoiceStop;
+            }).catch(function () {
+              if (fvBtn) fvBtn.textContent = t.preview.filmVoicePlay;
+            });
+          } else if (fvBtn && !fvAud.paused) {
+            fvBtn.textContent = t.preview.filmVoiceStop;
+          }
+        } else {
+          fvAud.pause();
+          if (fvBtn) fvBtn.textContent = t.preview.filmVoicePlay;
+        }
+      }
     } else if (action === "skip-voice") {
       draft.audioMode = "music";
-      goTo("poster");
+      launchFilmPreview();
     } else if (action === "submit-email") {
       var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((draft.email || "").trim());
       if (!emailOk) {
@@ -4840,7 +5483,7 @@
         return;
       }
       draft.email = draft.email.trim();
-      goTo("preview");
+      goTo("checkout");
     } else if (action === "start-checkout") {
       startCheckoutFlow();
     }

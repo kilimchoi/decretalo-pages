@@ -851,14 +851,18 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     "vm_board_uploaded",
     "vm_board_upload_rejected",
     "vm_board_removed",
+    "vm_board_extracted",
+    "vm_board_chip_toggled",
     "vm_moment_selected",
     "vm_selfie_uploaded",
+    "vm_selfie_validated",
     "vm_selfie_removed",
     "vm_guest_photo_uploaded",
     "vm_consent_toggled",
     "vm_people_blocked",
     "vm_style_selected",
     "vm_ending_selected",
+    "vm_preview_video_started",
     "vm_reset_clicked",
   ]) {
     assert.match(vmScript, new RegExp(`trackPostHog\\(\\s*"${ev}"`));
@@ -887,13 +891,29 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /uploadOwn:\s*"Subir mi propio board"/);
   assert.match(vmScript, /data-action="submit-voice"/);
   assert.match(vmScript, /!session\.audioUrl && draft\.audioMode !== "music"/);
+  assert.match(vmScript, /function getHeroMomentLabel\(/);
+  assert.match(vmScript, /function runBoardExtraction\(/);
+  assert.match(vmScript, /function renderVideoWatermarkHtml\(/);
+  assert.match(vmScript, /function launchFilmPreview\(/);
+  assert.match(vmScript, /function clearUploadBoardState\(/);
+  assert.match(vmScript, /function stopStepMedia\(/);
+  assert.match(vmScript, /var MAX_HERO_MOMENT_LEN = 64;/);
+  assert.match(vmScript, /var VALID_STEPS = \{/);
+  assert.match(vmScript, /result\.status === 429/);
+  assert.match(vmScript, /filmSubRateLimited:/);
+  assert.match(vmScript, /extractMaxHint:/);
+  assert.match(vmScript, /id="vm-moment-form"/);
+  assert.match(vmScript, /id="vm-board-goal-form"/);
+  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "preview",\s*"style", "ending", "voice", "film_preview", "poster", "email", "checkout", "upsells"/);
+  const vmCss = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.css"), "utf8");
+  assert.doesNotMatch(vmCss, /--vm-ink-muted/, "vision-movie.css must use --vm-muted (not undefined --vm-ink-muted)");
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v14/
+    /vision-movie\.js\?v=20261224v16/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v14/
+    /vision-movie\.js\?v=20261224v16/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
@@ -905,6 +925,25 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(quizStartRun.rootHtml, /0 picks · 6 min/);
   assert.match(quizStartRun.rootHtml, /data-target="collage" disabled>/);
   assert.doesNotMatch(quizStartRun.rootHtml, /data-action="clear-scenes"/);
+
+  // 8. Upload-board moment step asks "What is your centerpiece moment?" with custom input + 6 preset picks
+  const uploadMomentRun = await runReturnScenario({
+    search: "",
+    statusPayload: {},
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "moment",
+        boardRoute: "upload",
+        selectedScenes: [],
+        sceneOrder: [],
+      }),
+    },
+  });
+  assert.match(uploadMomentRun.rootHtml, /What is your centerpiece moment\?/);
+  assert.match(uploadMomentRun.rootHtml, /id="vm-moment-form"/);
+  assert.match(uploadMomentRun.rootHtml, /id="vm-moment-input"/);
+  const uploadMomentCards = uploadMomentRun.rootHtml.match(/data-moment="/g) || [];
+  assert.equal(uploadMomentCards.length, 6);
   assert.deepEqual(JSON.parse(JSON.stringify(quizStartRun.phCalls)), [
     [
       "vm_step_viewed",
