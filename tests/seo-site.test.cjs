@@ -948,15 +948,39 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     /Muse Video 2/i,
     "User-facing copy must not mention Muse Video 2"
   );
+  assert.match(
+    vmScript,
+    /be\.status === "loading" \? ' disabled aria-disabled="true"' : ""/
+  );
+  assert.match(
+    vmScript,
+    /session\.selfieCheck\.status === "checking"/
+  );
+  assert.match(
+    vmScript,
+    /fetchWithTimeout\(API_BASE \+ "\/api\/vision-movie\/board\/extract"/
+  );
+  assert.match(
+    vmScript,
+    /fetchWithTimeout\(API_BASE \+ "\/api\/vision-movie\/selfies\/validate"/
+  );
   const vmCss = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.css"), "utf8");
   assert.doesNotMatch(vmCss, /--vm-ink-muted/, "vision-movie.css must use --vm-muted (not undefined --vm-ink-muted)");
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v18/
+    /vision-movie\.css\?v=20261224v10/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v18/
+    /vision-movie\.css\?v=20261224v10/
+  );
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /vision-movie\.js\?v=20261224v19/
+  );
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
+    /vision-movie\.js\?v=20261224v19/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections

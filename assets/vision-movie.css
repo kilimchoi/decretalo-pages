@@ -6308,3 +6308,40 @@ body[data-vm-mode="studio"] .vm-sticky-cta {
   font-size: 0.84rem;
   color: var(--vm-muted);
 }
+
+@media (max-width: 360px) {
+  .vm-style-pick {
+    min-height: 148px;
+    padding-top: 2.1rem;
+  }
+  .vm-style-card__tag {
+    top: 0.42rem;
+    left: 0.42rem;
+    font-size: 0.54rem;
+    padding: 0.14rem 0.4rem;
+    letter-spacing: 0.06em;
+  }
+  .vm-style-pick__check {
+    top: 0.42rem;
+    right: 0.42rem;
+    width: 20px;
+    height: 20px;
+  }
+  .vm-style-pick__body {
+    padding: 0.5rem 0.54rem 0.58rem;
+  }
+  .vm-style-pick__body strong {
+    font-size: 0.96rem;
+    line-height: 1.1;
+  }
+  .vm-style-pick__body span {
+    white-space: normal;
+    text-overflow: clip;
+    font-size: 0.67rem;
+    line-height: 1.22;
+  }
+  .vm-trait-btn {
+    padding: 0.42rem 0.28rem;
+    font-size: 0.69rem;
+  }
+}

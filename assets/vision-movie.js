@@ -2112,6 +2112,11 @@
 
   function getHeroImageUrl() {
     var styleObj = getStyleObj();
+    var pv = session.preview;
+    if (pv && pv.status === "ok" && Array.isArray(pv.frames) && pv.frames.length) {
+      var heroFr = pv.frames.find(function (f) { return f && f.slot === "hero" && f.dataUrl; }) || pv.frames[0];
+      if (heroFr && heroFr.dataUrl) return { url: heroFr.dataUrl, fallback: false };
+    }
     if (session.selfies[0] && session.selfies[0].url) return { url: session.selfies[0].url, fallback: false };
     if (session.boardPreviewUrl) return { url: session.boardPreviewUrl, fallback: false };
     return { url: styleObj ? styleObj.img : "", fallback: true };
@@ -2576,7 +2581,7 @@
         "</div>" +
         '<div id="vm-board-extract-slot">' + boardExtractHtml + "</div>" +
         '<div class="vm-actions vm-actions--center" style="max-width:440px;width:100%;margin:0.8rem auto 0">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="' + boardNextTarget + '"><span>' + esc(hasExtracted ? t.builder.extractLooksGood : t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="' + boardNextTarget + '"' + (be.status === "loading" ? ' disabled aria-disabled="true"' : "") + "><span>" + esc(be.status === "loading" ? t.builder.extracting : (hasExtracted ? t.builder.extractLooksGood : t.continue)) + "</span>" + (be.status === "loading" ? "" : SVG_ARROW_RIGHT) + "</button>" +
         "</div>"
       ));
     }
@@ -2630,10 +2635,12 @@
         return !!(session.guestPhotos[gi] && session.guestPhotos[gi].file);
       });
       var hasSelfie = session.selfies.length > 0;
-      var readyPeople = isDeferred || (hasSelfie && draft.consent18 && allGuestsHavePhotos);
+      var selfieChecking = !isDeferred && hasSelfie && !!(session.selfieCheck && session.selfieCheck.status === "checking");
+      var readyPeople = isDeferred || (hasSelfie && draft.consent18 && allGuestsHavePhotos && !selfieChecking);
       var pendingHint = "";
       if (!isDeferred) {
-        if (!hasSelfie && !draft.consent18) pendingHint = t.people.hintBoth;
+        if (selfieChecking) pendingHint = t.people.checking;
+        else if (!hasSelfie && !draft.consent18) pendingHint = t.people.hintBoth;
         else if (!hasSelfie) pendingHint = t.people.hintSelfie;
         else if (!allGuestsHavePhotos) pendingHint = t.people.hintGuest;
         else if (!draft.consent18) pendingHint = t.people.hintConsent;
@@ -2802,8 +2809,8 @@
               '<span class="vm-check__box" aria-hidden="true">' + SVG_CHECK + "</span>" +
               "<span>" + esc(t.people.consent) + "</span>" +
             "</label>") +
-        (pendingHint ? '<p class="vm-pending-hint">' + esc(pendingHint) + "</p>" : "") +
-        '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (readyPeople ? "" : " is-pending") + '" data-action="submit-people" aria-disabled="' + (!readyPeople) + '"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>"
+        '<p class="vm-pending-hint" id="vm-people-hint"' + (pendingHint ? "" : " hidden") + ">" + esc(pendingHint) + "</p>" +
+        '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (readyPeople ? "" : " is-pending") + '" data-action="submit-people"' + (selfieChecking ? " disabled" : "") + ' aria-disabled="' + (!readyPeople) + '"><span>' + esc(selfieChecking ? t.people.checking : t.continue) + "</span>" + (selfieChecking ? "" : SVG_ARROW_RIGHT) + "</button>"
       ));
     }
 
@@ -4794,6 +4801,33 @@
   function updateSelfieCheckUI() {
     var slot = document.getElementById("vm-selfie-check-slot");
     if (slot) slot.innerHTML = renderSelfieCheckHtml();
+    if (draft.step === "people") {
+      var isDef = draft.selfieDeferred === true;
+      var hasS = session.selfies.length > 0;
+      var checking = !isDef && hasS && !!(session.selfieCheck && session.selfieCheck.status === "checking");
+      var allGP = draft.guests.every(function (_g, gi) { return !!(session.guestPhotos[gi] && session.guestPhotos[gi].file); });
+      var readyP = isDef || (hasS && draft.consent18 && allGP && !checking);
+      var pHint = "";
+      if (!isDef) {
+        if (checking) pHint = t.people.checking;
+        else if (!hasS && !draft.consent18) pHint = t.people.hintBoth;
+        else if (!hasS) pHint = t.people.hintSelfie;
+        else if (!allGP) pHint = t.people.hintGuest;
+        else if (!draft.consent18) pHint = t.people.hintConsent;
+      }
+      var hintEl = document.getElementById("vm-people-hint");
+      if (hintEl) {
+        hintEl.textContent = pHint;
+        hintEl.hidden = !pHint;
+      }
+      var subBtn = document.querySelector && document.querySelector('[data-action="submit-people"]');
+      if (subBtn) {
+        subBtn.disabled = checking;
+        subBtn.setAttribute("aria-disabled", String(!readyP));
+        if (subBtn.classList && subBtn.classList.toggle) subBtn.classList.toggle("is-pending", !readyP);
+        subBtn.innerHTML = "<span>" + esc(checking ? t.people.checking : t.continue) + "</span>" + (checking ? "" : SVG_ARROW_RIGHT);
+      }
+    }
     var thumbsWrap = document.getElementById("vm-selfie-thumbs");
     if (!thumbsWrap) return;
     thumbsWrap.querySelectorAll(".vm-thumb-wrap[data-selfie-idx]").forEach(function (el) {
@@ -4834,11 +4868,11 @@
           if (draft.step === "board_preview") render();
           return null;
         }
-        return fetch(API_BASE + "/api/vision-movie/board/extract", {
+        return fetchWithTimeout(API_BASE + "/api/vision-movie/board/extract", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ image: dataUrl, lang: lang }),
-        }).then(function (res) {
+        }, 20000).then(function (res) {
           return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
         });
       })
@@ -4951,11 +4985,11 @@
           updateSelfieCheckUI();
           return null;
         }
-        return fetch(API_BASE + "/api/vision-movie/selfies/validate", {
+        return fetchWithTimeout(API_BASE + "/api/vision-movie/selfies/validate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lang: lang, images: images }),
-        })
+        }, 15000)
           .then(function (res) {
             return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data, sentIndices: sentIndices }; });
           });
@@ -5787,6 +5821,10 @@
     } else if (action === "submit-people") {
       if (draft.selfieDeferred === true) {
         goTo("style");
+        return;
+      }
+      if (session.selfies.length > 0 && session.selfieCheck && session.selfieCheck.status === "checking") {
+        render();
         return;
       }
       if (!session.selfies.length) {
