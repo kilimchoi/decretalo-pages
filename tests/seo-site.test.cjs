@@ -898,6 +898,12 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /function clearUploadBoardState\(/);
   assert.match(vmScript, /function stopStepMedia\(/);
   assert.match(vmScript, /function syncBoardSampleEdits\(/);
+  assert.match(vmScript, /function loadUploadContext\(/);
+  assert.match(vmScript, /function submitDeferredPhotos\(/);
+  assert.match(vmScript, /action === "skip-selfie"/);
+  assert.match(vmScript, /action === "unskip-selfie"/);
+  assert.match(vmScript, /trackPostHog\("vm_selfie_skipped_for_traits"/);
+  assert.match(vmScript, /trackPostHog\("vm_deferred_photos_uploaded"/);
   assert.match(vmScript, /var MAX_HERO_MOMENT_LEN = 64;/);
   assert.doesNotMatch(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
