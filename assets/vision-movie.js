@@ -2107,7 +2107,12 @@
     if (!fbc) {
       try {
         var fbclid = new URLSearchParams(window.location.search || "").get("fbclid");
-        if (fbclid) fbc = "fb.1." + Date.now() + "." + fbclid;
+        if (fbclid) {
+          fbc = "fb.1." + Date.now() + "." + fbclid;
+          try { window.sessionStorage.setItem("vm_fbc", fbc); } catch (_se) { /* ignore */ }
+        } else {
+          try { fbc = window.sessionStorage.getItem("vm_fbc") || ""; } catch (_se2) { /* ignore */ }
+        }
       } catch (_e) { /* ignore */ }
     }
     var out = {};
@@ -4817,9 +4822,11 @@
           selfie_count: isDeferred ? 0 : session.selfies.length,
           selfie_deferred: isDeferred,
         });
+        var previewMetaAttr = getMetaAttribution();
         var stillsPayload = {
           sessionKey: session.previewSessionKey,
           lang: lang,
+          planTier: getPlanObj().id,
           style: reqStyle,
           ending: reqEnding,
           era: draft.era,
@@ -4827,6 +4834,7 @@
           heroMomentLabel: heroMomentLabel,
           sceneLabels: selectedSceneLabels,
         };
+        if (previewMetaAttr) stillsPayload.metaAttribution = previewMetaAttr;
         if (isDeferred) stillsPayload.avatarTraits = draft.avatarTraits || defaultDraft().avatarTraits;
         else stillsPayload.selfie = dataUrl;
         if (singleSlot) stillsPayload.singleSlot = singleSlot;
@@ -6203,6 +6211,7 @@
 
   // Paid-funnel header narrowing (hide off-funnel nav links for ad traffic)
   var qs = new URLSearchParams(window.location.search || "");
+  getMetaAttribution();
   if (
     (qs.get("utm_source") || qs.get("fbclid") || qs.get("ttclid") || qs.get("gclid")) &&
     document.body &&
