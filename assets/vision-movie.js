@@ -1660,20 +1660,23 @@
         board_route: draft.boardRoute || "",
       });
     }
-    render();
     if (step === "preview") {
       draft.step = "film_preview";
       saveDraft(draft);
-      render();
       launchDirectFilmPreview();
+      render();
       ensurePreviewVideoTick();
       window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
     if (step === "film_preview") {
       launchDirectFilmPreview();
+      render();
       ensurePreviewVideoTick();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
     }
+    render();
     if (step !== "film_preview" && session.previewVideoTick) {
       clearInterval(session.previewVideoTick);
       session.previewVideoTick = null;
@@ -4683,7 +4686,7 @@
       var msg = s < 4 ? pvS1 : (s < 8 ? t.preview.stage2 : (s < 13 ? t.preview.stage3 : t.preview.stage4));
       tEl.innerHTML = '<span class="tabular">' + formatTimer(s) + "</span> · " + esc(msg);
     }, 1000);
-    if (draft.step === "preview") render();
+    if (draft.step === "preview" || draft.step === "film_preview") render();
 
     var isUploadBoard = draft.boardRoute === "upload";
     var selectedSceneLabels = isUploadBoard
@@ -6835,7 +6838,7 @@
   } else {
     if (draft.step === "confirmed" || draft.step === "upload_photos") draft.step = "landing";
     if (draft.step === "preview") draft.step = "film_preview";
-    render();
     if (draft.step === "film_preview") launchDirectFilmPreview();
+    render();
   }
 })();

@@ -926,6 +926,8 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "style",\s*"film_preview", "voice", "poster", "email", "checkout", "upsells"/);
   assert.doesNotMatch(vmScript, /data-target="preview"/);
   assert.match(vmScript, /if \(merged\.step === "preview"\) merged\.step = "film_preview";/);
+  assert.match(vmScript, /if \(draft\.step === "preview" \|\| draft\.step === "film_preview"\) render\(\);/);
+  assert.doesNotMatch(vmScript, /if \(draft\.step === "preview"\) render\(\);/);
   assert.doesNotMatch(vmScript, /data-target="ending"/);
   assert.match(vmScript, /if \(merged\.step === "ending"\) merged\.step = "voice";/);
   assert.match(vmScript, /summaryHero:\s*"Centerpiece"/);
@@ -980,11 +982,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v22/
+    /vision-movie\.js\?v=20261225v23/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v22/
+    /vision-movie\.js\?v=20261225v23/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
