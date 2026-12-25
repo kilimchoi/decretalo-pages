@@ -339,7 +339,7 @@
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
         pill: "PREVIEW",
         videoPill: "4S TEASER · WATERMARKED",
-        videoLoading: "Animating your 4s clip (~1.5–2.5 min)…",
+        videoLoading: "Animating your 4s clip (~35–75s)…",
         videoReadyNote: "4s watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
         stage1: "Reading your selfie & chosen film stock…",
         stage1Deferred: "Preparing your look & chosen film stock…",
@@ -363,7 +363,7 @@
         filmTitleLoading: "Bringing your centerpiece to life…",
         filmTitleReady: "Your 4s film preview is live.",
         filmTitleFallback: "Your 60s film is queued to animate.",
-        filmSubLoading: "Generating and color-grading a 4s preview clip in {style}. Usually ~1.5–2.5 minutes — stay here to watch it live, or continue below while it finishes.",
+        filmSubLoading: "Generating a 4s preview clip in {style}. Usually ~35–75 seconds — stay here to watch it live, or continue below while it finishes.",
         filmSubReady: "Watch your centerpiece moment in {style}. Full 1080p HD film unlocks at checkout.",
         filmSubFallback: "Live video preview is unavailable right now — your full film will still animate your centerpiece moment in {style}.",
         filmSubRateLimited: "You've already used today's free video preview — your full film will still animate your centerpiece moment in {style}.",
@@ -839,7 +839,7 @@
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
         pill: "PREVIA",
         videoPill: "4S · CON MARCA DE AGUA",
-        videoLoading: "Animando tu adelanto de 4s (~1.5–2.5 min)…",
+        videoLoading: "Animando tu adelanto de 4s (~35–75s)…",
         videoReadyNote: "Adelanto de 4s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
         stage1: "Leyendo tu selfie y estilo elegido…",
         stage1Deferred: "Preparando tu look y estilo visual…",
@@ -863,7 +863,7 @@
         filmTitleLoading: "Dándole vida a tu momento central…",
         filmTitleReady: "Tu adelanto de 4s está listo.",
         filmTitleFallback: "Tu película de 60s incluirá esta escena.",
-        filmSubLoading: "Generando y etalonando un clip de 4s en {style}. Suele tardar ~1.5–2.5 minutos — quédate para verlo o continúa mientras termina.",
+        filmSubLoading: "Generando un clip de 4s en {style}. Suele tardar ~35–75 segundos — quédate para verlo o continúa mientras termina.",
         filmSubReady: "Mira tu momento central en {style}. La película 1080p HD completa se desbloquea al pagar.",
         filmSubFallback: "La previa en video no está disponible ahora — tu película completa animará tu momento central en {style}.",
         filmSubRateLimited: "Ya usaste tu previa en video gratis de hoy — tu película completa animará tu momento central en {style}.",
@@ -2957,10 +2957,10 @@
       var fvLoading = fv.status === "loading" && !!heroFr;
       var fvRateLimited = fv.status === "rate_limited";
       var fvElapsed = fv.startedAt ? Math.max(0, Math.floor((Date.now() - fv.startedAt) / 1000)) : 0;
-      var fvPct = Math.min(92, Math.round(8 + 84 * (1 - Math.exp(-fvElapsed / 78))));
-      var fvStage = fvElapsed < 20
+      var fvPct = Math.min(92, Math.round(12 + 80 * (1 - Math.exp(-fvElapsed / 32))));
+      var fvStage = fvElapsed < 8
         ? t.preview.filmStage1
-        : (fvElapsed < 70 ? t.preview.filmStage2 : (fvElapsed < 125 ? t.preview.filmStage3 : t.preview.filmStage4));
+        : (fvElapsed < 24 ? t.preview.filmStage2 : (fvElapsed < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
       var fvStyleLabel = getStyleObj().label;
       var fvTitle = fvReady
         ? t.preview.filmTitleReady
@@ -4420,10 +4420,10 @@
         return;
       }
       var s = Math.max(0, Math.floor((Date.now() - (session.previewVideo.startedAt || Date.now())) / 1000));
-      var pct = Math.min(92, Math.round(8 + 84 * (1 - Math.exp(-s / 78))));
-      var stage = s < 20
+      var pct = Math.min(92, Math.round(12 + 80 * (1 - Math.exp(-s / 32))));
+      var stage = s < 8
         ? t.preview.filmStage1
-        : (s < 70 ? t.preview.filmStage2 : (s < 125 ? t.preview.filmStage3 : t.preview.filmStage4));
+        : (s < 24 ? t.preview.filmStage2 : (s < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
       var barEl = document.getElementById("vm-fvid-bar");
       var timerEl = document.getElementById("vm-fvid-timer");
       var stageEl = document.getElementById("vm-fvid-stage");
