@@ -339,7 +339,7 @@
         subRateLimited: "You've already generated today's free previews. Your poster and film stock are ready below.",
         pill: "PREVIEW",
         videoPill: "4S TEASER · WATERMARKED",
-        videoLoading: "Animating your 4s clip in Muse Video 2 (~35–75s)…",
+        videoLoading: "Animating your 4s clip (~35–75s)…",
         videoReadyNote: "4s watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
         stage1: "Reading your selfie & chosen film stock…",
         stage2: "Lighting & framing 3 magazine portraits…",
@@ -362,11 +362,11 @@
         filmTitleLoading: "Bringing your centerpiece to life…",
         filmTitleReady: "Your 4s film preview is live.",
         filmTitleFallback: "Your 60s film is queued to animate.",
-        filmSubLoading: "Generating a 4s preview clip with Muse Video 2 in {style}. Usually ~35–75 seconds — stay here to watch it live, or continue below while it finishes.",
+        filmSubLoading: "Generating a 4s preview clip in {style}. Usually ~35–75 seconds — stay here to watch it live, or continue below while it finishes.",
         filmSubReady: "Watch your centerpiece moment in {style}. Full 1080p HD film unlocks at checkout.",
         filmSubFallback: "Live video preview is unavailable right now — your full film will still animate your centerpiece moment in {style}.",
         filmSubRateLimited: "You've already used today's free video preview — your full film will still animate your centerpiece moment in {style}.",
-        filmStage1: "Sending your centerpiece scene to Muse Video 2…",
+        filmStage1: "Preparing your centerpiece scene…",
         filmStage2: "Animating natural motion & lighting…",
         filmStage3: "Applying your chosen film stock & grain…",
         filmStage4: "Almost ready — finalizing your 4s clip…",
@@ -409,7 +409,8 @@
         trustLine: "14-day money-back guarantee · Photos deleted in 7 days",
         cta: "Secure checkout · {price}",
         summaryStyle: "Film stock",
-        summaryEnding: "Final shot",
+        summaryHero: "Centerpiece",
+        summaryHeroFallback: "Auto-selected",
         summaryAudio: "Audio mix",
         summaryBoard: "Board",
         summaryBoardUpload: "Uploaded board",
@@ -837,7 +838,7 @@
         subRateLimited: "Ya usaste tus vistas previas gratis de hoy. Tu póster y estilo siguen listos abajo.",
         pill: "PREVIA",
         videoPill: "4S · CON MARCA DE AGUA",
-        videoLoading: "Animando tu adelanto de 4s en Muse Video 2 (~35–75s)…",
+        videoLoading: "Animando tu adelanto de 4s (~35–75s)…",
         videoReadyNote: "Adelanto de 4s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
         stage1: "Leyendo tu selfie y estilo elegido…",
         stage2: "Iluminando y encuadrando 3 retratos editoriales…",
@@ -860,11 +861,11 @@
         filmTitleLoading: "Dándole vida a tu momento central…",
         filmTitleReady: "Tu adelanto de 4s está listo.",
         filmTitleFallback: "Tu película de 60s incluirá esta escena.",
-        filmSubLoading: "Generando un clip de 4s con Muse Video 2 en {style}. Suele tardar ~35–75 segundos — quédate para verlo o continúa mientras termina.",
+        filmSubLoading: "Generando un clip de 4s en {style}. Suele tardar ~35–75 segundos — quédate para verlo o continúa mientras termina.",
         filmSubReady: "Mira tu momento central en {style}. La película 1080p HD completa se desbloquea al pagar.",
         filmSubFallback: "La previa en video no está disponible ahora — tu película completa animará tu momento central en {style}.",
         filmSubRateLimited: "Ya usaste tu previa en video gratis de hoy — tu película completa animará tu momento central en {style}.",
-        filmStage1: "Enviando tu escena central a Muse Video 2…",
+        filmStage1: "Preparando tu escena central…",
         filmStage2: "Animando movimiento natural e iluminación…",
         filmStage3: "Aplicando tu estilo visual y grano…",
         filmStage4: "Casi listo — afinando tu clip de 4s…",
@@ -907,7 +908,8 @@
         trustLine: "Garantía de 14 días · Fotos borradas en 7 días",
         cta: "Pago seguro · {price}",
         summaryStyle: "Estilo visual",
-        summaryEnding: "Toma final",
+        summaryHero: "Momento central",
+        summaryHeroFallback: "Elegido automáticamente",
         summaryAudio: "Mezcla de audio",
         summaryBoard: "Tablero",
         summaryBoardUpload: "Tablero subido",
@@ -1217,7 +1219,7 @@
   var VALID_STEPS = {
     landing: 1, q1: 1, q2: 1, q3: 1, q4: 1, q5: 1, q6: 1, q7: 1, q8: 1, q9: 1,
     builder: 1, collage: 1, board_preview: 1, moment: 1, people: 1, preview: 1,
-    style: 1, ending: 1, voice: 1, film_preview: 1, poster: 1, email: 1,
+    style: 1, voice: 1, film_preview: 1, poster: 1, email: 1,
     checkout: 1, upsells: 1, confirmed: 1, upload_photos: 1,
   };
   var VALID_STYLES = {
@@ -1234,6 +1236,7 @@
       if (!raw) return defaultDraft();
       var parsed = JSON.parse(raw);
       var merged = Object.assign(defaultDraft(), parsed || {});
+      if (merged.step === "ending") merged.step = "voice";
       if (!VALID_STEPS[merged.step]) merged.step = "landing";
       if (merged.boardRoute !== "upload" && merged.boardRoute !== "build") merged.boardRoute = "build";
       if (!VALID_STYLES[merged.style]) merged.style = "sun-bleached-16mm";
@@ -1517,7 +1520,7 @@
   var LANDING_EL = document.getElementById("vm-landing");
   var STEPS = [
     "builder", "collage", "board_preview", "moment", "people", "preview",
-    "style", "ending", "voice", "film_preview", "poster", "email", "checkout", "upsells",
+    "style", "voice", "film_preview", "poster", "email", "checkout", "upsells",
   ];
 
   function stopAudioMeter() {
@@ -1631,6 +1634,10 @@
     }
     if (draft.step === "checkout" && step !== "checkout") {
       session.checkoutBusy = false;
+    }
+    if (step === "collage" && draft.boardRoute === "upload") {
+      var staleBoardUrl = clearUploadBoardState();
+      revokeSoon(staleBoardUrl);
     }
     if (step !== "landing") {
       document.querySelectorAll("#vm-landing video, #vm-landing audio").forEach(function (el) {
@@ -1970,7 +1977,7 @@
     q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0,
     builder: 0, collage: 0, board_preview: 0, moment: 0,
     people: 1, preview: 1,
-    style: 2, ending: 2, voice: 2, film_preview: 2,
+    style: 2, voice: 2, film_preview: 2,
     poster: 3, email: 3, checkout: 3,
   };
 
@@ -2823,33 +2830,7 @@
         }).join("") +
         "</div>" +
         '<div class="vm-actions vm-actions--center">' +
-          '<button type="button" class="vm-btn-primary" style="min-width:220px" data-action="goto" data-target="ending"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
-        "</div>"
-      ));
-    }
-
-    if (step === "ending") {
-      return renderStepWrap("vm-step--medium", (
-        '<div class="vm-step-head vm-step-head--tight">' +
-          '<p class="eyebrow">' + esc(t.style.endEyebrow) + "</p>" +
-          "<h2>" + esc(t.style.endTitle) + "</h2>" +
-          "<p>" + esc(t.style.endSub) + "</p>" +
-        "</div>" +
-        '<div class="vm-photo-grid vm-photo-grid--2x2">' +
-        t.style.endings.map(function (en) {
-          var sel = draft.ending === en.id;
-          return (
-            '<button type="button" class="vm-photo-card vm-photo-card--ending" data-ending="' + esc(en.id) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
-              '<img class="vm-photo-card__img" src="' + esc(ENDING_IMAGES[en.id] || "") + '" alt="" loading="eager" decoding="async">' +
-              '<span class="vm-photo-card__check" aria-hidden="true">' + (sel ? SVG_CHECK : "") + "</span>" +
-              '<span class="vm-photo-card__label">' + esc(en.label) + "</span>" +
-            "</button>"
-          );
-        }).join("") +
-        "</div>" +
-        '<div class="vm-actions vm-actions--center" style="margin-top:1.25rem">' +
-          '<button type="button" class="vm-btn-ghost" data-action="surprise-ending">' + SVG_SHUFFLE + "<span>" + esc(t.style.surprise) + "</span></button>" +
-          '<button type="button" class="vm-btn-primary" style="min-width:190px" data-action="goto" data-target="voice"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary" style="min-width:220px" data-action="goto" data-target="voice"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -3266,7 +3247,7 @@
           '<div class="vm-summary-section">' +
             '<div class="vm-spec-grid">' +
               '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryStyle) + '</span><span class="vm-spec-item__val">' + esc(styleLabel) + "</span></div>" +
-              '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryEnding) + '</span><span class="vm-spec-item__val">' + esc(getEndingLabel()) + "</span></div>" +
+              '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryHero) + '</span><span class="vm-spec-item__val">' + esc(getHeroMomentLabel() || t.checkout.summaryHeroFallback) + "</span></div>" +
               '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryAudio) + '</span><span class="vm-spec-item__val">' + esc(getAudioModeLabel()) + "</span></div>" +
               '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryBoard) + '</span><span class="vm-spec-item__val">' + esc(boardSummary) + "</span></div>" +
               '<div><span class="vm-spec-item__label">' + esc(t.checkout.summaryGuests) + '</span><span class="vm-spec-item__val">' + esc(guestSummary) + "</span></div>" +
@@ -4475,7 +4456,7 @@
   }
 
   function pollPreviewVideo(taskId, key, mySeq, attempt) {
-    if (session.previewVideo.seq !== mySeq || attempt > 32) {
+    if (session.previewVideo.seq !== mySeq || attempt > 80) {
       if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
         trackPostHog("vm_preview_video_failed", { reason: "timeout", lang: lang });
@@ -4590,9 +4571,12 @@
   }
 
   function launchFilmPreview() {
-    var heroFrame = (session.preview && session.preview.status === "ok" && session.preview.frames && session.preview.frames[0])
-      ? session.preview.frames[0]
-      : null;
+    var frames = (session.preview && session.preview.status === "ok" && Array.isArray(session.preview.frames))
+      ? session.preview.frames
+      : [];
+    var heroFrame = frames.find(function (f) { return f && f.slot === "hero" && f.dataUrl; })
+      || frames.find(function (f) { return f && f.slot === "scene" && f.dataUrl; })
+      || null;
     if (heroFrame) {
       var vidKey = [
         lang,

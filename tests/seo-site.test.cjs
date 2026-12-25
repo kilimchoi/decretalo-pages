@@ -923,16 +923,33 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /extractMaxHint:/);
   assert.match(vmScript, /id="vm-moment-form"/);
   assert.match(vmScript, /id="vm-board-goal-form"/);
-  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "preview",\s*"style", "ending", "voice", "film_preview", "poster", "email", "checkout", "upsells"/);
+  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "preview",\s*"style", "voice", "film_preview", "poster", "email", "checkout", "upsells"/);
+  assert.doesNotMatch(vmScript, /data-target="ending"/);
+  assert.match(vmScript, /if \(merged\.step === "ending"\) merged\.step = "voice";/);
+  assert.match(vmScript, /summaryHero:\s*"Centerpiece"/);
+  assert.match(vmScript, /summaryHero:\s*"Momento central"/);
+  assert.match(
+    vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
+    /if \(step === "collage" && draft\.boardRoute === "upload"\)/
+  );
+  assert.match(
+    vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
+    /f && f\.slot === "hero"/
+  );
+  assert.doesNotMatch(
+    vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
+    /Muse Video 2/i,
+    "User-facing copy must not mention Muse Video 2"
+  );
   const vmCss = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.css"), "utf8");
   assert.doesNotMatch(vmCss, /--vm-ink-muted/, "vision-movie.css must use --vm-muted (not undefined --vm-ink-muted)");
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v16/
+    /vision-movie\.js\?v=20261224v17/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v16/
+    /vision-movie\.js\?v=20261224v17/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
