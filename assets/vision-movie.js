@@ -6796,7 +6796,7 @@
         session.uploadLoading = false;
         if (!result.ok || !result.data || !result.data.orderId) {
           session.uploadCtx = null;
-          session.uploadError = (result.data && result.data.error) || t.people.uploadPageInvalid;
+          session.uploadError = t.people.uploadPageInvalid;
           render();
           return;
         }
@@ -6869,7 +6869,7 @@
       })
       .then(function (result) {
         if (!result.ok || !result.data || !result.data.saved) {
-          throw new Error((result.data && result.data.error) || t.people.uploadPageInvalid);
+          throw new Error(t.people.uploadPageInvalid);
         }
         session.uploadDone = true;
         trackPostHog("vm_deferred_photos_uploaded", {
@@ -6898,7 +6898,7 @@
   var startParam = (qs.get("start") || "").trim().toLowerCase();
   var quizParam = (qs.get("quiz") || "").trim().toLowerCase();
   var hashVal = (window.location.hash || "").trim().toLowerCase();
-  var shouldStartQuiz = startParam === "quiz" || quizParam === "1" || hashVal === "#quiz";
+  var shouldStartQuiz = startParam === "quiz" || startParam === "q" || startParam === "1" || quizParam === "1" || hashVal === "#quiz";
 
   if (returnedOrder && uploadTokenParam) {
     session.orderId = returnedOrder;
