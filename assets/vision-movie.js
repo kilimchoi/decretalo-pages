@@ -1468,6 +1468,36 @@
   var t = COPY[lang];
   var draft = loadDraft();
 
+  var PREVIEW_SESSION_STORAGE_KEY = "vm_preview_session_key_v1";
+  var PREVIEW_VIDEO_STORAGE_KEY = "vm_preview_video_v1";
+  function loadOrCreatePreviewSessionKey() {
+    try {
+      var existing = window.sessionStorage.getItem(PREVIEW_SESSION_STORAGE_KEY);
+      if (existing && /^[a-zA-Z0-9_-]{12,64}$/.test(existing)) return existing;
+    } catch (_) {}
+    var created = (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? ("vm_" + window.crypto.randomUUID().replace(/-/g, ""))
+      : ("vm_" + Math.random().toString(36).slice(2) + Date.now().toString(36));
+    try { window.sessionStorage.setItem(PREVIEW_SESSION_STORAGE_KEY, created); } catch (_) {}
+    return created;
+  }
+  function loadSavedPreviewVideo() {
+    try {
+      var raw = window.sessionStorage.getItem(PREVIEW_VIDEO_STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.taskId === "string" && parsed.taskId.length > 10) return parsed;
+    } catch (_) {}
+    return null;
+  }
+  function savePreviewVideoMeta(meta) {
+    try {
+      if (meta && meta.taskId) window.sessionStorage.setItem(PREVIEW_VIDEO_STORAGE_KEY, JSON.stringify(meta));
+      else window.sessionStorage.removeItem(PREVIEW_VIDEO_STORAGE_KEY);
+    } catch (_) {}
+  }
+  var initialSavedVid = loadSavedPreviewVideo();
+
   /* Non-persistent local file previews (stay strictly on device until checkout) */
   var session = {
     boardFile: null,
@@ -1475,11 +1505,17 @@
     boardExtract: { status: "idle", seq: 0, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "", sampleId: "", sampleToken: "", editsSentSig: "" },
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
-    previewSessionKey: (window.crypto && typeof window.crypto.randomUUID === "function")
-      ? ("vm_" + window.crypto.randomUUID().replace(/-/g, ""))
-      : ("vm_" + Math.random().toString(36).slice(2) + Date.now().toString(36)),
+    previewSessionKey: loadOrCreatePreviewSessionKey(),
     preview: { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: 0 },
-    previewVideo: { status: "idle", key: "", taskId: "", blobUrl: "", seq: 0, startedAt: 0 },
+    previewVideo: {
+      status: "idle",
+      key: (initialSavedVid && initialSavedVid.key) || "",
+      taskId: (initialSavedVid && initialSavedVid.taskId) || "",
+      style: (initialSavedVid && initialSavedVid.style) || "",
+      blobUrl: "",
+      seq: 0,
+      startedAt: 0,
+    },
     previewVideoTick: null,
     guestPhotos: {}, // idx -> { name, file, url }
     audioFile: null,
@@ -1822,8 +1858,7 @@
     session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: (session.selfieCheck.seq || 0) + 1 };
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: (session.preview.seq || 0) + 1 };
     if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
-    if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
-    session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1, startedAt: 0 };
+    // Keep session.previewSessionKey and any generated previewVideo intact so Reset cannot bypass the 1-video-per-session cap.
     session.guestPhotos = {};
     session.audioFile = null;
     session.audioUrl = "";
@@ -2978,7 +3013,7 @@
       var fvStage = fvElapsed < 8
         ? t.preview.filmStage1
         : (fvElapsed < 24 ? t.preview.filmStage2 : (fvElapsed < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
-      var fvStyleLabel = getStyleObj().label;
+      var fvStyleLabel = getStyleObjById((fvReady && fv.style) ? fv.style : draft.style).label;
       var fvTitle = fvReady
         ? t.preview.filmTitleReady
         : (fvLoading ? t.preview.filmTitleLoading : t.preview.filmTitleFallback);
@@ -4505,6 +4540,7 @@
             return null;
           }
           if (!res.ok) {
+            savePreviewVideoMeta(null);
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
             trackPostHog("vm_preview_video_failed", { reason: "http_error", status: res.status, lang: lang });
             refreshPreviewVideoStep();
@@ -4515,10 +4551,12 @@
         .then(function (blob) {
           if (!blob || session.previewVideo.seq !== mySeq) return;
           var oldUrl = session.previewVideo.blobUrl;
-          session.previewVideo = { status: "ready", key: key, taskId: taskId, style: session.previewVideo.style || "", blobUrl: URL.createObjectURL(blob), seq: mySeq, startedAt: session.previewVideo.startedAt || 0 };
+          var lockedStyle = session.previewVideo.style || "";
+          session.previewVideo = { status: "ready", key: key, taskId: taskId, style: lockedStyle, blobUrl: URL.createObjectURL(blob), seq: mySeq, startedAt: session.previewVideo.startedAt || 0 };
+          savePreviewVideoMeta({ taskId: taskId, key: key, style: lockedStyle });
           trackPostHog(
             "vm_preview_video_ready",
-            { lang: lang, style: draft.style },
+            { lang: lang, style: lockedStyle || draft.style },
             "vm_ph_pvid_" + session.previewSessionKey + "_" + key
           );
           if (oldUrl) revokeSoon(oldUrl);
@@ -4536,12 +4574,34 @@
     }, 3500);
   }
 
+  function replaySavedPreviewVideo() {
+    var saved = session.previewVideo;
+    if (!API_BASE || !saved || !saved.taskId) return false;
+    if (saved.status === "ready" && saved.blobUrl) return true;
+    if (saved.status === "loading") return true;
+    var mySeq = (saved.seq || 0) + 1;
+    session.previewVideo = {
+      status: "loading",
+      key: saved.key || "",
+      taskId: saved.taskId,
+      style: saved.style || "",
+      blobUrl: "",
+      seq: mySeq,
+      startedAt: Date.now(),
+    };
+    ensurePreviewVideoTick();
+    pollPreviewVideo(saved.taskId, saved.key || "", mySeq, 0);
+    return true;
+  }
+
   function startPreviewVideo(heroFrame, key, preserveStartedAt) {
     var cleanEmail = (draft.email || "").trim();
     if (!API_BASE || !heroFrame || !heroFrame.dataUrl || (!cleanEmail && !session.previewSessionKey)) return;
+    // Cap video preview generation to 1 per session: even if the user goes back and uploads a different photo/style, keep showing the same video.
     if (session.previewVideo.status === "rate_limited") return;
-    if (session.previewVideo.key === key && session.previewVideo.status === "ready") return;
-    if (session.previewVideo.key === key && session.previewVideo.status === "loading" && session.previewVideo.taskId) return;
+    if (session.previewVideo.status === "ready" && session.previewVideo.blobUrl) return;
+    if (session.previewVideo.status === "loading" && session.previewVideo.taskId) return;
+    if (session.previewVideo.taskId && replaySavedPreviewVideo()) return;
     if (session.previewVideo.key === key && session.previewVideo.status === "loading" && !preserveStartedAt) return;
     var mySeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
     var startedAt = (preserveStartedAt && session.previewVideo && session.previewVideo.startedAt)
@@ -4594,6 +4654,8 @@
         }
         session.previewVideo.status = "loading";
         session.previewVideo.taskId = result.data.taskId;
+        if (result.data.style) session.previewVideo.style = result.data.style;
+        savePreviewVideoMeta({ taskId: result.data.taskId, key: key, style: session.previewVideo.style || reqVidStyle });
         refreshPreviewVideoStep();
         ensurePreviewVideoTick();
         pollPreviewVideo(result.data.taskId, key, mySeq, 0);
@@ -4617,6 +4679,16 @@
   }
 
   function launchDirectFilmPreview() {
+    // Enforce 1 generated preview video per session: reuse existing/in-flight/saved video even after going back & swapping selfie or style.
+    if (session.previewVideo && session.previewVideo.status === "ready" && session.previewVideo.blobUrl) {
+      return;
+    }
+    if (session.previewVideo && session.previewVideo.status === "loading" && (session.previewVideo.taskId || (session.preview && session.preview.status === "loading"))) {
+      return;
+    }
+    if (session.previewVideo && session.previewVideo.taskId && replaySavedPreviewVideo()) {
+      return;
+    }
     var pvKey = getPreviewKey();
     var pv = session.preview;
     if (pv && pv.status === "ok" && pv.key === pvKey && Array.isArray(pv.frames) && pv.frames.length) {
