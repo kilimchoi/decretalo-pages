@@ -471,12 +471,19 @@ body[data-campaign^="vision_movie_"] .section-bordered {
   }
 }
 
-.vm-btn-primary:disabled {
+.vm-btn-primary:disabled,
+.vm-btn-primary.is-disabled {
   background: #e6dfd5;
   border-color: #dcd3c7;
   color: #6f645b;
   opacity: 1;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+.vm-btn-primary.is-disabled:hover {
+  background: #e6dfd5;
+  transform: none;
   box-shadow: none;
 }
 
@@ -1850,6 +1857,51 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
 
 .vm-wish-form__btn:hover {
   background: var(--vm-rose-hover);
+}
+
+.vm-wish-form.is-error {
+  border-style: solid;
+  border-color: var(--vm-rose);
+  box-shadow: 0 0 0 3px var(--vm-rose-soft);
+  animation: vm-shake 260ms ease;
+}
+
+.vm-wish-err {
+  margin: 0.25rem 0 0 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--vm-rose);
+  line-height: 1.3;
+}
+
+.vm-dock-err {
+  max-width: 980px;
+  margin: 0 auto 0.45rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: var(--r-pill);
+  background: var(--vm-rose-soft);
+  color: var(--vm-rose);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.vm-dock-err.is-pulsing {
+  animation: vm-shake 260ms ease;
+}
+
+@keyframes vm-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-wish-form.is-error,
+  .vm-dock-err.is-pulsing {
+    animation: none;
+  }
 }
 
 .vm-scene-empty__add {

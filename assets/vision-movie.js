@@ -138,8 +138,12 @@
         eyebrow: "Board builder",
         title: "What belongs in your 2027?",
         sub: "Pick at least 6 photos. Add as many as you like.",
-        picks: "{n} picks",
-        minHint: " · 6 min",
+        picks: "{n} picked",
+        picksProgress: "{n}/6 picked",
+        minHint: "",
+        minNeededErr: "Pick at least 6 photos first ({rem} more to go).",
+        minNeededErrOne: "Pick 1 more photo to continue.",
+        wishEmptyErr: "Type a wish first, then tap Add wish.",
         clear: "Clear",
         makeBtn: "See my board",
         more: "More photos",
@@ -639,7 +643,11 @@
         title: "¿Qué entra en tu 2027?",
         sub: "Elige al menos 6 fotos. Agrega todas las que quieras.",
         picks: "{n} elegidas",
-        minHint: " · mín. 6",
+        picksProgress: "{n}/6 elegidas",
+        minHint: "",
+        minNeededErr: "Elige al menos 6 fotos primero (te faltan {rem}).",
+        minNeededErrOne: "Elige 1 foto más para continuar.",
+        wishEmptyErr: "Escribe un deseo primero y toca Agregar.",
         clear: "Limpiar",
         makeBtn: "Ver mi tablero",
         more: "Más fotos",
@@ -2483,6 +2491,7 @@
               '<input type="text" id="vm-wish-input" class="vm-wish-form__input" maxlength="' + MAX_WISH_LEN + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishPlaceholder) + '" autocomplete="off">' +
               '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.wishAdd) + "</span></button>" +
             "</form>" +
+            '<p class="vm-wish-err" id="vm-wish-err" role="alert" aria-live="polite" hidden></p>' +
           "</div>" +
           '<div class="vm-tabs">' +
           t.categories.map(function (c) {
@@ -2495,14 +2504,15 @@
           '<div id="vm-scene-more-wrap" style="text-align:center;margin-top:1.1rem">' + moreHtml + "</div>"
         )) +
         '<div class="vm-builder-dock">' +
+          '<p class="vm-dock-err" id="vm-dock-err" role="alert" aria-live="polite" hidden></p>' +
           '<div class="vm-builder-dock__inner">' +
             '<div class="vm-dock-strip">' + slotHtml + "</div>" +
             '<div class="vm-dock-right">' +
-              '<span class="vm-dock-count">' + esc(fmt(t.builder.picks, { n: draft.selectedScenes.length })) + (draft.selectedScenes.length < 6 ? esc(t.builder.minHint) : "") + "</span>" +
+              '<span class="vm-dock-count">' + esc(draft.selectedScenes.length < 6 ? fmt(t.builder.picksProgress, { n: draft.selectedScenes.length }) : fmt(t.builder.picks, { n: draft.selectedScenes.length })) + "</span>" +
               (draft.selectedScenes.length > 0
                 ? '<button type="button" class="vm-btn-link" data-action="clear-scenes">' + esc(t.builder.clear) + "</button>"
                 : "") +
-              '<button type="button" class="vm-btn-primary" data-action="goto" data-target="collage"' + (draft.selectedScenes.length < 6 ? " disabled" : "") + "><span>" + esc(t.builder.makeBtn) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+              '<button type="button" class="vm-btn-primary' + (draft.selectedScenes.length < 6 ? " is-disabled" : "") + '" data-action="goto" data-target="collage"' + (draft.selectedScenes.length < 6 ? ' aria-disabled="true"' : "") + "><span>" + esc(t.builder.makeBtn) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
             "</div>" +
           "</div>" +
         "</div>"
@@ -5349,11 +5359,33 @@
 
     var wishForm = document.getElementById("vm-wish-form");
     if (wishForm) {
+      var wishInputEl = document.getElementById("vm-wish-input");
+      if (wishInputEl) {
+        wishInputEl.addEventListener("input", function () {
+          var we = document.getElementById("vm-wish-err");
+          if (we) { we.textContent = ""; we.hidden = true; }
+          wishForm.classList.remove("is-error");
+        });
+      }
       wishForm.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var wi = document.getElementById("vm-wish-input");
         if (!wi) return;
-        addCustomWish(wi.value);
+        if (!addCustomWish(wi.value)) {
+          var errEl = document.getElementById("vm-wish-err");
+          if (errEl) {
+            errEl.textContent = t.builder.wishEmptyErr;
+            errEl.hidden = false;
+          }
+          wishForm.classList.remove("is-error");
+          void wishForm.offsetWidth;
+          wishForm.classList.add("is-error");
+          try { wi.focus(); } catch (_fe) { /* ignore */ }
+          trackPostHog("vm_wish_empty_submit", {
+            picks_count: draft.selectedScenes.length,
+            lang: lang,
+          });
+        }
       });
     }
 
@@ -5901,7 +5933,36 @@
       resetAll();
       window.scrollTo({ top: 0, behavior: "instant" });
     }
-    else if (action === "goto") goTo(btn.getAttribute("data-target"));
+    else if (action === "goto") {
+      var targetStep = btn.getAttribute("data-target");
+      if (draft.step === "builder" && targetStep === "collage" && draft.selectedScenes.length < 6) {
+        var rem = Math.max(1, 6 - draft.selectedScenes.length);
+        var dockErr = document.getElementById("vm-dock-err");
+        if (dockErr) {
+          dockErr.textContent = rem === 1 ? t.builder.minNeededErrOne : fmt(t.builder.minNeededErr, { rem: rem });
+          dockErr.hidden = false;
+          dockErr.classList.remove("is-pulsing");
+          void dockErr.offsetWidth;
+          dockErr.classList.add("is-pulsing");
+        }
+        var grid = document.getElementById("vm-scene-grid");
+        if (grid && typeof grid.scrollIntoView === "function") {
+          try {
+            var rect = grid.getBoundingClientRect();
+            if (rect.top > window.innerHeight || rect.bottom < 0) {
+              grid.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          } catch (_se) { /* ignore */ }
+        }
+        trackPostHog("vm_builder_blocked_cta", {
+          picks_count: draft.selectedScenes.length,
+          remaining: rem,
+          lang: lang,
+        });
+        return;
+      }
+      goTo(targetStep);
+    }
     else if (action === "auto-board") {
       autoBuildStarterBoard();
       goTo("collage");

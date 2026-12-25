@@ -974,20 +974,25 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v13/
+    /vision-movie\.css\?v=20261225v14/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v13/
+    /vision-movie\.css\?v=20261225v14/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v28/
+    /vision-movie\.js\?v=20261225v29/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v28/
+    /vision-movie\.js\?v=20261225v29/
   );
+  assert.match(vmScript, /vm_builder_blocked_cta/);
+  assert.match(vmScript, /vm_wish_empty_submit/);
+  assert.match(vmScript, /aria-disabled="true"/);
+  assert.match(vmScript, /picksProgress:\s*"\{n\}\/6 picked"/);
+  assert.doesNotMatch(vmScript, /minHint:\s*"\s*·\s*6 min"/);
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
   const quizStartRun = await runReturnScenario({
@@ -995,8 +1000,8 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     statusPayload: {},
   });
   assert.doesNotMatch(quizStartRun.rootHtml, /class="vm-scene-tile"[^>]*aria-pressed="true"/);
-  assert.match(quizStartRun.rootHtml, /0 picks · 6 min/);
-  assert.match(quizStartRun.rootHtml, /data-target="collage" disabled>/);
+  assert.match(quizStartRun.rootHtml, /0\/6 picked/);
+  assert.match(quizStartRun.rootHtml, /data-target="collage" aria-disabled="true">/);
   assert.doesNotMatch(quizStartRun.rootHtml, /data-action="clear-scenes"/);
 
   // 8. Upload-board moment step asks "What is your centerpiece moment?" with custom input + 6 preset picks
