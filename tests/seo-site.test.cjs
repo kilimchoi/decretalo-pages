@@ -923,7 +923,9 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /extractMaxHint:/);
   assert.match(vmScript, /id="vm-moment-form"/);
   assert.match(vmScript, /id="vm-board-goal-form"/);
-  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "style", "preview",\s*"voice", "film_preview", "poster", "email", "checkout", "upsells"/);
+  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "style",\s*"film_preview", "voice", "poster", "email", "checkout", "upsells"/);
+  assert.doesNotMatch(vmScript, /data-target="preview"/);
+  assert.match(vmScript, /if \(merged\.step === "preview"\) merged\.step = "film_preview";/);
   assert.doesNotMatch(vmScript, /data-target="ending"/);
   assert.match(vmScript, /if \(merged\.step === "ending"\) merged\.step = "voice";/);
   assert.match(vmScript, /summaryHero:\s*"Centerpiece"/);
@@ -970,19 +972,19 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261224v11/
+    /vision-movie\.css\?v=20261225v12/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261224v11/
+    /vision-movie\.css\?v=20261225v12/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v21/
+    /vision-movie\.js\?v=20261225v22/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v21/
+    /vision-movie\.js\?v=20261225v22/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections

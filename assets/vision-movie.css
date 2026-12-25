@@ -6078,6 +6078,10 @@ body[data-vm-mode="studio"] .vm-sticky-cta {
   display: block;
 }
 
+.vm-fvid-card--loading {
+  background: linear-gradient(160deg, #2b2420 0%, #151210 100%);
+}
+
 .vm-fvid-card--loading img {
   filter: brightness(0.62) blur(2px);
   transform: scale(1.03);
