@@ -974,19 +974,19 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v16/
+    /vision-movie\.css\?v=20261225v21/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v16/
+    /vision-movie\.css\?v=20261225v21/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v32/
+    /vision-movie\.js\?v=20261225v36/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v32/
+    /vision-movie\.js\?v=20261225v36/
   );
   assert.match(vmScript, /NEW_YEAR_BONUS_END_MS/);
   assert.match(vmScript, /Free 2027 Vision Book PDF \(\$14\.99 value\)/);
@@ -994,12 +994,44 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /\/api\/vision-movie\/leads/);
   assert.match(vmScript, /vm_email_submitted/);
   assert.match(vmCss, /\.vm-builder-sticky\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*56px;/);
-  assert.match(vmScript, /class="vm-builder-sticky"/);
+  assert.match(vmScript, /class="vm-builder-sticky/);
+  assert.match(vmScript, /data-action="open-wish"/);
+  assert.match(vmScript, /data-action="close-wish"/);
+  assert.match(vmScript, /data-action="undo-wish"/);
+  assert.match(vmScript, /data-action="search-all-categories"/);
+  assert.match(vmScript, /class="vm-wish-modal-backdrop"/);
+  assert.match(vmScript, /class="vm-empty-card"/);
+  assert.match(vmScript, /pickMoreBtn:\s*"Pick \{rem\} more"/);
   assert.match(vmScript, /vm_builder_blocked_cta/);
   assert.match(vmScript, /vm_wish_empty_submit/);
   assert.match(vmScript, /aria-disabled="true"/);
   assert.match(vmScript, /picksProgress:\s*"\{n\}\/6 picked"/);
   assert.doesNotMatch(vmScript, /minHint:\s*"\s*·\s*6 min"/);
+  assert.doesNotMatch(vmScript, /vm-wish-toggle/);
+  assert.match(vmCss, /\.vm-scene-tile--wish::after\s*\{\s*content:\s*none;/);
+
+  // 7b. Corrupt/duplicate draft JSON recovers cleanly and deduplicates selectedScenes
+  const dupDraftRun = await runReturnScenario({
+    search: "?start=quiz",
+    statusPayload: {},
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "ghost_step",
+        selectedScenes: ["bogus_1", "travel_paris", "travel_paris"],
+        sceneOrder: ["bogus_1", "travel_paris", "travel_paris"],
+        customWishes: "bad",
+        becoming: "bad",
+      }),
+    },
+  });
+  assert.match(dupDraftRun.rootHtml, /1\/6 picked/);
+  assert.match(dupDraftRun.rootHtml, /Pick 5 more/);
+  const corruptRun = await runReturnScenario({
+    search: "?start=quiz",
+    statusPayload: {},
+    storageSeed: { decretalo_vision_movie_draft_v1: "{not-json" },
+  });
+  assert.match(corruptRun.rootHtml, /0\/6 picked/);
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
   const quizStartRun = await runReturnScenario({

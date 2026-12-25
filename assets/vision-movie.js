@@ -143,19 +143,37 @@
         minHint: "",
         minNeededErr: "Pick at least 6 photos first ({rem} more to go).",
         minNeededErrOne: "Pick 1 more photo to continue.",
-        wishEmptyErr: "Type a wish first, then tap Add wish.",
+        wishEmptyErr: "Type a wish first, then tap Add to board.",
         clear: "Clear",
         makeBtn: "See my board",
+        pickMoreBtn: "Pick {rem} more",
         more: "More photos",
         searchPlaceholder: "Search scenes (Paris, yoga…)",
         searchClear: "Clear search",
         noResults: "No scenes matched \"{q}\". Try \"Paris\", \"yoga\", \"home\", or \"coffee\".",
+        zeroTitle: "No scenes for \u201c{q}\u201d",
+        zeroSub: "Pin it as a custom wish card to your board.",
+        zeroCta: "Add as a custom wish",
+        zeroSearchAll: "Search all categories",
+        zeroClear: "Clear search to browse all scenes",
         resultCount: "{n} matches",
         resultCountOne: "1 match",
-        wishPlaceholder: "Add a custom wish…",
+        uploadShort: "Upload board",
+        wishHeaderBtn: "Write a custom wish",
+        wishHeaderBtnShort: "Custom wish",
+        wishModalTitle: "Write a custom wish",
+        wishModalSub: "Pins as a text wish card on your board.",
+        wishPlaceholder: "e.g. Ceramic studio in Oaxaca…",
         wishAdd: "Add wish",
+        wishAddShort: "Wish",
+        wishSubmit: "Add to board",
+        wishCancel: "Cancel",
+        wishHelper: "Up to 32 characters · pins straight to your board",
         wishLabel: "Custom wish",
-        addFromSearch: "Add \"{q}\" as a custom wish",
+        wishAddedToast: "Added \u201c{q}\u201d",
+        wishDupToast: "Already on your board",
+        undo: "Undo",
+        addFromSearch: "Add as a custom wish",
         boardReadyEyebrow: "Your board",
         boardReadyTitle: "Your board is ready.",
         boardReadySub: "Check your image before continuing.",
@@ -649,19 +667,37 @@
         minHint: "",
         minNeededErr: "Elige al menos 6 fotos primero (te faltan {rem}).",
         minNeededErrOne: "Elige 1 foto más para continuar.",
-        wishEmptyErr: "Escribe un deseo primero y toca Agregar.",
+        wishEmptyErr: "Escribe un deseo primero y toca Agregar al tablero.",
         clear: "Limpiar",
         makeBtn: "Ver mi tablero",
+        pickMoreBtn: "Elige {rem} más",
         more: "Más fotos",
         searchPlaceholder: "Buscar escenas (París, yoga…)",
         searchClear: "Limpiar búsqueda",
         noResults: "No encontramos escenas para \"{q}\". Prueba \"París\", \"yoga\", \"casa\" o \"café\".",
+        zeroTitle: "Sin escenas para \u201c{q}\u201d",
+        zeroSub: "Se guarda como tarjeta de deseo en tu tablero.",
+        zeroCta: "Agregar como deseo",
+        zeroSearchAll: "Buscar en todas las categorías",
+        zeroClear: "Limpiar búsqueda y ver todas",
         resultCount: "{n} resultados",
         resultCountOne: "1 resultado",
-        wishPlaceholder: "Agregar deseo propio…",
-        wishAdd: "Agregar",
+        uploadShort: "Subir board",
+        wishHeaderBtn: "Escribe un deseo propio",
+        wishHeaderBtnShort: "Deseo propio",
+        wishModalTitle: "Escribe un deseo propio",
+        wishModalSub: "Se guarda como tarjeta de deseo en tu tablero.",
+        wishPlaceholder: "Ej. Estudio de cerámica…",
+        wishAdd: "Agregar deseo",
+        wishAddShort: "Deseo",
+        wishSubmit: "Agregar al tablero",
+        wishCancel: "Cancelar",
+        wishHelper: "Hasta 32 caracteres · va directo a tu tablero",
         wishLabel: "Deseo propio",
-        addFromSearch: "Agregar \"{q}\" como deseo",
+        wishAddedToast: "Agregado \u201c{q}\u201d",
+        wishDupToast: "Ya está en tu tablero",
+        undo: "Deshacer",
+        addFromSearch: "Agregar como deseo",
         boardReadyEyebrow: "Tu board",
         boardReadyTitle: "Tu board está listo.",
         boardReadySub: "Revisa tu imagen antes de continuar.",
@@ -1265,16 +1301,27 @@
       if (!VALID_AUDIO_MODES[merged.audioMode]) merged.audioMode = "subliminal";
       if (!VALID_PLANS[merged.planTier]) merged.planTier = "director";
       if (!Array.isArray(merged.guests)) merged.guests = [];
+      if (!Array.isArray(merged.becoming)) merged.becoming = [];
       if (!Array.isArray(merged.customWishes)) merged.customWishes = [];
       var wishIds = {};
       merged.customWishes.forEach(function (w) { if (w && w.id) wishIds[w.id] = true; });
       if (Array.isArray(merged.selectedScenes)) {
-        merged.selectedScenes = merged.selectedScenes.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
+        var seenSel = {};
+        merged.selectedScenes = merged.selectedScenes.filter(function (id) {
+          if ((!SCENE_MAP[id] && !wishIds[id]) || seenSel[id]) return false;
+          seenSel[id] = true;
+          return true;
+        });
       } else {
         merged.selectedScenes = [];
       }
       if (Array.isArray(merged.sceneOrder)) {
-        merged.sceneOrder = merged.sceneOrder.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
+        var seenOrd = {};
+        merged.sceneOrder = merged.sceneOrder.filter(function (id) {
+          if ((!SCENE_MAP[id] && !wishIds[id]) || seenOrd[id]) return false;
+          seenOrd[id] = true;
+          return true;
+        });
       } else {
         merged.sceneOrder = merged.selectedScenes.slice();
       }
@@ -1550,7 +1597,14 @@
     waveRaf: null,
     activeCategory: "All",
     sceneQuery: "",
+    wishComposerOpen: false,
+    wishDraftText: "",
+    wishErrText: "",
+    wishToast: null,
+    wishToastTimer: null,
     allLimit: 24,
+    sceneObserver: null,
+    sceneScrollFallback: null,
     showDiscount: false,
     discountMsg: "",
     stillsNotice: "",
@@ -1687,6 +1741,12 @@
     }
     if (prevStep !== step) {
       stopStepMedia();
+      if (prevStep === "builder") {
+        detachSceneInfiniteScroll();
+        session.wishComposerOpen = false;
+        session.wishErrText = "";
+        clearWishToast();
+      }
     }
     if (draft.step === "checkout" && step !== "checkout") {
       session.checkoutBusy = false;
@@ -1883,6 +1943,11 @@
     session.recStartMs = 0;
     session.activeCategory = "All";
     session.sceneQuery = "";
+    session.wishComposerOpen = false;
+    session.wishDraftText = "";
+    session.wishErrText = "";
+    clearWishToast();
+    detachSceneInfiniteScroll();
     session.allLimit = 24;
     session.recSeconds = 0;
     session.recError = "";
@@ -1959,12 +2024,84 @@
 
   var MAX_WISH_LEN = 32;
 
+  function clipText(str, maxLen) {
+    var s = String(str || "");
+    if (typeof Array.from === "function") {
+      try { return Array.from(s).slice(0, maxLen).join(""); } catch (_e) { /* ignore */ }
+    }
+    return s.slice(0, maxLen);
+  }
+
+  function clearWishToast() {
+    if (session.wishToastTimer) {
+      clearTimeout(session.wishToastTimer);
+      session.wishToastTimer = null;
+    }
+    session.wishToast = null;
+    var toastEl = document.getElementById("vm-wish-toast");
+    if (toastEl) {
+      toastEl.hidden = true;
+      toastEl.innerHTML = "";
+    }
+  }
+
+  function renderWishToastInner() {
+    if (!session.wishToast) return "";
+    return (
+      '<span class="vm-wish-toast__text">' + esc(session.wishToast.text) + "</span>" +
+      (session.wishToast.undoId
+        ? '<button type="button" class="vm-wish-toast__undo" data-action="undo-wish">' + esc(t.builder.undo) + "</button>"
+        : "")
+    );
+  }
+
+  function showWishToast(text, undoId, undoRemoveDef) {
+    if (session.wishToastTimer) {
+      clearTimeout(session.wishToastTimer);
+      session.wishToastTimer = null;
+    }
+    session.wishToast = { text: text, undoId: undoId || "", undoRemoveDef: !!undoRemoveDef };
+    session.wishToastTimer = window.setTimeout(function () {
+      session.wishToastTimer = null;
+      session.wishToast = null;
+      var el = document.getElementById("vm-wish-toast");
+      if (el) {
+        el.hidden = true;
+        el.innerHTML = "";
+      }
+    }, 5500);
+  }
+
+  function renderEmptySceneCard(rawQuery) {
+    var cleanQ = clipText(String(rawQuery || "").replace(/\s+/g, " ").trim(), MAX_WISH_LEN);
+    var showSearchAll = session.activeCategory !== "All";
+    return (
+      '<div class="vm-empty-wrap">' +
+        '<div class="vm-empty-card" role="status">' +
+          '<span class="vm-empty-card__icon" aria-hidden="true">' + SVG_SPARKLE + "</span>" +
+          '<h3 class="vm-empty-card__title">' + esc(fmt(t.builder.zeroTitle, { q: cleanQ })) + "</h3>" +
+          '<p class="vm-empty-card__sub">' + esc(t.builder.zeroSub) + "</p>" +
+          '<button type="button" class="vm-empty-card__cta" data-action="add-wish-from-search">' +
+            SVG_PLUS + "<span>" + esc(t.builder.zeroCta) + "</span>" +
+          "</button>" +
+          (showSearchAll
+            ? '<button type="button" class="vm-empty-card__alt" data-action="search-all-categories">' + esc(t.builder.zeroSearchAll) + "</button>"
+            : "") +
+        "</div>" +
+        '<button type="button" class="vm-empty-clear" data-action="clear-search">' + esc(t.builder.zeroClear) + "</button>" +
+      "</div>"
+    );
+  }
+
   function addCustomWish(rawText) {
-    var cleaned = String(rawText || "").replace(/\s+/g, " ").trim().slice(0, MAX_WISH_LEN);
+    var cleaned = clipText(String(rawText || "").replace(/\s+/g, " ").trim(), MAX_WISH_LEN);
     if (!cleaned) return false;
     if (!Array.isArray(draft.customWishes)) draft.customWishes = [];
+    if (!Array.isArray(draft.selectedScenes)) draft.selectedScenes = [];
+    if (!Array.isArray(draft.sceneOrder)) draft.sceneOrder = [];
+    var foldedClean = foldText(cleaned);
     var existing = draft.customWishes.find(function (w) {
-      return w && String(w.text || "").toLowerCase() === cleaned.toLowerCase();
+      return w && foldText(w.text) === foldedClean;
     });
     var id;
     var isNewWish = !existing;
@@ -1974,21 +2111,112 @@
       id = "custom_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
       draft.customWishes.push({ id: id, text: cleaned });
     }
-    if (draft.selectedScenes.indexOf(id) === -1) {
+    var wasSelected = draft.selectedScenes.indexOf(id) !== -1;
+    if (!wasSelected) {
       draft.selectedScenes.push(id);
       draft.sceneOrder.push(id);
     }
     trackPostHog("vm_custom_wish_added", {
       is_new: isNewWish,
+      was_selected: wasSelected,
       text_len: cleaned.length,
       picks_count: draft.selectedScenes.length,
       step: draft.step,
       lang: lang,
     });
+    session.activeCategory = "All";
     session.sceneQuery = "";
+    session.wishComposerOpen = false;
+    session.wishDraftText = "";
+    session.wishErrText = "";
+    if (wasSelected) {
+      showWishToast(t.builder.wishDupToast, "", false);
+    } else {
+      showWishToast(fmt(t.builder.wishAddedToast, { q: existing ? existing.text : cleaned }), id, isNewWish);
+    }
     saveDraft(draft);
     render();
     return true;
+  }
+
+  function detachSceneInfiniteScroll() {
+    if (session.sceneObserver) {
+      try { session.sceneObserver.disconnect(); } catch (_od) { /* ignore */ }
+      session.sceneObserver = null;
+    }
+    if (session.sceneScrollFallback) {
+      try { window.removeEventListener("scroll", session.sceneScrollFallback); } catch (_sr) { /* ignore */ }
+      session.sceneScrollFallback = null;
+    }
+  }
+
+  function buildSceneMoreHtml(qNorm, shownCount, totalCount) {
+    if (!qNorm && session.activeCategory === "All" && shownCount < totalCount) {
+      return '<div id="vm-scene-sentinel" class="vm-scene-sentinel" aria-hidden="true"></div>';
+    }
+    if (qNorm && totalCount > 0) {
+      return '<span class="vm-scene-result-count">' + esc(totalCount === 1 ? t.builder.resultCountOne : fmt(t.builder.resultCount, { n: totalCount })) + "</span>";
+    }
+    return "";
+  }
+
+  function loadMoreScenesBatch() {
+    if (draft.step !== "builder") { detachSceneInfiniteScroll(); return false; }
+    var qNorm = foldText(String(session.sceneQuery || "").trim());
+    if (qNorm || session.activeCategory !== "All") { detachSceneInfiniteScroll(); return false; }
+    var gridEl = document.getElementById("vm-scene-grid");
+    var moreWrap = document.getElementById("vm-scene-more-wrap");
+    if (!gridEl) return false;
+    var wishScenes = getCustomWishScenes();
+    var matched = wishScenes.concat(INTERLEAVED_SCENES);
+    var shown = Math.max(session.allLimit, wishScenes.length + 24);
+    if (shown >= matched.length) {
+      if (moreWrap) moreWrap.innerHTML = "";
+      detachSceneInfiniteScroll();
+      return false;
+    }
+    var nextEnd = Math.min(matched.length, shown + 24);
+    var batch = matched.slice(shown, nextEnd);
+    session.allLimit = nextEnd;
+    gridEl.insertAdjacentHTML("beforeend", batch.map(renderSceneTile).join(""));
+    if (nextEnd >= matched.length) {
+      if (moreWrap) moreWrap.innerHTML = "";
+      detachSceneInfiniteScroll();
+      return false;
+    }
+    return true;
+  }
+
+  function attachSceneInfiniteScroll() {
+    detachSceneInfiniteScroll();
+    var sentinel = document.getElementById("vm-scene-sentinel");
+    if (!sentinel) return;
+    if (typeof window.IntersectionObserver === "function") {
+      var obs = new window.IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        var loaded = loadMoreScenesBatch();
+        if (loaded && session.sceneObserver) {
+          var s = document.getElementById("vm-scene-sentinel");
+          if (s) {
+            session.sceneObserver.unobserve(s);
+            session.sceneObserver.observe(s);
+          }
+        }
+      }, { rootMargin: "500px 0px" });
+      session.sceneObserver = obs;
+      obs.observe(sentinel);
+    } else {
+      var onScroll = function () {
+        var s = document.getElementById("vm-scene-sentinel");
+        if (!s) { detachSceneInfiniteScroll(); return; }
+        var rect = s.getBoundingClientRect();
+        if (rect.top <= (window.innerHeight || 800) + 500) {
+          loadMoreScenesBatch();
+        }
+      };
+      session.sceneScrollFallback = onScroll;
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
   }
 
   function renderSceneTile(sc) {
@@ -2027,6 +2255,7 @@
   var SVG_ARROW_RIGHT = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var SVG_CHECK = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 12.8 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var SVG_PLUS = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  var SVG_SPARKLE = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.2c.6 3.7 3.1 6.2 6.8 6.8-3.7.6-6.2 3.1-6.8 6.8-.6-3.7-3.1-6.2-6.8-6.8 3.7-.6 6.2-3.1 6.8-6.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   var SVG_X = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var SVG_MIC = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.75"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
   var SVG_UPLOAD = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 12V3.5m0 0L5.5 7M9 3.5 12.5 7M3.25 12.75v1.1a1.4 1.4 0 0 0 1.4 1.4h8.7a1.4 1.4 0 0 0 1.4-1.4v-1.1" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -2431,7 +2660,8 @@
     }
 
     if (step === "builder") {
-      var qNorm = foldText((session.sceneQuery || "").trim());
+      var rawQuery = String(session.sceneQuery || "").replace(/\s+/g, " ").trim();
+      var qNorm = foldText(rawQuery);
       var wishScenes = getCustomWishScenes();
       var basePool = session.activeCategory === "All"
         ? wishScenes.concat(INTERLEAVED_SCENES)
@@ -2449,7 +2679,10 @@
       var filtered = (!qNorm && session.activeCategory === "All")
         ? matched.slice(0, Math.max(session.allLimit, wishScenes.length + 24))
         : matched;
+      var isZeroGlobal = !!(qNorm && !filtered.length && session.activeCategory === "All");
       var chosen = getSelectedScenes();
+      var picksCount = chosen.length;
+      var remPicks = Math.max(0, 6 - picksCount);
       var slotHtml = "";
       if (chosen.length) {
         slotHtml = chosen.map(function (sc) {
@@ -2466,17 +2699,45 @@
       for (var sl = chosen.length; sl < 6; sl++) {
         slotHtml += '<div class="vm-dock-slot" aria-hidden="true">' + (sl + 1) + "</div>";
       }
+      var segHtml = "";
+      for (var sg = 0; sg < 6; sg++) {
+        segHtml += '<span class="' + (sg < picksCount ? "is-filled" : "") + '"></span>';
+      }
 
       var gridHtml = filtered.length
         ? filtered.map(renderSceneTile).join("")
-        : '<div class="vm-scene-empty">' +
-            "<p>" + esc(fmt(t.builder.noResults, { q: session.sceneQuery.trim() })) + "</p>" +
-            '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, MAX_WISH_LEN) })) + "</span></button>" +
-          "</div>";
+        : renderEmptySceneCard(rawQuery);
 
-      var moreHtml = (!qNorm && session.activeCategory === "All" && filtered.length < matched.length)
-        ? '<button type="button" class="vm-btn-ghost" data-action="more-scenes">' + esc(t.builder.more) + " (" + filtered.length + "/" + matched.length + ")</button>"
-        : (qNorm && matched.length > 0 ? '<span class="vm-scene-result-count">' + esc(matched.length === 1 ? t.builder.resultCountOne : fmt(t.builder.resultCount, { n: matched.length })) + "</span>" : "");
+      var moreHtml = buildSceneMoreHtml(qNorm, filtered.length, matched.length);
+      var wishLen = typeof Array.from === "function"
+        ? Array.from(String(session.wishDraftText || "")).length
+        : String(session.wishDraftText || "").length;
+
+      var modalHtml = session.wishComposerOpen
+        ? '<div class="vm-wish-modal-backdrop" data-wish-backdrop="1" role="presentation">' +
+            '<div class="vm-wish-modal" role="dialog" aria-modal="true" aria-labelledby="vm-wish-modal-title">' +
+              '<div class="vm-wish-modal__head">' +
+                '<div class="vm-wish-modal__titles">' +
+                  '<h3 id="vm-wish-modal-title">' + esc(t.builder.wishModalTitle) + "</h3>" +
+                  "<p>" + esc(t.builder.wishModalSub) + "</p>" +
+                "</div>" +
+                '<button type="button" class="vm-wish-modal__close" data-action="close-wish" aria-label="' + esc(t.builder.wishCancel) + '">' + SVG_X + "</button>" +
+              "</div>" +
+              '<form class="vm-wish-modal__form' + (session.wishErrText ? " is-error" : "") + '" id="vm-wish-form" novalidate>' +
+                '<input type="text" id="vm-wish-input" class="vm-wish-modal__input" maxlength="' + MAX_WISH_LEN + '" value="' + esc(session.wishDraftText || "") + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishModalTitle) + '" autocomplete="off" enterkeyhint="done">' +
+                '<div class="vm-wish-modal__meta">' +
+                  '<p class="vm-wish-err" id="vm-wish-err" role="alert" aria-live="polite"' + (session.wishErrText ? "" : " hidden") + ">" + esc(session.wishErrText || "") + "</p>" +
+                  '<p class="vm-wish-helper" id="vm-wish-helper"' + (session.wishErrText ? " hidden" : "") + ">" + esc(t.builder.wishHelper) + "</p>" +
+                  '<span class="vm-wish-count" id="vm-wish-count"' + (wishLen >= 24 ? "" : " hidden") + ">" + wishLen + "/" + MAX_WISH_LEN + "</span>" +
+                "</div>" +
+                '<div class="vm-wish-modal__actions">' +
+                  '<button type="button" class="vm-wish-modal__cancel" data-action="close-wish">' + esc(t.builder.wishModalCancel || t.builder.wishCancel) + "</button>" +
+                  '<button type="submit" class="vm-wish-modal__submit">' + SVG_SPARKLE + "<span>" + esc(t.builder.wishSubmit) + "</span></button>" +
+                "</div>" +
+              "</form>" +
+            "</div>" +
+          "</div>"
+        : "";
 
       return (
         renderStepWrap("vm-step--grid", (
@@ -2484,31 +2745,35 @@
             '<p class="eyebrow">' + esc(t.builder.eyebrow) + "</p>" +
             "<h2>" + esc(t.builder.title) + "</h2>" +
             "<p>" + esc(t.builder.sub) + "</p>" +
-            '<label class="vm-builder-upload">' +
-              '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
-              SVG_UPLOAD + "<span>" + esc(t.collage.uploadOwn) + "</span>" +
-            "</label>" +
+            '<div class="vm-builder-actions">' +
+              '<label class="vm-builder-pill">' +
+                '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' +
+                SVG_UPLOAD +
+                '<span class="vm-pill-full">' + esc(t.collage.uploadOwn) + "</span>" +
+                '<span class="vm-pill-short">' + esc(t.builder.uploadShort) + "</span>" +
+              "</label>" +
+              '<button type="button" class="vm-builder-pill" data-action="open-wish">' +
+                SVG_SPARKLE +
+                '<span class="vm-pill-full">' + esc(t.builder.wishHeaderBtn) + "</span>" +
+                '<span class="vm-pill-short">' + esc(t.builder.wishHeaderBtnShort) + "</span>" +
+              "</button>" +
+            "</div>" +
           "</div>" +
           alertHtml +
-          '<div class="vm-builder-sticky">' +
-            '<div class="vm-builder-tools">' +
+          '<div class="vm-builder-sticky' + (isZeroGlobal ? " is-zero-global" : "") + '" id="vm-builder-sticky">' +
+            '<div class="vm-builder-search-wrap">' +
               '<div class="vm-scene-search">' +
                 '<svg class="vm-scene-search__icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.75"/><path d="m13.6 13.6 3.6 3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>' +
                 '<input type="search" id="vm-scene-search" class="vm-scene-search__input" placeholder="' + esc(t.builder.searchPlaceholder) + '" value="' + esc(session.sceneQuery || "") + '" aria-label="' + esc(t.builder.searchPlaceholder) + '" autocomplete="off" enterkeyhint="search">' +
-                '<button type="button" id="vm-search-clear" class="vm-scene-search__clear" data-action="clear-search" aria-label="' + esc(t.builder.searchClear) + '"' + (qNorm ? "" : " hidden") + ">" + SVG_X + "</button>" +
-              "</div>" +
-              '<div class="vm-wish-wrap">' +
-                '<form class="vm-wish-form" id="vm-wish-form">' +
-                  '<input type="text" id="vm-wish-input" class="vm-wish-form__input" maxlength="' + MAX_WISH_LEN + '" placeholder="' + esc(t.builder.wishPlaceholder) + '" aria-label="' + esc(t.builder.wishPlaceholder) + '" autocomplete="off">' +
-                  '<button type="submit" class="vm-wish-form__btn">' + SVG_PLUS + "<span>" + esc(t.builder.wishAdd) + "</span></button>" +
-                "</form>" +
-                '<p class="vm-wish-err" id="vm-wish-err" role="alert" aria-live="polite" hidden></p>' +
+                '<button type="button" id="vm-search-clear" class="vm-scene-search__clear" data-action="clear-search" aria-label="' + esc(t.builder.searchClear) + '"' + (rawQuery ? "" : " hidden") + ">" + SVG_X + "</button>" +
               "</div>" +
             "</div>" +
-            '<div class="vm-tabs">' +
-            t.categories.map(function (c) {
-              return '<button type="button" class="vm-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (session.activeCategory === c.id) + '">' + esc(c.label) + "</button>";
-            }).join("") +
+            '<div class="vm-tabs-wrap" id="vm-builder-tabs-wrap"' + (isZeroGlobal ? " hidden" : "") + ">" +
+              '<div class="vm-tabs">' +
+              t.categories.map(function (c) {
+                return '<button type="button" class="vm-tab" data-cat="' + esc(c.id) + '" aria-pressed="' + (session.activeCategory === c.id) + '">' + esc(c.label) + "</button>";
+              }).join("") +
+              "</div>" +
             "</div>" +
           "</div>" +
           '<div class="vm-scene-grid' + (filtered.length ? "" : " is-empty") + '" id="vm-scene-grid">' +
@@ -2516,19 +2781,28 @@
           "</div>" +
           '<div id="vm-scene-more-wrap" style="text-align:center;margin-top:1.1rem">' + moreHtml + "</div>"
         )) +
+        '<div class="vm-wish-toast" id="vm-wish-toast" role="status" aria-live="polite"' + (session.wishToast ? "" : " hidden") + ">" +
+          renderWishToastInner() +
+        "</div>" +
         '<div class="vm-builder-dock">' +
           '<p class="vm-dock-err" id="vm-dock-err" role="alert" aria-live="polite" hidden></p>' +
           '<div class="vm-builder-dock__inner">' +
             '<div class="vm-dock-strip">' + slotHtml + "</div>" +
+            '<div class="vm-dock-progress-group">' +
+              '<div class="vm-dock-count-row">' +
+                '<span class="vm-dock-count">' + esc(picksCount < 6 ? fmt(t.builder.picksProgress, { n: picksCount }) : fmt(t.builder.picks, { n: picksCount })) + "</span>" +
+                (picksCount > 0
+                  ? '<button type="button" class="vm-btn-link vm-dock-clear" data-action="clear-scenes">' + esc(t.builder.clear) + "</button>"
+                  : "") +
+              "</div>" +
+              '<span class="vm-dock-progress" aria-hidden="true">' + segHtml + "</span>" +
+            "</div>" +
             '<div class="vm-dock-right">' +
-              '<span class="vm-dock-count">' + esc(draft.selectedScenes.length < 6 ? fmt(t.builder.picksProgress, { n: draft.selectedScenes.length }) : fmt(t.builder.picks, { n: draft.selectedScenes.length })) + "</span>" +
-              (draft.selectedScenes.length > 0
-                ? '<button type="button" class="vm-btn-link" data-action="clear-scenes">' + esc(t.builder.clear) + "</button>"
-                : "") +
-              '<button type="button" class="vm-btn-primary' + (draft.selectedScenes.length < 6 ? " is-disabled" : "") + '" data-action="goto" data-target="collage"' + (draft.selectedScenes.length < 6 ? ' aria-disabled="true"' : "") + "><span>" + esc(t.builder.makeBtn) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+              '<button type="button" class="vm-btn-primary' + (picksCount < 6 ? " is-disabled vm-dock-cta--locked" : "") + '" data-action="goto" data-target="collage"' + (picksCount < 6 ? ' aria-disabled="true"' : "") + "><span>" + esc(picksCount < 6 ? fmt(t.builder.pickMoreBtn, { rem: remPicks }) : t.builder.makeBtn) + "</span>" + (picksCount < 6 ? "" : SVG_ARROW_RIGHT) + "</button>" +
             "</div>" +
           "</div>" +
-        "</div>"
+        "</div>" +
+        modalHtml
       );
     }
 
@@ -3606,15 +3880,20 @@
     document.body.setAttribute("data-vm-mode", onLanding ? "landing" : "studio");
     if (LANDING_EL) LANDING_EL.hidden = !onLanding;
     root.hidden = onLanding;
-    if (!onLanding) {
-      var focusSel = captureFocusSelector();
-      root.innerHTML = renderStep();
-      bindStepInputs();
-      if (focusSel) {
-        var nextEl = root.querySelector(focusSel);
-        if (nextEl && typeof nextEl.focus === "function") {
-          nextEl.focus({ preventScroll: true });
-        }
+    if (onLanding || draft.step !== "builder") {
+      detachSceneInfiniteScroll();
+    }
+    if (onLanding) {
+      root.innerHTML = "";
+      return;
+    }
+    var focusSel = session.wishComposerOpen ? "" : captureFocusSelector();
+    root.innerHTML = renderStep();
+    bindStepInputs();
+    if (focusSel) {
+      var nextEl = root.querySelector(focusSel);
+      if (nextEl && typeof nextEl.focus === "function") {
+        nextEl.focus({ preventScroll: true });
       }
     }
   }
@@ -5342,9 +5621,10 @@
     if (searchInput) {
       searchInput.addEventListener("input", function () {
         session.sceneQuery = searchInput.value || "";
-        var qNorm = foldText(session.sceneQuery.trim());
+        var rawQuery = session.sceneQuery.replace(/\s+/g, " ").trim();
+        var qNorm = foldText(rawQuery);
         var clearBtn = document.getElementById("vm-search-clear");
-        if (clearBtn) clearBtn.hidden = !qNorm;
+        if (clearBtn) clearBtn.hidden = !rawQuery;
         var gridEl = document.getElementById("vm-scene-grid");
         var moreWrap = document.getElementById("vm-scene-more-wrap");
         if (!gridEl) return;
@@ -5365,28 +5645,42 @@
         var filtered = (!qNorm && session.activeCategory === "All")
           ? matched.slice(0, Math.max(session.allLimit, wishScenes.length + 24))
           : matched;
+        var isZeroGlobal = !!(qNorm && !filtered.length && session.activeCategory === "All");
+        var stickyEl = document.getElementById("vm-builder-sticky");
+        var tabsWrapEl = document.getElementById("vm-builder-tabs-wrap");
+        if (stickyEl) stickyEl.classList.toggle("is-zero-global", isZeroGlobal);
+        if (tabsWrapEl) tabsWrapEl.hidden = isZeroGlobal;
         gridEl.classList.toggle("is-empty", !filtered.length);
         gridEl.innerHTML = filtered.length
           ? filtered.map(renderSceneTile).join("")
-          : '<div class="vm-scene-empty">' +
-              "<p>" + esc(fmt(t.builder.noResults, { q: session.sceneQuery.trim() })) + "</p>" +
-              '<button type="button" class="vm-btn-ghost vm-scene-empty__add" data-action="add-wish-from-search">' + SVG_PLUS + "<span>" + esc(fmt(t.builder.addFromSearch, { q: session.sceneQuery.trim().slice(0, MAX_WISH_LEN) })) + "</span></button>" +
-            "</div>";
+          : renderEmptySceneCard(rawQuery);
         if (moreWrap) {
-          moreWrap.innerHTML = (!qNorm && session.activeCategory === "All" && filtered.length < matched.length)
-            ? '<button type="button" class="vm-btn-ghost" data-action="more-scenes">' + esc(t.builder.more) + " (" + filtered.length + "/" + matched.length + ")</button>"
-            : (qNorm && matched.length > 0 ? '<span class="vm-scene-result-count">' + esc(matched.length === 1 ? t.builder.resultCountOne : fmt(t.builder.resultCount, { n: matched.length })) + "</span>" : "");
+          moreWrap.innerHTML = buildSceneMoreHtml(qNorm, filtered.length, matched.length);
         }
+        attachSceneInfiniteScroll();
       });
     }
+    attachSceneInfiniteScroll();
 
     var wishForm = document.getElementById("vm-wish-form");
     if (wishForm) {
       var wishInputEl = document.getElementById("vm-wish-input");
       if (wishInputEl) {
         wishInputEl.addEventListener("input", function () {
+          session.wishDraftText = clipText(wishInputEl.value || "", MAX_WISH_LEN);
+          session.wishErrText = "";
           var we = document.getElementById("vm-wish-err");
+          var wh = document.getElementById("vm-wish-helper");
+          var wc = document.getElementById("vm-wish-count");
           if (we) { we.textContent = ""; we.hidden = true; }
+          if (wh) wh.hidden = false;
+          if (wc) {
+            var curLen = typeof Array.from === "function"
+              ? Array.from(session.wishDraftText).length
+              : session.wishDraftText.length;
+            wc.textContent = curLen + "/" + MAX_WISH_LEN;
+            wc.hidden = curLen < 24;
+          }
           wishForm.classList.remove("is-error");
         });
       }
@@ -5395,7 +5689,10 @@
         var wi = document.getElementById("vm-wish-input");
         if (!wi) return;
         if (!addCustomWish(wi.value)) {
+          session.wishErrText = t.builder.wishEmptyErr;
           var errEl = document.getElementById("vm-wish-err");
+          var helperEl = document.getElementById("vm-wish-helper");
+          if (helperEl) helperEl.hidden = true;
           if (errEl) {
             errEl.textContent = t.builder.wishEmptyErr;
             errEl.hidden = false;
@@ -5694,7 +5991,30 @@
     }
   }
 
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && session.wishComposerOpen && draft.step === "builder") {
+      ev.preventDefault();
+      session.wishComposerOpen = false;
+      session.wishDraftText = "";
+      session.wishErrText = "";
+      render();
+      var wtEsc = document.querySelector('[data-action="open-wish"]');
+      if (wtEsc && wtEsc.focus) wtEsc.focus();
+    }
+  });
+
   document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-wish-backdrop") === "1" && root.contains(ev.target)) {
+      ev.preventDefault();
+      session.wishComposerOpen = false;
+      session.wishDraftText = "";
+      session.wishErrText = "";
+      render();
+      var wtBd = document.querySelector('[data-action="open-wish"]');
+      if (wtBd && wtBd.focus) wtBd.focus();
+      return;
+    }
+
     var startBtn = ev.target.closest("[data-vm-start]");
     if (startBtn) {
       ev.preventDefault();
@@ -5958,8 +6278,8 @@
     }
     else if (action === "goto") {
       var targetStep = btn.getAttribute("data-target");
-      if (draft.step === "builder" && targetStep === "collage" && draft.selectedScenes.length < 6) {
-        var rem = Math.max(1, 6 - draft.selectedScenes.length);
+      if (draft.step === "builder" && targetStep === "collage" && getSelectedScenes().length < 6) {
+        var rem = Math.max(1, 6 - getSelectedScenes().length);
         var dockErr = document.getElementById("vm-dock-err");
         if (dockErr) {
           dockErr.textContent = rem === 1 ? t.builder.minNeededErrOne : fmt(t.builder.minNeededErr, { rem: rem });
@@ -5994,11 +6314,46 @@
       var prevBoardUrl = clearUploadBoardState();
       goTo("builder");
       revokeSoon(prevBoardUrl);
+    } else if (action === "open-wish") {
+      session.wishComposerOpen = true;
+      session.wishDraftText = "";
+      session.wishErrText = "";
+      render();
+      var wOpenInput = document.getElementById("vm-wish-input");
+      if (wOpenInput && wOpenInput.focus) {
+        wOpenInput.focus();
+      }
+    } else if (action === "close-wish") {
+      session.wishComposerOpen = false;
+      session.wishDraftText = "";
+      session.wishErrText = "";
+      render();
+      var wTrigger = document.querySelector('[data-action="open-wish"]');
+      if (wTrigger && wTrigger.focus) wTrigger.focus();
     } else if (action === "clear-search") {
       session.sceneQuery = "";
       render();
       var si = document.getElementById("vm-scene-search");
       if (si) si.focus();
+    } else if (action === "search-all-categories") {
+      session.activeCategory = "All";
+      render();
+      var siAll = document.getElementById("vm-scene-search");
+      if (siAll) siAll.focus();
+    } else if (action === "undo-wish") {
+      var toastData = session.wishToast;
+      if (toastData && toastData.undoId) {
+        var uid = toastData.undoId;
+        draft.selectedScenes = (draft.selectedScenes || []).filter(function (id) { return id !== uid; });
+        draft.sceneOrder = (draft.sceneOrder || []).filter(function (id) { return id !== uid; });
+        if (toastData.undoRemoveDef && Array.isArray(draft.customWishes)) {
+          draft.customWishes = draft.customWishes.filter(function (w) { return w && w.id !== uid; });
+        }
+        if (draft.heroMomentId === uid) draft.heroMomentId = "";
+        saveDraft(draft);
+      }
+      clearWishToast();
+      render();
     } else if (action === "remove-board") {
       trackPostHog("vm_board_removed", {
         from_step: draft.step,
