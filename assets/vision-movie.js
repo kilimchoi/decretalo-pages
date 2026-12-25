@@ -788,9 +788,9 @@
         surprise: "Sorpréndeme",
         styles: [
           { id: "sun-bleached-16mm", img: "../../assets/styles-preview/sun-bleached-16mm.jpg?v=20261224v2", label: "16mm Sol y Mar", tag: "Favorita", desc: "Cielo pastel, grano suave" },
-          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg?v=20261224v2", label: "35mm Bruma Dorada", tag: "", desc: "Contraluz cálido champán" },
-          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg?v=20261224v2", label: "Super 8 Suave", tag: "", desc: "Destellos miel nostálgicos" },
-          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg?v=20261224v2", label: "Terciopelo Nocturno", tag: "", desc: "Índigo suave, bokeh ámbar" },
+          { id: "golden-haze-35mm", img: "../../assets/styles-preview/golden-haze-35mm.jpg?v=20261224v2", label: "35mm Bruma Dorada", tag: "", desc: "Contraluz cálido" },
+          { id: "soft-super-8", img: "../../assets/styles-preview/soft-super-8.jpg?v=20261224v2", label: "Super 8 Suave", tag: "", desc: "Miel nostálgica" },
+          { id: "midnight-velvet", img: "../../assets/styles-preview/midnight-velvet.jpg?v=20261224v2", label: "Terciopelo Nocturno", tag: "", desc: "Índigo y ámbar" },
           { id: "editorial-daylight", img: "../../assets/styles-preview/editorial-daylight.jpg?v=20261224v2", label: "Luz Editorial", tag: "", desc: "Claridad limpia de revista" },
           { id: "kodachrome-vintage", img: "../../assets/styles-preview/kodachrome-vintage.jpg?v=20261224v2", label: "Kodachrome Vintage", tag: "", desc: "Color intenso estilo 1968" },
         ],
@@ -943,7 +943,7 @@
           },
           {
             id: "director",
-            name: "Director's Cut",
+            name: "Corte del Director",
             price: "$49.99",
             cents: 4999,
             seconds: 60,
@@ -954,7 +954,7 @@
           },
           {
             id: "collector",
-            name: "Collector's Edition",
+            name: "Edición Coleccionista",
             price: "$69.99",
             cents: 6999,
             seconds: 60,
@@ -3013,7 +3013,7 @@
       var fvStage = fvElapsed < 8
         ? t.preview.filmStage1
         : (fvElapsed < 24 ? t.preview.filmStage2 : (fvElapsed < 44 ? t.preview.filmStage3 : t.preview.filmStage4));
-      var fvStyleLabel = getStyleObjById((fvReady && fv.style) ? fv.style : draft.style).label;
+      var fvStyleLabel = getStyleObjById(((fvReady || fvLoading) && fv.style) ? fv.style : draft.style).label;
       var fvTitle = fvReady
         ? t.preview.filmTitleReady
         : (fvLoading ? t.preview.filmTitleLoading : t.preview.filmTitleFallback);
@@ -3227,41 +3227,50 @@
       var previewFrames = (session.preview && session.preview.status === "ok" && session.preview.frames.length)
         ? session.preview.frames
         : [];
-      var coVid = session.previewVideo || { status: "idle", blobUrl: "" };
-      var coHasVideo = coVid.status === "ready" && !!coVid.blobUrl;
-      var ticketImgUrl = previewFrames.length ? previewFrames[0].dataUrl : hero.url;
       var titleText = getLocalizedPosterTitle(draft, lang);
-      var coVideoSlotInner = previewFrames.length
-        ? (coHasVideo
-            ? '<video src="' + esc(coVid.blobUrl) + '" poster="' + esc(previewFrames[0].dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
-              renderVideoWatermarkHtml(true) +
-              '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
-              '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
-            : '<img src="' + esc(previewFrames[0].dataUrl) + '" alt="' + esc(previewFrames[0].label || titleText) + '" draggable="false">' +
+      var coVid = session.previewVideo || { status: "idle", blobUrl: "", style: "" };
+      var coHasVideo = coVid.status === "ready" && !!coVid.blobUrl;
+      var coHasCard = previewFrames.length > 0 || coHasVideo;
+      var coPosterAttr = previewFrames.length ? ' poster="' + esc(previewFrames[0].dataUrl) + '"' : "";
+      var coVidLabel = (previewFrames.length && previewFrames[0].label) || titleText;
+      var coNoteText = t.preview.videoTeaserLabel;
+      if (coHasVideo && coVid.style && coVid.style !== draft.style) {
+        coNoteText += " (" + getStyleObjById(coVid.style).label + ")";
+      }
+      var ticketImgUrl = previewFrames.length ? previewFrames[0].dataUrl : hero.url;
+      var coVideoSlotInner = coHasVideo
+        ? '<video src="' + esc(coVid.blobUrl) + '"' + coPosterAttr + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+          renderVideoWatermarkHtml(true) +
+          '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
+          '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
+        : (previewFrames.length
+            ? '<img src="' + esc(previewFrames[0].dataUrl) + '" alt="' + esc(previewFrames[0].label || titleText) + '" draggable="false">' +
               '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
               (coVid.status === "loading"
                 ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
-                : ""))
-        : "";
-      var coHeroCardHtml = previewFrames.length
+                : "")
+            : "");
+      var coHeroCardHtml = coHasCard
         ? '<div class="vm-co-hero">' +
-            '<button type="button" class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot" data-action="open-preview" data-preview-kind="' + (coHasVideo ? "video" : "still") + '" data-preview-idx="0" aria-label="' + esc((previewFrames[0].label || titleText) + " — " + t.preview.tapToExpand) + '">' +
+            '<button type="button" class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot" data-action="open-preview" data-preview-kind="' + (coHasVideo ? "video" : "still") + '" data-preview-idx="0" aria-label="' + esc(coVidLabel + " — " + t.preview.tapToExpand) + '">' +
               coVideoSlotInner +
             "</button>" +
             '<div class="vm-co-hero__body">' +
               '<span class="vm-co-hero__kicker">' + esc(t.preview.checkoutStripLabel) + "</span>" +
               '<h2 class="vm-co-hero__title">' + esc(titleText) + "</h2>" +
               '<p class="vm-co-hero__specs">' + esc(activePlan.ticketSpecs) + "</p>" +
-              '<p class="vm-co-hero__note" id="vm-co-video-note"' + (coHasVideo ? "" : " hidden") + ">" + esc(t.preview.videoTeaserLabel) + "</p>" +
-              '<div class="vm-ticket-strip vm-ticket-strip--co" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
-                previewFrames.slice(0, 3).map(function (fr, fi) {
-                  return (
-                    '<button type="button" class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co vm-ticket-strip__thumb--btn" data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc((fr.label || ("Preview " + (fi + 1))) + " — " + t.preview.tapToExpand) + '">' +
-                      '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
-                    "</button>"
-                  );
-                }).join("") +
-              "</div>" +
+              '<p class="vm-co-hero__note" id="vm-co-video-note"' + (coHasVideo ? "" : " hidden") + ">" + esc(coNoteText) + "</p>" +
+              (previewFrames.length
+                ? '<div class="vm-ticket-strip vm-ticket-strip--co" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
+                    previewFrames.slice(0, 3).map(function (fr, fi) {
+                      return (
+                        '<button type="button" class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co vm-ticket-strip__thumb--btn" data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc((fr.label || ("Preview " + (fi + 1))) + " — " + t.preview.tapToExpand) + '">' +
+                          '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(fr.label || ("Preview " + (fi + 1))) + '" draggable="false">' +
+                        "</button>"
+                      );
+                    }).join("") +
+                  "</div>"
+                : "") +
             "</div>" +
           "</div>"
         : '<div class="vm-ticket vm-ticket--compact">' +
@@ -4413,11 +4422,12 @@
 
   function openPreviewLightbox(kind, idx) {
     var pv = session.preview;
-    if (!pv || pv.status !== "ok" || !pv.frames.length) return;
-    var safeIdx = Math.max(0, Math.min(pv.frames.length - 1, Number(idx) || 0));
-    var fr = pv.frames[safeIdx];
     var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
     var showVideo = kind === "video" && pvid.status === "ready" && !!pvid.blobUrl;
+    var hasFrames = !!(pv && pv.status === "ok" && pv.frames.length);
+    if (!showVideo && !hasFrames) return;
+    var safeIdx = hasFrames ? Math.max(0, Math.min(pv.frames.length - 1, Number(idx) || 0)) : 0;
+    var fr = hasFrames ? pv.frames[safeIdx] : { label: t.preview.checkoutStripLabel, dataUrl: "" };
     var label = fr.label || t.preview.checkoutStripLabel;
     var cap = showVideo ? fmt(t.preview.lightboxVideoCap, { label: label }) : label;
 
@@ -4437,7 +4447,7 @@
         '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
         '<div class="vm-lightbox__media">' +
           (showVideo
-            ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+            ? '<video src="' + esc(pvid.blobUrl) + '"' + (fr.dataUrl ? ' poster="' + esc(fr.dataUrl) + '"' : "") + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
               renderVideoWatermarkHtml(false)
             : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(label) + '" draggable="false">') +
         "</div>" +
@@ -4491,9 +4501,12 @@
     if (draft.step !== "checkout") return;
     var slot = document.getElementById("vm-co-video-slot");
     var pv = session.preview;
-    if (!slot || !pv || pv.status !== "ok" || !pv.frames.length) return;
     var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
     var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
+    if (!slot || !pv || pv.status !== "ok" || !pv.frames.length) {
+      if (hasVideo) render();
+      return;
+    }
     var heroFrame = pv.frames[0];
     slot.classList.toggle("vm-co-video--playing", hasVideo);
     slot.setAttribute("data-preview-kind", hasVideo ? "video" : "still");
@@ -4521,7 +4534,7 @@
     else if (draft.step === "checkout") patchCheckoutPreviewVideo();
   }
 
-  function pollPreviewVideo(taskId, key, mySeq, attempt) {
+  function pollPreviewVideo(taskId, key, mySeq, attempt, immediate) {
     if (session.previewVideo.seq !== mySeq || attempt > 80) {
       if (session.previewVideo.seq === mySeq && session.previewVideo.status === "loading") {
         session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
@@ -4536,7 +4549,7 @@
         .then(function (res) {
           if (session.previewVideo.seq !== mySeq) return null;
           if (res.status === 202) {
-            pollPreviewVideo(taskId, key, mySeq, attempt + 1);
+            pollPreviewVideo(taskId, key, mySeq, attempt + 1, false);
             return null;
           }
           if (!res.ok) {
@@ -4564,14 +4577,14 @@
         })
         .catch(function () {
           if (session.previewVideo.seq !== mySeq) return;
-          if (attempt < 4) pollPreviewVideo(taskId, key, mySeq, attempt + 1);
+          if (attempt < 4) pollPreviewVideo(taskId, key, mySeq, attempt + 1, false);
           else {
             session.previewVideo = { status: "skipped", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: 0 };
             trackPostHog("vm_preview_video_failed", { reason: "network_error", lang: lang });
             refreshPreviewVideoStep();
           }
         });
-    }, 3500);
+    }, immediate ? 0 : 3500);
   }
 
   function replaySavedPreviewVideo() {
@@ -4590,7 +4603,7 @@
       startedAt: Date.now(),
     };
     ensurePreviewVideoTick();
-    pollPreviewVideo(saved.taskId, saved.key || "", mySeq, 0);
+    pollPreviewVideo(saved.taskId, saved.key || "", mySeq, 0, true);
     return true;
   }
 
@@ -6911,6 +6924,7 @@
     if (draft.step === "confirmed" || draft.step === "upload_photos") draft.step = "landing";
     if (draft.step === "preview") draft.step = "film_preview";
     if (draft.step === "film_preview") launchDirectFilmPreview();
+    else if (draft.step === "checkout" && session.previewVideo && session.previewVideo.taskId) replaySavedPreviewVideo();
     render();
   }
 })();

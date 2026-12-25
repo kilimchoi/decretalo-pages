@@ -982,11 +982,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v24/
+    /vision-movie\.js\?v=20261225v25/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v24/
+    /vision-movie\.js\?v=20261225v25/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
