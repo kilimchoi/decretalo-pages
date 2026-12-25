@@ -966,13 +966,15 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   const vmCss = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.css"), "utf8");
   assert.doesNotMatch(vmCss, /--vm-ink-muted/, "vision-movie.css must use --vm-muted (not undefined --vm-ink-muted)");
+  assert.doesNotMatch(vmCss, /min-height:\s*148px/, "Do not combine fixed min-height with aspect-ratio:4/3 on 320px style cards");
+  assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261224v10/
+    /vision-movie\.css\?v=20261224v11/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261224v10/
+    /vision-movie\.css\?v=20261224v11/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
