@@ -342,12 +342,13 @@
         videoLoading: "Animating your 4s clip (~35–75s)…",
         videoReadyNote: "4s watermarked preview · Full 1080p HD film + your voice unlocks at checkout.",
         stage1: "Reading your selfie & chosen film stock…",
+        stage1Deferred: "Preparing your look & chosen film stock…",
         stage2: "Lighting & framing 3 magazine portraits…",
         stage3: "Developing color grade & analog grain…",
         stage4: "Almost ready — polishing your final frames…",
         guestNote: "Any guests or pets you added appear in your full rendered film.",
-        cta: "Customize look & continue",
-        skipToCheckout: "Continue to look & voice",
+        cta: "Continue to voice & music",
+        skipToCheckout: "Continue to voice & music",
         note: "Preview frames are created briefly in memory and never stored before checkout.",
         checkoutStripLabel: "Your preview",
         videoBadgeShort: "4s teaser",
@@ -368,7 +369,7 @@
         filmSubRateLimited: "You've already used today's free video preview — your full film will still animate your centerpiece moment in {style}.",
         filmStage1: "Preparing your centerpiece scene…",
         filmStage2: "Animating natural motion & lighting…",
-        filmStage3: "Applying your chosen film stock & grain…",
+        filmStage3: "Matching your chosen mood & lighting…",
         filmStage4: "Almost ready — finalizing your 4s clip…",
         filmVoicePlay: "Play with your voice",
         filmVoiceStop: "Mute voice",
@@ -841,12 +842,13 @@
         videoLoading: "Animando tu adelanto de 4s (~35–75s)…",
         videoReadyNote: "Adelanto de 4s con marca de agua · Película 1080p HD completa + tu voz al pagar.",
         stage1: "Leyendo tu selfie y estilo elegido…",
+        stage1Deferred: "Preparando tu look y estilo visual…",
         stage2: "Iluminando y encuadrando 3 retratos editoriales…",
         stage3: "Revelando color y grano de película…",
         stage4: "Casi listo — afinando tus fotogramas…",
         guestNote: "Tus invitados y mascotas aparecerán en la película final completa.",
-        cta: "Personalizar estilo y seguir",
-        skipToCheckout: "Continuar a estilo y voz",
+        cta: "Continuar a voz y música",
+        skipToCheckout: "Continuar a voz y música",
         note: "Los fotogramas se generan brevemente en memoria y no se guardan antes del pago.",
         checkoutStripLabel: "Tu vista previa",
         videoBadgeShort: "4s previa",
@@ -867,7 +869,7 @@
         filmSubRateLimited: "Ya usaste tu previa en video gratis de hoy — tu película completa animará tu momento central en {style}.",
         filmStage1: "Preparando tu escena central…",
         filmStage2: "Animando movimiento natural e iluminación…",
-        filmStage3: "Aplicando tu estilo visual y grano…",
+        filmStage3: "Afinando el estilo e iluminación elegidos…",
         filmStage4: "Casi listo — afinando tu clip de 4s…",
         filmVoicePlay: "Reproducir con tu voz",
         filmVoiceStop: "Silenciar voz",
@@ -1519,8 +1521,8 @@
 
   var LANDING_EL = document.getElementById("vm-landing");
   var STEPS = [
-    "builder", "collage", "board_preview", "moment", "people", "preview",
-    "style", "voice", "film_preview", "poster", "email", "checkout", "upsells",
+    "builder", "collage", "board_preview", "moment", "people", "style", "preview",
+    "voice", "film_preview", "poster", "email", "checkout", "upsells",
   ];
 
   function stopAudioMeter() {
@@ -1976,8 +1978,8 @@
   var STAGE_MAP = {
     q1: 0, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0,
     builder: 0, collage: 0, board_preview: 0, moment: 0,
-    people: 1, preview: 1,
-    style: 2, voice: 2, film_preview: 2,
+    people: 1,
+    style: 2, preview: 2, voice: 2, film_preview: 2,
     poster: 3, email: 3, checkout: 3,
   };
 
@@ -2474,7 +2476,7 @@
           '<div class="vm-collage-plaque" aria-hidden="true">2027</div>' +
         "</div>" +
         '<div class="vm-collage-controls">' +
-          '<div class="vm-layout-seg" role="group" aria-label="Layout mode">' +
+          '<div class="vm-layout-seg" role="group" aria-label="' + esc(lang === "es" ? "Modo de diseño" : "Layout mode") + '">' +
             '<button type="button" class="vm-layout-seg__btn" data-layout="mosaic" aria-pressed="' + (!isScrapbook) + '">' + esc(t.collage.mosaic) + "</button>" +
             '<button type="button" class="vm-layout-seg__btn" data-layout="scrapbook" aria-pressed="' + isScrapbook + '">' + esc(t.collage.scrapbook) + "</button>" +
           "</div>" +
@@ -2830,7 +2832,7 @@
         }).join("") +
         "</div>" +
         '<div class="vm-actions vm-actions--center">' +
-          '<button type="button" class="vm-btn-primary" style="min-width:220px" data-action="goto" data-target="voice"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary" style="min-width:220px" data-action="goto" data-target="preview"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -2887,11 +2889,11 @@
             "</div>" +
             '<audio id="vm-playback-audio" src="' + esc(session.audioUrl) + '" preload="metadata" playsinline webkit-playsinline></audio>' +
             '<div class="vm-player-row">' +
-              '<button type="button" class="vm-player-play" data-action="toggle-play-audio" aria-label="Play recording" aria-pressed="false">' +
+              '<button type="button" class="vm-player-play" data-action="toggle-play-audio" aria-label="' + esc(lang === "es" ? "Reproducir grabación" : "Play recording") + '" aria-pressed="false">' +
                 '<svg class="vm-player-play__tri" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3.8v12.4c0 .7.75 1.15 1.36.78l10.2-6.2a.9.9 0 0 0 0-1.56L6.36 3.02A.9.9 0 0 0 5 3.8Z"/></svg>' +
                 '<svg class="vm-player-play__pause" width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1.2"/><rect x="11.5" y="3.5" width="4" height="13" rx="1.2"/></svg>' +
               "</button>" +
-              '<div class="vm-player-wave" id="vm-player-wave" role="slider" aria-label="Audio progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">' + barsHtml + "</div>" +
+              '<div class="vm-player-wave" id="vm-player-wave" role="slider" aria-label="' + esc(lang === "es" ? "Progreso del audio" : "Audio progress") + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">' + barsHtml + "</div>" +
               '<span class="vm-player-dur" id="vm-player-dur">0:00 / ' + durDisplay + "</span>" +
             "</div>" +
             '<div class="vm-player-actions">' +
@@ -2918,9 +2920,9 @@
         "</div>" +
         '<div class="vm-script-card">' + esc(scriptText) + "</div>" +
         (hasAudioClip ? playerHtml : instrumentHtml) +
-        (session.recError ? '<p class="vm-muted-note" style="color:#ffb4b6;text-align:center;margin:0 0 0.85rem">' + esc(session.recError) + "</p>" : "") +
+        (session.recError ? '<p class="vm-muted-note" style="color:#7d2020;font-weight:500;text-align:center;margin:0 0 0.85rem">' + esc(session.recError) + "</p>" : "") +
         '<div class="vm-mix-group">' +
-          '<div class="vm-mix-seg" role="group" aria-label="Audio mix mode">' +
+          '<div class="vm-mix-seg" role="group" aria-label="' + esc(lang === "es" ? "Modo de mezcla de audio" : "Audio mix mode") + '">' +
           t.voice.modes.map(function (m) {
             var sel = draft.audioMode === m.id;
             return (
@@ -3067,18 +3069,21 @@
         : (pv.status === "rate_limited"
             ? t.preview.subRateLimited
             : (isFallback ? t.preview.subFallback : fmt(t.preview.subLoading, { style: pStyle })));
-      var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
-      var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
+      var pvid = session.previewVideo || { status: "idle", blobUrl: "", style: "" };
+      var hasVideo = pvid.status === "ready" && !!pvid.blobUrl && (!pvid.style || pvid.style === (pv.usedStyle || draft.style));
+      var heroIdx = isReady ? pv.frames.findIndex(function (x) { return x && x.slot === "hero"; }) : 0;
+      if (heroIdx < 0) heroIdx = 0;
       var pvGridCls = "vm-preview-grid" + (isReady && pv.frames.length === 2 ? " vm-preview-grid--2" : (isReady && pv.frames.length === 1 ? " vm-preview-grid--1" : ""));
       var pvElapsedSec = pv.startedAt ? Math.max(0, Math.floor((Date.now() - pv.startedAt) / 1000)) : 0;
-      var pvStageMsg = pvElapsedSec < 4 ? t.preview.stage1 : (pvElapsedSec < 8 ? t.preview.stage2 : (pvElapsedSec < 13 ? t.preview.stage3 : t.preview.stage4));
+      var pvStage1 = draft.selfieDeferred === true ? t.preview.stage1Deferred : t.preview.stage1;
+      var pvStageMsg = pvElapsedSec < 4 ? pvStage1 : (pvElapsedSec < 8 ? t.preview.stage2 : (pvElapsedSec < 13 ? t.preview.stage3 : t.preview.stage4));
       var pvBody = isFallback
         ? renderPosterHtml()
         : (
             '<div class="' + pvGridCls + '" id="vm-preview-grid">' +
             (isReady
               ? pv.frames.map(function (fr, fi) {
-                  var isHeroVid = fi === 0 && hasVideo;
+                  var isHeroVid = fi === heroIdx && hasVideo;
                   var mediaHtml = isHeroVid
                     ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
                       renderVideoWatermarkHtml(false) +
@@ -3134,7 +3139,7 @@
           : "") +
         '<p class="vm-muted-note" style="text-align:center;margin:0.35rem 0 0.8rem">' + esc(t.preview.note) + "</p>" +
         '<div class="vm-actions vm-actions--center" style="max-width:420px;width:100%;margin:0 auto">' +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="style"><span>' + esc(isReady ? t.preview.cta : t.preview.skipToCheckout) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="voice"><span>' + esc(isReady ? t.preview.cta : t.preview.skipToCheckout) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
     }
@@ -4484,7 +4489,7 @@
         .then(function (blob) {
           if (!blob || session.previewVideo.seq !== mySeq) return;
           var oldUrl = session.previewVideo.blobUrl;
-          session.previewVideo = { status: "ready", key: key, taskId: taskId, blobUrl: URL.createObjectURL(blob), seq: mySeq, startedAt: session.previewVideo.startedAt || 0 };
+          session.previewVideo = { status: "ready", key: key, taskId: taskId, style: session.previewVideo.style || "", blobUrl: URL.createObjectURL(blob), seq: mySeq, startedAt: session.previewVideo.startedAt || 0 };
           trackPostHog(
             "vm_preview_video_ready",
             { lang: lang, style: draft.style },
@@ -4512,7 +4517,8 @@
     if (session.previewVideo.key === key && (session.previewVideo.status === "loading" || session.previewVideo.status === "ready")) return;
     var mySeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
     var startedAt = Date.now();
-    session.previewVideo = { status: "loading", key: key, taskId: "", blobUrl: "", seq: mySeq, startedAt: startedAt };
+    var reqVidStyle = draft.style || (session.preview && session.preview.usedStyle) || "sun-bleached-16mm";
+    session.previewVideo = { status: "loading", key: key, taskId: "", style: reqVidStyle, blobUrl: "", seq: mySeq, startedAt: startedAt };
     ensurePreviewVideoTick();
     trackPostHog("vm_preview_video_started", {
       lang: lang,
@@ -4620,7 +4626,8 @@
       var tEl = document.getElementById("vm-preview-timer");
       if (!tEl) return;
       var s = Math.max(0, Math.floor((Date.now() - (session.preview.startedAt || Date.now())) / 1000));
-      var msg = s < 4 ? t.preview.stage1 : (s < 8 ? t.preview.stage2 : (s < 13 ? t.preview.stage3 : t.preview.stage4));
+      var pvS1 = draft.selfieDeferred === true ? t.preview.stage1Deferred : t.preview.stage1;
+      var msg = s < 4 ? pvS1 : (s < 8 ? t.preview.stage2 : (s < 13 ? t.preview.stage3 : t.preview.stage4));
       tEl.innerHTML = '<span class="tabular">' + formatTimer(s) + "</span> · " + esc(msg);
     }, 1000);
     if (draft.step === "preview") render();
@@ -4745,7 +4752,7 @@
     if (hasWarn) {
       return '<span class="vm-thumb-status vm-thumb-status--warn" role="img" aria-label="' + esc(match.warnings[0]) + '" title="' + esc(match.warnings[0]) + '">!</span>';
     }
-    return '<span class="vm-thumb-status vm-thumb-status--ok" role="img" aria-label="OK">✓</span>';
+    return '<span class="vm-thumb-status vm-thumb-status--ok" role="img" aria-label="' + esc(lang === "es" ? "Correcto" : "OK") + '">✓</span>';
   }
 
   function renderSelfieCheckHtml() {
@@ -5779,7 +5786,7 @@
       submitDeferredPhotos();
     } else if (action === "submit-people") {
       if (draft.selfieDeferred === true) {
-        goTo("preview");
+        goTo("style");
         return;
       }
       if (!session.selfies.length) {
@@ -5815,7 +5822,7 @@
         render();
         return;
       }
-      goTo("preview");
+      goTo("style");
     } else if (action === "regenerate-preview") {
       invalidatePreview();
       runPreviewGeneration();

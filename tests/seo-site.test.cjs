@@ -923,11 +923,13 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /extractMaxHint:/);
   assert.match(vmScript, /id="vm-moment-form"/);
   assert.match(vmScript, /id="vm-board-goal-form"/);
-  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "preview",\s*"style", "voice", "film_preview", "poster", "email", "checkout", "upsells"/);
+  assert.match(vmScript, /"builder", "collage", "board_preview", "moment", "people", "style", "preview",\s*"voice", "film_preview", "poster", "email", "checkout", "upsells"/);
   assert.doesNotMatch(vmScript, /data-target="ending"/);
   assert.match(vmScript, /if \(merged\.step === "ending"\) merged\.step = "voice";/);
   assert.match(vmScript, /summaryHero:\s*"Centerpiece"/);
   assert.match(vmScript, /summaryHero:\s*"Momento central"/);
+  assert.match(vmScript, /stage1Deferred:\s*"Preparing your look/);
+  assert.match(vmScript, /stage1Deferred:\s*"Preparando tu look/);
   assert.match(
     vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
     /if \(step === "collage" && draft\.boardRoute === "upload"\)/
@@ -935,6 +937,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(
     vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
     /f && f\.slot === "hero"/
+  );
+  assert.doesNotMatch(
+    vmScript,
+    /#ffb4b6/i,
+    "vision-movie.js must not use unreadable pale-pink #ffb4b6 on light paper"
   );
   assert.doesNotMatch(
     vmScript.replace(/^\s*\/\*[\s\S]*?\*\//, ""),
@@ -945,11 +952,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.doesNotMatch(vmCss, /--vm-ink-muted/, "vision-movie.css must use --vm-muted (not undefined --vm-ink-muted)");
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v17/
+    /vision-movie\.js\?v=20261224v18/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v17/
+    /vision-movie\.js\?v=20261224v18/
   );
 
   // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
