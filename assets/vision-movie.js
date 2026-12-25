@@ -963,7 +963,7 @@
   var SCENE_MAP = {};
   SCENES.forEach(function (s) { SCENE_MAP[s.id] = s; });
 
-  var PRESELECTED_SCENES = [
+  var FEATURED_SCENES = [
     "travel_amalfi",
     "travel_paris",
     "success_bizclass",
@@ -979,8 +979,8 @@
     });
     var seen = {};
     var out = [];
-    // Put the 6 pre-selected starter scenes near the top so users immediately see what's checked
-    PRESELECTED_SCENES.forEach(function (id) {
+    // Pin curated hero scenes near the top of the catalog without pre-selecting them
+    FEATURED_SCENES.forEach(function (id) {
       if (SCENE_MAP[id] && !seen[id]) {
         seen[id] = true;
         out.push(SCENE_MAP[id]);
@@ -1014,10 +1014,10 @@
       affirmationId: "",
       affirmation: "",
       boardRoute: "build",
-      selectedScenes: PRESELECTED_SCENES.slice(),
+      selectedScenes: [],
       customWishes: [],
       collageLayout: "scrapbook",
-      sceneOrder: PRESELECTED_SCENES.slice(),
+      sceneOrder: [],
       heroMomentId: "",
       style: "sun-bleached-16mm",
       secondStyle: "golden-haze-35mm",
@@ -1046,7 +1046,7 @@
       if (Array.isArray(merged.selectedScenes)) {
         merged.selectedScenes = merged.selectedScenes.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
       } else {
-        merged.selectedScenes = PRESELECTED_SCENES.slice();
+        merged.selectedScenes = [];
       }
       if (Array.isArray(merged.sceneOrder)) {
         merged.sceneOrder = merged.sceneOrder.filter(function (id) { return !!SCENE_MAP[id] || !!wishIds[id]; });
@@ -1578,6 +1578,7 @@
       return w && String(w.text || "").toLowerCase() === cleaned.toLowerCase();
     });
     var id;
+    var isNewWish = !existing;
     if (existing) {
       id = existing.id;
     } else {
@@ -1588,6 +1589,13 @@
       draft.selectedScenes.push(id);
       draft.sceneOrder.push(id);
     }
+    trackPostHog("vm_custom_wish_added", {
+      is_new: isNewWish,
+      text_len: cleaned.length,
+      picks_count: draft.selectedScenes.length,
+      step: draft.step,
+      lang: lang,
+    });
     session.sceneQuery = "";
     saveDraft(draft);
     render();
@@ -4209,6 +4217,11 @@
     if (boardPolaroidImg) {
       boardPolaroidImg.addEventListener("error", function () {
         var badUrl = session.boardPreviewUrl;
+        trackPostHog("vm_board_upload_rejected", {
+          reason: "decode_error",
+          step: draft.step,
+          lang: lang,
+        });
         session.boardFile = null;
         session.boardPreviewUrl = "";
         draft.boardRoute = "build";
@@ -4224,16 +4237,28 @@
         var f = boardInput.files && boardInput.files[0];
         if (!f) return;
         if (!isAllowedBoardImage(f)) {
+          trackPostHog("vm_board_upload_rejected", {
+            reason: "invalid_type",
+            step: draft.step,
+            lang: lang,
+          });
           boardInput.value = "";
           session.validationErr = t.builder.badBoardFile;
           render();
           return;
         }
         var oldBoardUrl = session.boardPreviewUrl;
+        var fromStep = draft.step;
         session.validationErr = "";
         session.boardFile = f;
         session.boardPreviewUrl = setPreviewUrl(f);
         draft.boardRoute = "upload";
+        trackPostHog("vm_board_uploaded", {
+          mime_type: String(f.type || "").split(";")[0].trim().toLowerCase() || "unknown",
+          size_kb: Math.round((f.size || 0) / 1024),
+          from_step: fromStep,
+          lang: lang,
+        });
         if (draft.step === "collage" || draft.step === "builder" || draft.step === "board_preview") {
           goTo("board_preview");
         } else {
@@ -4254,6 +4279,14 @@
           session.selfies.push({ name: f.name, file: f, url: setPreviewUrl(f) });
           added += 1;
         });
+        if (added > 0) {
+          trackPostHog("vm_selfie_uploaded", {
+            added_count: added,
+            total_count: session.selfies.length,
+            board_route: draft.boardRoute || "",
+            lang: lang,
+          });
+        }
         session.validationErr = "";
         render();
         if (added > 0) runSelfieValidation();
@@ -4267,6 +4300,11 @@
         if (!f) return;
         var oldGuestUrl = session.guestPhotos[gi] ? session.guestPhotos[gi].url : "";
         session.guestPhotos[gi] = { name: f.name, file: f, url: setPreviewUrl(f) };
+        trackPostHog("vm_guest_photo_uploaded", {
+          role: draft.guests[gi] ? draft.guests[gi].role : "guest",
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         session.validationErr = "";
         render();
         revokeSoon(oldGuestUrl);
@@ -4287,6 +4325,12 @@
     if (consentBox) {
       consentBox.addEventListener("change", function () {
         draft.consent18 = !!consentBox.checked;
+        trackPostHog("vm_consent_toggled", {
+          checked: draft.consent18,
+          has_selfie: session.selfies.length > 0,
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         saveDraft(draft);
         render();
       });
@@ -4483,6 +4527,7 @@
     var sceneId = btn.getAttribute("data-scene");
     if (sceneId) {
       var si = draft.selectedScenes.indexOf(sceneId);
+      var toggleAction = si !== -1 ? "remove" : "add";
       if (si !== -1) {
         draft.selectedScenes.splice(si, 1);
         draft.sceneOrder = draft.sceneOrder.filter(function (id) { return id !== sceneId; });
@@ -4490,6 +4535,15 @@
         draft.selectedScenes.push(sceneId);
         draft.sceneOrder.push(sceneId);
       }
+      trackPostHog("vm_scene_toggled", {
+        action: toggleAction,
+        scene_id: sceneId,
+        source: btn.classList && btn.classList.contains("vm-dock-thumb__x") ? "dock" : "tile",
+        is_custom: sceneId.indexOf("custom_") === 0,
+        picks_count: draft.selectedScenes.length,
+        step: draft.step,
+        lang: lang,
+      });
       saveDraft(draft);
       render();
       return;
@@ -4506,6 +4560,12 @@
     var momentId = btn.getAttribute("data-moment");
     if (momentId) {
       draft.heroMomentId = momentId;
+      trackPostHog("vm_moment_selected", {
+        moment_id: momentId,
+        is_custom: momentId.indexOf("custom_") === 0,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
       goTo("people");
       return;
     }
@@ -4541,6 +4601,11 @@
       var idx = parseInt(remSelfie, 10);
       var oldSelfieUrl = session.selfies[idx] ? session.selfies[idx].url : "";
       session.selfies.splice(idx, 1);
+      trackPostHog("vm_selfie_removed", {
+        remaining_count: session.selfies.length,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
       if (idx === 0) invalidatePreview();
       render();
       revokeSoon(oldSelfieUrl);
@@ -4551,6 +4616,11 @@
     var styleId = btn.getAttribute("data-style");
     if (styleId) {
       draft.style = styleId;
+      trackPostHog("vm_style_selected", {
+        style_id: styleId,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
       saveDraft(draft);
       render();
       return;
@@ -4559,6 +4629,12 @@
     var endingId = btn.getAttribute("data-ending");
     if (endingId) {
       draft.ending = endingId;
+      trackPostHog("vm_ending_selected", {
+        ending_id: endingId,
+        is_surprise: false,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
       saveDraft(draft);
       render();
       return;
@@ -4599,7 +4675,17 @@
     if (!action) return;
 
     if (action === "back") prevStep();
-    else if (action === "reset") resetAll();
+    else if (action === "reset") {
+      trackPostHog("vm_reset_clicked", {
+        from_step: draft.step,
+        picks_count: draft.selectedScenes.length,
+        has_board_upload: !!(session.boardFile || session.boardPreviewUrl),
+        selfie_count: session.selfies.length,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
+      resetAll();
+    }
     else if (action === "finish-home") {
       resetAll();
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -4623,6 +4709,10 @@
       if (si) si.focus();
     } else if (action === "remove-board") {
       var oldBu = session.boardPreviewUrl;
+      trackPostHog("vm_board_removed", {
+        from_step: draft.step,
+        lang: lang,
+      });
       session.boardFile = null;
       session.boardPreviewUrl = "";
       draft.boardRoute = "build";
@@ -4634,6 +4724,11 @@
       session.allLimit += 24;
       render();
     } else if (action === "clear-scenes") {
+      trackPostHog("vm_scenes_cleared", {
+        prev_count: draft.selectedScenes.length,
+        step: draft.step,
+        lang: lang,
+      });
       draft.selectedScenes = [];
       draft.sceneOrder = [];
       draft.heroMomentId = "";
@@ -4674,6 +4769,11 @@
       goTo("poster");
     } else if (action === "submit-people") {
       if (!session.selfies.length) {
+        trackPostHog("vm_people_blocked", {
+          reason: "missing_selfie",
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         session.validationErr = t.people.errSelfie;
         render();
         return;
@@ -4682,11 +4782,21 @@
         return !session.guestPhotos[gi] || !session.guestPhotos[gi].file;
       });
       if (missingGuestPhoto) {
+        trackPostHog("vm_people_blocked", {
+          reason: "missing_guest_photo",
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         session.validationErr = t.people.errGuestPhoto;
         render();
         return;
       }
       if (!draft.consent18) {
+        trackPostHog("vm_people_blocked", {
+          reason: "missing_consent",
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         session.validationErr = t.people.errConsent;
         render();
         return;
@@ -4700,6 +4810,12 @@
     } else if (action === "surprise-ending") {
       var ends = t.style.endings;
       draft.ending = ends[Math.floor(Math.random() * ends.length)].id;
+      trackPostHog("vm_ending_selected", {
+        ending_id: draft.ending,
+        is_surprise: true,
+        board_route: draft.boardRoute || "",
+        lang: lang,
+      });
       goTo("voice");
     } else if (action === "toggle-rec") {
       toggleRecording();

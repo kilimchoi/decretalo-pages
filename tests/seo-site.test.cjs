@@ -756,7 +756,7 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
       }),
     });
 
-    return new Promise((resolve) => setImmediate(() => resolve({ calls, phCalls, store })));
+    return new Promise((resolve) => setImmediate(() => resolve({ calls, phCalls, store, rootHtml: rootEl.innerHTML })));
   }
 
   // 1. Paid Director's Cut order fires Purchase once with matching eventID
@@ -844,9 +844,32 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_ready"/);
   assert.match(vmScript, /trackPostHog\(\s*"vm_preview_video_failed"/);
   assert.match(vmScript, /trackPostHog\(\s*"vm_initiate_checkout"/);
+  for (const ev of [
+    "vm_scene_toggled",
+    "vm_scenes_cleared",
+    "vm_custom_wish_added",
+    "vm_board_uploaded",
+    "vm_board_upload_rejected",
+    "vm_board_removed",
+    "vm_moment_selected",
+    "vm_selfie_uploaded",
+    "vm_selfie_removed",
+    "vm_guest_photo_uploaded",
+    "vm_consent_toggled",
+    "vm_people_blocked",
+    "vm_style_selected",
+    "vm_ending_selected",
+    "vm_reset_clicked",
+  ]) {
+    assert.match(vmScript, new RegExp(`trackPostHog\\(\\s*"${ev}"`));
+  }
   assert.match(vmScript, /data-action="auto-board"/);
   assert.match(vmScript, /function autoBuildStarterBoard\(/);
-  assert.match(vmScript, /var PRESELECTED_SCENES = \[/);
+  assert.match(vmScript, /var FEATURED_SCENES = \[/);
+  assert.doesNotMatch(vmScript, /PRESELECTED_SCENES/);
+  assert.match(vmScript, /selectedScenes:\s*\[\]/);
+  assert.match(vmScript, /sceneOrder:\s*\[\]/);
+  assert.match(vmScript, /merged\.selectedScenes = \[\];/);
   assert.match(vmScript, /var INTERLEAVED_SCENES = buildInterleavedScenes\(/);
   assert.match(vmScript, /id="vm-scene-search"/);
   assert.match(vmScript, /id="vm-wish-form"/);
@@ -866,18 +889,22 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /!session\.audioUrl && draft\.audioMode !== "music"/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v13/
+    /vision-movie\.js\?v=20261224v14/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261224v13/
+    /vision-movie\.js\?v=20261224v14/
   );
 
-  // 7. Direct-to-quiz (?start=quiz) lands directly on builder (matching live Aya Method flow)
+  // 7. Direct-to-quiz (?start=quiz) lands directly on builder with empty selections
   const quizStartRun = await runReturnScenario({
     search: "?start=quiz&utm_source=meta&utm_content=vid01_tasha_rm15_real",
     statusPayload: {},
   });
+  assert.doesNotMatch(quizStartRun.rootHtml, /class="vm-scene-tile"[^>]*aria-pressed="true"/);
+  assert.match(quizStartRun.rootHtml, /0 picks · 6 min/);
+  assert.match(quizStartRun.rootHtml, /data-target="collage" disabled>/);
+  assert.doesNotMatch(quizStartRun.rootHtml, /data-action="clear-scenes"/);
   assert.deepEqual(JSON.parse(JSON.stringify(quizStartRun.phCalls)), [
     [
       "vm_step_viewed",
