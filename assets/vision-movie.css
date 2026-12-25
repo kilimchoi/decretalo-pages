@@ -4498,7 +4498,23 @@ button.vm-ticket-strip__thumb--btn:focus-visible {
   margin-bottom: 0.14rem;
 }
 
-.vm-step--checkout .vm-plan-card__desc {
+.vm-step--checkout .vm-plan-bonus {
+  margin: 0.45rem 0 0;
+  padding: 0.34rem 0.65rem;
+  border-radius: var(--r-pill);
+  background: var(--vm-rose-soft);
+  color: var(--vm-rose);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  display: inline-block;
+}
+
+.vm-plan-bonus--confirmed {
+  margin: 0 0 0.7rem;
+}
+
+.vm-plan-card__desc {
   font-size: 0.76rem;
   line-height: 1.3;
 }

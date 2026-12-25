@@ -974,20 +974,25 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v15/
+    /vision-movie\.css\?v=20261225v16/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v15/
+    /vision-movie\.css\?v=20261225v16/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v30/
+    /vision-movie\.js\?v=20261225v32/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v30/
+    /vision-movie\.js\?v=20261225v32/
   );
+  assert.match(vmScript, /NEW_YEAR_BONUS_END_MS/);
+  assert.match(vmScript, /Free 2027 Vision Book PDF \(\$14\.99 value\)/);
+  assert.match(vmScript, /it\.id === "vision_book" && hasFreeBook/);
+  assert.match(vmScript, /\/api\/vision-movie\/leads/);
+  assert.match(vmScript, /vm_email_submitted/);
   assert.match(vmCss, /\.vm-builder-sticky\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*56px;/);
   assert.match(vmScript, /class="vm-builder-sticky"/);
   assert.match(vmScript, /vm_builder_blocked_cta/);

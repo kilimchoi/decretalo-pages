@@ -394,7 +394,7 @@
         sub: "We'll email a private 30-day download link in under 2 hours once your film is ready.",
         label: "Delivery email",
         placeholder: "you@example.com",
-        disclosure: "Continuing saves your email and preferences on this device. Full files upload securely at checkout.",
+        disclosure: "Continuing saves your email and preferences so we can deliver your film and help you finish if you step away. Full files upload securely at checkout.",
         marketing: "Send me occasional tips and updates from Decrétalo. Optional, unsubscribe anytime.",
         errEmail: "Enter a valid email address.",
         cta: "Continue to checkout",
@@ -403,6 +403,8 @@
         eyebrow: "Choose your plan",
         title: "Your 2027 Vision Movie",
         planHeading: "Select your edition",
+        nyBonusLine: "New Year Bonus (thru Jan 7): Free 2027 Vision Book PDF ($14.99 value)",
+        nyBonusIncluded: "Included free: 2027 Vision Book PDF (New Year Bonus · $14.99 value)",
         secondStockLabel: "2nd film stock (for your bonus 60s cut)",
         ticketSpecs: "{specs}",
         priceCurrency: "USD",
@@ -898,7 +900,7 @@
         sub: "Te mandaremos un enlace privado de 30 días en menos de 2 horas cuando tu película esté lista.",
         label: "Correo de entrega",
         placeholder: "tu@correo.com",
-        disclosure: "Al continuar guardamos tu correo y preferencias en este dispositivo. Tus archivos completos se suben de forma segura al pagar.",
+        disclosure: "Al continuar guardamos tu correo y preferencias para entregarte tu película y ayudarte si sales antes de pagar. Tus archivos completos se suben de forma segura al pagar.",
         marketing: "Envíame novedades y consejos de Decrétalo. Opcional, cancela cuando quieras.",
         errEmail: "Escribe un correo válido.",
         cta: "Ir al pago",
@@ -907,6 +909,8 @@
         eyebrow: "Elige tu plan",
         title: "Tu Película de Visión 2027",
         planHeading: "Elige tu edición",
+        nyBonusLine: "Bono Año Nuevo (hasta 7 ene): Libro de Visión 2027 PDF gratis ($14.99 valor)",
+        nyBonusIncluded: "Incluido gratis: Libro de Visión 2027 PDF (Bono Año Nuevo · $14.99 valor)",
         secondStockLabel: "2.º estilo visual (para tu corte extra de 60s)",
         ticketSpecs: "{specs}",
         priceCurrency: "USD",
@@ -1232,6 +1236,11 @@
     style: 1, voice: 1, film_preview: 1, poster: 1, email: 1,
     checkout: 1, upsells: 1, confirmed: 1, upload_photos: 1,
   };
+  var NEW_YEAR_BONUS_END_MS = Date.parse("2027-01-08T07:59:59Z");
+  function isNewYearBonusActive(planId) {
+    return (planId === "director" || planId === "collector") && Date.now() <= NEW_YEAR_BONUS_END_MS;
+  }
+
   var VALID_STYLES = {
     "sun-bleached-16mm": 1, "golden-haze-35mm": 1, "soft-super-8": 1,
     "midnight-velvet": 1, "editorial-daylight": 1, "kodachrome-vintage": 1,
@@ -3328,6 +3337,7 @@
                 '<span class="vm-plan-card__price">' + esc(plan.price) + "</span>" +
               "</div>" +
               '<p class="vm-plan-card__desc">' + esc(plan.summary) + "</p>" +
+              (isNewYearBonusActive(plan.id) ? '<p class="vm-plan-bonus">' + esc(t.checkout.nyBonusLine) + "</p>" : "") +
             "</button>"
           );
         }).join("") +
@@ -3524,33 +3534,42 @@
           ? '<div class="vm-info-rows"><div class="vm-info-row"><span>' + esc(t.confirmed.orderRef) + '</span><strong class="tabular">' + esc(session.orderId.slice(0, 8).toUpperCase()) + "</strong></div></div>"
           : "") +
         (paid
-          ? '<p style="font-weight:700;margin:1.25rem 0 0.45rem;font-size:0.95rem;color:var(--vm-ink)">' + esc(t.confirmed.upsellTitle) + "</p>" +
-            '<div class="vm-upsell-list">' +
-            t.upsells.items.map(function (it) {
-              var owned = (it.id === "express" && st.rushDelivery) ||
-                (it.id === "vision_book" && st.upsellVisionBook) ||
-                (it.id === "future_letter" && st.upsellFutureLetter) ||
-                (it.id === "custom_song" && st.upsellCustomSong);
-              var letterBox = (it.id === "future_letter" && !owned)
-                ? '<div class="vm-letter-wrap">' +
-                    '<label for="vm-future-letter">' + esc(t.upsells.letterLabel) + "</label>" +
-                    '<textarea id="vm-future-letter" class="vm-input vm-letter-input" maxlength="400" rows="3" placeholder="' + esc(t.upsells.letterPlaceholder) + '">' + esc(draft.futureLetterText || "") + "</textarea>" +
-                    '<span class="vm-letter-count" id="vm-letter-count">' + esc(fmt(t.upsells.letterCount, { n: (draft.futureLetterText || "").length })) + "</span>" +
-                  "</div>"
-                : "";
+          ? (function () {
+              var hasFreeBook = st.freeVisionBookBonus === true || isNewYearBonusActive(st.planTier || draft.planTier);
+              var visibleUpsells = t.upsells.items.filter(function (it) {
+                return !(it.id === "vision_book" && hasFreeBook);
+              });
               return (
-                '<div class="vm-upsell-card' + (it.id === "future_letter" && !owned ? " vm-upsell-card--stacked" : "") + '">' +
-                  '<div class="vm-upsell-card__row">' +
-                    "<div><strong>" + esc(it.title) + "</strong><p>" + esc(it.desc) + "</p></div>" +
-                    (owned
-                      ? '<span class="vm-option__tag">' + esc(t.confirmed.included) + "</span>"
-                      : '<button type="button" class="vm-btn-ghost" data-buy-upsell="' + esc(it.id) + '"' + (session.upsellBusy ? " disabled" : "") + ">" + esc(session.upsellBusy === it.id ? "…" : t.confirmed.addBtn + " " + it.price) + "</button>") +
-                  "</div>" +
-                  letterBox +
+                '<p style="font-weight:700;margin:1.25rem 0 0.45rem;font-size:0.95rem;color:var(--vm-ink)">' + esc(t.confirmed.upsellTitle) + "</p>" +
+                (hasFreeBook ? '<p class="vm-plan-bonus vm-plan-bonus--confirmed">' + esc(t.checkout.nyBonusIncluded) + "</p>" : "") +
+                '<div class="vm-upsell-list">' +
+                visibleUpsells.map(function (it) {
+                  var owned = (it.id === "express" && st.rushDelivery) ||
+                    (it.id === "vision_book" && st.upsellVisionBook) ||
+                    (it.id === "future_letter" && st.upsellFutureLetter) ||
+                    (it.id === "custom_song" && st.upsellCustomSong);
+                  var letterBox = (it.id === "future_letter" && !owned)
+                    ? '<div class="vm-letter-wrap">' +
+                        '<label for="vm-future-letter">' + esc(t.upsells.letterLabel) + "</label>" +
+                        '<textarea id="vm-future-letter" class="vm-input vm-letter-input" maxlength="400" rows="3" placeholder="' + esc(t.upsells.letterPlaceholder) + '">' + esc(draft.futureLetterText || "") + "</textarea>" +
+                        '<span class="vm-letter-count" id="vm-letter-count">' + esc(fmt(t.upsells.letterCount, { n: (draft.futureLetterText || "").length })) + "</span>" +
+                      "</div>"
+                    : "";
+                  return (
+                    '<div class="vm-upsell-card' + (it.id === "future_letter" && !owned ? " vm-upsell-card--stacked" : "") + '">' +
+                      '<div class="vm-upsell-card__row">' +
+                        "<div><strong>" + esc(it.title) + "</strong><p>" + esc(it.desc) + "</p></div>" +
+                        (owned
+                          ? '<span class="vm-option__tag">' + esc(t.confirmed.included) + "</span>"
+                          : '<button type="button" class="vm-btn-ghost" data-buy-upsell="' + esc(it.id) + '"' + (session.upsellBusy ? " disabled" : "") + ">" + esc(session.upsellBusy === it.id ? "…" : t.confirmed.addBtn + " " + it.price) + "</button>") +
+                      "</div>" +
+                      letterBox +
+                    "</div>"
+                  );
+                }).join("") +
                 "</div>"
               );
-            }).join("") +
-            "</div>"
+            })()
           : "") +
         '<div class="vm-diff-banner" style="margin-top:1rem">' +
           "<div><h3>" + esc(t.upsells.appTitle) + "</h3><p>" + esc(t.upsells.appSub) + "</p></div>" +
@@ -6165,6 +6184,40 @@
         return;
       }
       draft.email = draft.email.trim();
+      saveDraft(draft);
+      try {
+        var qsLead = new URLSearchParams(window.location.search || "");
+        var leadDomain = draft.email.split("@")[1] || "";
+        trackPostHog("vm_email_submitted", {
+          lang: lang,
+          plan_tier: getPlanObj().id,
+          style: draft.style,
+          audio_mode: draft.audioMode,
+          marketing_opt_in: !!draft.marketingOptIn,
+          email_domain: leadDomain.toLowerCase(),
+        });
+        if (API_BASE && typeof fetch === "function") {
+          fetch(API_BASE + "/api/vision-movie/leads", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({
+              email: draft.email,
+              sessionKey: session.previewSessionKey,
+              lang: lang,
+              planTier: getPlanObj().id,
+              marketingOptIn: !!draft.marketingOptIn,
+              style: draft.style,
+              audioMode: draft.audioMode,
+              utmSource: qsLead.get("utm_source") || "",
+              utmMedium: qsLead.get("utm_medium") || "",
+              utmCampaign: qsLead.get("utm_campaign") || "",
+              utmContent: qsLead.get("utm_content") || "",
+              metaAttribution: getMetaAttribution(),
+            }),
+          }).catch(function () { /* non-blocking lead capture */ });
+        }
+      } catch (_le) { /* ignore */ }
       goTo("checkout");
     } else if (action === "start-checkout") {
       startCheckoutFlow();
