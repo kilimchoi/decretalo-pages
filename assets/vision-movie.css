@@ -6065,6 +6065,12 @@ body[data-vm-mode="studio"] .vm-sticky-cta {
   box-shadow: 0 22px 46px rgba(31, 20, 14, 0.22);
 }
 
+@media (max-width: 480px) {
+  .vm-fvid-card {
+    width: min(260px, 70vw);
+  }
+}
+
 .vm-fvid-card--ready {
   border-color: rgba(154, 78, 63, 0.5);
   box-shadow: 0 24px 52px rgba(154, 78, 63, 0.2);

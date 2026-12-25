@@ -3029,7 +3029,7 @@
         var posterAttr = heroFr && heroFr.dataUrl ? ' poster="' + esc(heroFr.dataUrl) + '"' : "";
         fvMedia =
           '<div class="vm-fvid-card vm-fvid-card--ready">' +
-            '<video id="vm-film-preview-video" src="' + esc(fv.blobUrl) + '"' + posterAttr + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+            '<video id="vm-film-preview-video" src="' + esc(fv.blobUrl) + '"' + posterAttr + ' autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
             renderVideoWatermarkHtml(false) +
             '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>" +
           "</div>" +
@@ -3146,7 +3146,7 @@
               ? pv.frames.map(function (fr, fi) {
                   var isHeroVid = fi === heroIdx && hasVideo;
                   var mediaHtml = isHeroVid
-                    ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+                    ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(fr.dataUrl) + '" autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
                       renderVideoWatermarkHtml(false) +
                       '<span class="vm-preview-pill vm-preview-pill--vid" aria-hidden="true">' + esc(t.preview.videoPill) + "</span>" +
                       '<span class="vm-expand-cue" aria-hidden="true">' + SVG_EXPAND + "</span>"
@@ -3239,7 +3239,7 @@
       }
       var ticketImgUrl = previewFrames.length ? previewFrames[0].dataUrl : hero.url;
       var coVideoSlotInner = coHasVideo
-        ? '<video src="' + esc(coVid.blobUrl) + '"' + coPosterAttr + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+        ? '<video src="' + esc(coVid.blobUrl) + '"' + coPosterAttr + ' autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
           renderVideoWatermarkHtml(true) +
           '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
           '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
@@ -4447,7 +4447,7 @@
         '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
         '<div class="vm-lightbox__media">' +
           (showVideo
-            ? '<video src="' + esc(pvid.blobUrl) + '"' + (fr.dataUrl ? ' poster="' + esc(fr.dataUrl) + '"' : "") + ' autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+            ? '<video src="' + esc(pvid.blobUrl) + '"' + (fr.dataUrl ? ' poster="' + esc(fr.dataUrl) + '"' : "") + ' autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
               renderVideoWatermarkHtml(false)
             : '<img src="' + esc(fr.dataUrl) + '" alt="' + esc(label) + '" draggable="false">') +
         "</div>" +
@@ -4512,7 +4512,7 @@
     slot.setAttribute("data-preview-kind", hasVideo ? "video" : "still");
     slot.setAttribute("aria-label", (heroFrame.label || getLocalizedPosterTitle(draft, lang)) + " — " + t.preview.tapToExpand);
     slot.innerHTML = hasVideo
-      ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(heroFrame.dataUrl) + '" autoplay muted loop playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
+      ? '<video src="' + esc(pvid.blobUrl) + '" poster="' + esc(heroFrame.dataUrl) + '" autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
         renderVideoWatermarkHtml(true) +
         '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
         '<span class="vm-co-video__pill" aria-hidden="true">' + esc(t.preview.videoBadgeShort) + "</span>"
@@ -4522,7 +4522,16 @@
           ? '<span class="vm-co-video__pill vm-co-video__pill--loading" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
           : "");
     var noteEl = document.getElementById("vm-co-video-note");
-    if (noteEl) noteEl.hidden = !hasVideo;
+    if (noteEl) {
+      noteEl.hidden = !hasVideo;
+      if (hasVideo) {
+        var nextNote = t.preview.videoTeaserLabel;
+        if (pvid.style && pvid.style !== draft.style) {
+          nextNote += " (" + getStyleObjById(pvid.style).label + ")";
+        }
+        noteEl.textContent = nextNote;
+      }
+    }
   }
 
   function refreshPreviewVideoStep() {
