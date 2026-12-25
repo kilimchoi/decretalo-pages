@@ -897,7 +897,20 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /function launchFilmPreview\(/);
   assert.match(vmScript, /function clearUploadBoardState\(/);
   assert.match(vmScript, /function stopStepMedia\(/);
+  assert.match(vmScript, /function syncBoardSampleEdits\(/);
   assert.match(vmScript, /var MAX_HERO_MOMENT_LEN = 64;/);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /your board and choices stay inside your own browser/
+  );
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /Uploaded vision boards are saved privately for up to 30 days/
+  );
+  assert.match(
+    fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
+    /Los vision boards subidos se guardan de forma privada hasta por 30 días/
+  );
   assert.match(vmScript, /var VALID_STEPS = \{/);
   assert.match(vmScript, /result\.status === 429/);
   assert.match(vmScript, /filmSubRateLimited:/);

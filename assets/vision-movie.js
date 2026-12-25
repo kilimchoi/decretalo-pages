@@ -1335,7 +1335,7 @@
   var session = {
     boardFile: null,
     boardPreviewUrl: "",
-    boardExtract: { status: "idle", seq: 0, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "" },
+    boardExtract: { status: "idle", seq: 0, isValidBoard: true, uncertainReads: [], suggestedFilmStock: "", sampleId: "", sampleToken: "", editsSentSig: "" },
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
     previewSessionKey: (window.crypto && typeof window.crypto.randomUUID === "function")
@@ -1449,6 +1449,9 @@
       isValidBoard: true,
       uncertainReads: [],
       suggestedFilmStock: "",
+      sampleId: "",
+      sampleToken: "",
+      editsSentSig: "",
     };
     session.styleTouched = false;
     draft.boardRoute = "build";
@@ -1460,9 +1463,29 @@
     return oldUrl;
   }
 
+  function syncBoardSampleEdits() {
+    var be = session.boardExtract;
+    if (!API_BASE || !be || !be.sampleId || !be.sampleToken || draft.boardRoute !== "upload") return;
+    var themes = Array.isArray(draft.extractedScenes) ? draft.extractedScenes.slice(0, 20) : [];
+    var centerpiece = String(draft.heroMomentText || "").trim().slice(0, MAX_HERO_MOMENT_LEN);
+    var sig = JSON.stringify({ themes: themes, centerpiece: centerpiece });
+    if (be.editsSentSig === sig) return;
+    be.editsSentSig = sig;
+    try {
+      fetch(API_BASE + "/api/vision-movie/board/samples/" + encodeURIComponent(be.sampleId), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: be.sampleToken, themes: themes, centerpiece: centerpiece }),
+      }).catch(function () { /* fail-open telemetry */ });
+    } catch (_e) { /* ignore */ }
+  }
+
   function goTo(step) {
     closePreviewLightbox();
     var prevStep = draft.step;
+    if ((prevStep === "board_preview" || prevStep === "moment") && (step === "people" || step === "moment")) {
+      syncBoardSampleEdits();
+    }
     if (draft.step === "voice" && step !== "voice" && session.isRecording) {
       stopActiveRecording();
     }
@@ -4530,6 +4553,9 @@
           isValidBoard: isValidBoard,
           uncertainReads: Array.isArray(d.uncertainReads) ? d.uncertainReads : [],
           suggestedFilmStock: d.suggestedFilmStock || "",
+          sampleId: typeof d.sampleId === "string" ? d.sampleId : "",
+          sampleToken: typeof d.sampleToken === "string" ? d.sampleToken : "",
+          editsSentSig: "",
         };
         trackPostHog("vm_board_extracted", {
           status: "ok",
