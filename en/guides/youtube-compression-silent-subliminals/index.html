@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b0718">
-    <title>Does YouTube Ruin 17.5 kHz Silent Subliminals? | Decrétalo</title>
-    <meta name="description" content="YouTube AAC, MP3 rips, and lossy codecs often strip or smear 17.5 kHz silent subliminals. See the SSB math and 48 kHz / 256 kbps AAC specs.">
+    <title>YouTube Compression vs. 17.5 kHz Subliminals (Data) | Decrétalo</title>
+    <meta name="description" content="See how YouTube audio formats, MP3 downloads, and Bluetooth trim 17.5 kHz silent subliminals compared with 48 kHz / 256 kbps AAC — plus a free headphone test.">
     <link rel="canonical" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/subliminales-silenciosos-ultrasonicos/">
     <link rel="alternate" hreflang="x-default" href="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Decrétalo">
-    <meta property="og:title" content="Does YouTube Compression Ruin 17.5 kHz Silent Subliminals? | Decrétalo">
-    <meta property="og:description" content="How streaming codecs cut off ultrasonic subliminals, why 16 and 17.5 kHz fit at 48 kHz / 256 kbps AAC, and why 19 kHz doesn't.">
+    <meta property="og:title" content="YouTube Compression vs. 17.5 kHz Subliminals (Data) | Decrétalo">
+    <meta property="og:description" content="Compare how YouTube audio, MP3 downloads, and Bluetooth handle 17.5 kHz silent subliminals versus 48 kHz / 256 kbps AAC — plus a free browser check.">
     <meta property="og:url" content="https://decretalo.app/en/guides/youtube-compression-silent-subliminals/">
     <meta property="og:image" content="https://decretalo.app/assets/decretalo-logo.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -28,10 +28,10 @@
         "@graph": [
           {
             "@type": "Article",
-            "headline": "Does YouTube Compression Ruin 17.5 kHz Silent Ultrasonic Subliminals?",
+            "headline": "Does YouTube Compression Ruin 17.5 kHz Silent Subliminals?",
             "inLanguage": "en",
             "datePublished": "2026-12-16",
-            "dateModified": "2026-12-16",
+            "dateModified": "2026-12-25",
             "author": { "@type": "Organization", "name": "Decrétalo Audio Team" },
             "publisher": { "@type": "Organization", "name": "Decrétalo" }
           },
@@ -43,15 +43,23 @@
                 "name": "Does YouTube compression destroy 17.5 kHz silent subliminals?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Often, yes. YouTube AAC streams (around 128–140 kbps) and typical 128–160 kbps MP3 rips apply low-pass filters around 15–18 kHz, wiping out most or all of a 17.5 kHz upper-sideband track. YouTube Opus (~128–160 kbps) reaches roughly 20 kHz, yet it still clips the top edge of a 17.5 kHz voice band and heavily compresses or noise-shapes highs above 15 kHz."
+                  "text": "Often, yes. Because a 17.5 kHz shifted voice stretches upward toward 20.25 kHz, anything cutting off near 16–18 kHz — like YouTube's standard AAC audio (~128 kbps) or typical 128–160 kbps MP3 downloads — removes most or all of those affirmations. YouTube's newer Opus format (~160 kbps) reaches 20 kHz, so it trims the very top edge and compresses quiet high-pitched details near the top of hearing."
                 }
               },
               {
                 "@type": "Question",
-                "name": "Why does 48 kHz / 256 kbps AAC keep 16 and 17.5 kHz intact (and why not 19 kHz)?",
+                "name": "Why does Decrétalo use 16 and 17.5 kHz instead of 19 kHz?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "At 48 kHz (24 kHz Nyquist) and 256 kbps AAC-LC, tonal upper-sideband speech partials survive up to roughly 20.5 kHz in a single pass. Subtracting a 250 Hz guard band leaves 4,250 Hz of room above 16 kHz and 2,750 Hz above 17.5 kHz (above the 2,400 Hz minimum for intelligible speech if demodulated). At 19 kHz, only 1,250 Hz remains, which is too narrow, so Decrétalo rejects it."
+                  "text": "Built once at high quality (48 kHz / 256 kbps AAC), shifted speech holds up to about 20.5 kHz — or 20.25 kHz with a tiny 0.25 kHz safety cushion (1 kHz = 1,000 Hz). That leaves 4.25 kHz of voice room above 16 kHz and 2.75 kHz above 17.5 kHz, roughly enough for phone-call-level speech if shifted back down. Starting at 19 kHz leaves only 1.25 kHz, which is too cramped, so Decrétalo skips 19 kHz."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I test if my headphones or earbuds actually play 17.5 kHz?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open Decrétalo's free Ultrasonic Frequency Test (it plays tones from 8 to 19 kHz, right up to the edge of ultrasound) in your browser. It plays short, safe-volume test tones alongside a live graph of the digital signal sent by your browser, so you can listen for where high notes drop out. Heads up: the graph only shows the sound leaving your browser, not what actually comes out of your headphones. So if a high tone disappears, the graph alone can't tell whether your headphones blocked it or your ears just can't hear that high. If 17.5 kHz disappears or sounds fuzzy or buzzy on Bluetooth earbuds, switch to softly blended audible affirmations (-22 dB to -16 dB, where -22 dB is quieter) instead."
                 }
               }
             ]
@@ -94,77 +102,145 @@
 
       <article>
         <header class="article-header">
-          <p class="eyebrow">Audio DSP · Silent Subliminals</p>
+          <p class="eyebrow">Audio Quality · Silent Subliminals</p>
           <h1>Does YouTube Compression Ruin 17.5 kHz Silent Subliminals?</h1>
-          <p class="lead">If you stream silent ultrasonic subliminals on YouTube (or grab them with a YouTube-to-MP3 site), audio compression often wipes out the exact band holding your affirmations.</p>
+          <p class="lead">Silent subliminals hide your voice inside super-high pitches near the top of human hearing (which ends around 20 kHz). When you stream them on YouTube — or download them with a YouTube-to-MP3 site — shrinking the file often deletes those high sounds along with your words.</p>
           <div class="article-meta">
-            <span>Updated: December 16, 2026</span>
+            <span>Updated: December 25, 2026</span>
             <span>Read time: 5 min</span>
           </div>
         </header>
 
         <div class="tldr-box">
           <div class="tldr-label">Short answer</div>
-          <p><strong>Often, yes.</strong> Silent near-ultrasonic subliminals shift your voice onto a high-frequency carrier. In Decrétalo, that's <strong>16 kHz or 17.5 kHz</strong> using upper single-sideband (SSB) modulation (extending toward 20.25 kHz). YouTube's standard AAC stream and 128–160 kbps MP3 rips typically low-pass around 15–18 kHz, while YouTube Opus (~128–160 kbps) caps near 20 kHz and smears upper highs. To preserve those carriers in lossy audio, modulation needs a <strong>single final render at 48 kHz / 256 kbps AAC-LC</strong> (or uncompressed WAV/FLAC).</p>
+          <p><strong>Often, yes.</strong> Think of pitch on a scale from 0 to 20 kHz (1 kHz = 1,000 Hz, and adult hearing stops around 20 kHz). Decrétalo shifts your voice upward so it starts at <strong>16 kHz or 17.5 kHz</strong> and stays strictly above that line — a cleaner method called SSB — ending around 20.25 kHz. YouTube's standard AAC audio and typical MP3 downloads usually cut off around 16–18 kHz. YouTube's newer Opus format reaches about 20 kHz, but it still shaves off the very top and compresses high-pitched details. To keep those highs in a smaller file, Decrétalo builds and processes it just once at high quality (<strong>48 kHz / 256 kbps AAC</strong>; higher kbps means more detail kept per second). You can also use a lossless format like WAV (uncompressed) or FLAC (compressed without losing detail).</p>
         </div>
 
         <figure class="diagram-card">
-          <svg viewBox="0 0 740 230" width="100%" role="img" aria-label="Frequency spectrum comparison showing approximately 16 kHz low-pass cutoff on YouTube AAC and 128 kbps MP3 rips versus intact 16 and 17.5 kHz SSB carriers up to 20.25 kHz at 48 kHz 256 kbps AAC-LC">
-            <rect x="0" y="0" width="740" height="230" rx="12" fill="#0b0718"/>
-            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">High Frequencies That Survive Encoding (0 Hz → 24 kHz)</text>
-            <line x1="24" y1="186" x2="716" y2="186" stroke="rgba(247,243,238,0.16)" stroke-width="1"/>
-            <text x="24" y="206" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">0 kHz</text>
-            <text x="255" y="206" text-anchor="middle" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">8 kHz</text>
-            <text x="485" y="206" text-anchor="end" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 kHz</text>
-            <text x="530" y="206" text-anchor="middle" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">17.5 kHz</text>
-            <text x="615" y="206" text-anchor="middle" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">20.5 kHz</text>
-            <text x="716" y="206" text-anchor="end" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">24 kHz</text>
-            <text x="24" y="68" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">YouTube AAC (itag 140) / 128 kbps MP3 Rip (44.1 kHz · 128–140 kbps)</text>
-            <rect x="24" y="78" width="461" height="24" rx="6" fill="rgba(182,174,201,0.22)"/>
-            <rect x="485" y="78" width="231" height="24" rx="6" fill="rgba(229,72,77,0.12)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
-            <text x="495" y="94" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="600">Low-pass (~15–16 kHz): highs stripped</text>
-            <text x="24" y="134" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo Single-Pass Render (48 kHz · 256 kbps AAC-LC)</text>
-            <rect x="24" y="144" width="591" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
-            <rect x="485" y="144" width="123" height="24" rx="4" fill="#F4B844"/>
-            <text x="546.5" y="160" text-anchor="middle" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="10.5" font-weight="700">16 &amp; 17.5 kHz SSB</text>
+          <svg viewBox="0 0 740 288" width="100%" role="img" aria-label="Comparison chart showing YouTube AAC and 128 kbps MP3 downloads often cutting off near 16 kHz, YouTube Opus capping at 20 kHz, and Decrétalo's one-pass 48 kHz / 256 kbps AAC keeping 16 and 17.5 kHz shifted speech up to 20.25 kHz.">
+            <rect x="0" y="0" width="740" height="288" rx="12" fill="#0b0718"/>
+            <text x="24" y="30" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="14" font-weight="600">High Frequencies That Survive Compression (0 kHz → 24 kHz)</text>
+            <line x1="24" y1="244" x2="716" y2="244" stroke="rgba(247,243,238,0.16)" stroke-width="1"/>
+            <text x="24" y="264" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">0 kHz</text>
+            <text x="255" y="264" text-anchor="middle" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">8 kHz</text>
+            <text x="485" y="264" text-anchor="end" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">16 kHz</text>
+            <text x="529" y="264" text-anchor="middle" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">17.5 kHz</text>
+            <text x="615" y="264" text-anchor="middle" fill="#F4B844" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">20.5 kHz</text>
+            <text x="716" y="264" text-anchor="end" fill="#9289A8" font-family="Instrument Sans, sans-serif" font-size="11">24 kHz</text>
+
+            <text x="24" y="62" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">YouTube standard AAC (~128 kbps) / 128 kbps MP3 download</text>
+            <rect x="24" y="72" width="461" height="24" rx="6" fill="rgba(182,174,201,0.22)"/>
+            <rect x="485" y="72" width="231" height="24" rx="6" fill="rgba(229,72,77,0.12)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
+            <text x="493" y="88" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="10.2" font-weight="600">Often cut at ~16 kHz (up to ~18 kHz)</text>
+
+            <text x="24" y="122" fill="#B6AEC9" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="500">YouTube newer Opus (~160 kbps)</text>
+            <rect x="24" y="132" width="577" height="24" rx="6" fill="rgba(182,174,201,0.32)"/>
+            <rect x="601" y="132" width="115" height="24" rx="6" fill="rgba(244,184,68,0.10)" stroke="rgba(229,72,77,0.45)" stroke-dasharray="4 4"/>
+            <line x1="601" y1="132" x2="601" y2="244" stroke="rgba(182,174,201,0.25)" stroke-dasharray="3 3"/>
+            <text x="608" y="148" fill="#E5484D" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">Cap: 20 kHz</text>
+
+            <text x="24" y="182" fill="#F7F3EE" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Decrétalo One-Pass Audio (48 kHz · 256 kbps AAC)</text>
+            <rect x="24" y="192" width="591" height="24" rx="6" fill="rgba(244,184,68,0.22)" stroke="#F4B844" stroke-width="1"/>
+            <rect x="485" y="192" width="123" height="24" rx="4" fill="#F4B844"/>
+            <text x="546.5" y="208" text-anchor="middle" fill="#140B29" font-family="Instrument Sans, sans-serif" font-size="10.2" font-weight="700">16 &amp; 17.5 kHz band</text>
           </svg>
-          <figcaption>Measured speech-partial ceiling: 48 kHz / 256 kbps AAC-LC keeps tonal upper-sideband speech alive up to roughly 20.5 kHz (minus a 250 Hz guard band to 20.25 kHz). That leaves 4,250 Hz above 16 kHz and 2,750 Hz above 17.5 kHz. At 19 kHz, only 1,250 Hz is left, below the 2,400 Hz minimum for intelligible speech.</figcaption>
+          <figcaption>Top usable frequency (1 kHz = 1,000 Hz): processing once at 48 kHz / 256 kbps AAC keeps shifted speech clear up to about 20.5 kHz. Leaving a tiny 0.25 kHz safety cushion sets the ceiling at 20.25 kHz. That gives 16 kHz tracks 4.25 kHz of voice room and 17.5 kHz tracks 2.75 kHz — roughly phone-call speech width, enough to understand words if shifted back down. Starting at 19 kHz leaves just 1.25 kHz, which is too cramped.</figcaption>
         </figure>
 
         <div class="prose">
+          <h2>Which audio formats keep 16 and 17.5 kHz intact?</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Format / Device</th>
+                  <th>Typical High Cutoff</th>
+                  <th>16 kHz SSB</th>
+                  <th>17.5 kHz SSB</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>YouTube standard AAC (~128 kbps)*</td>
+                  <td class="tabular">~16–18 kHz (often ~16 kHz)</td>
+                  <td>Cut off / heavily weakened</td>
+                  <td>Mostly or fully removed</td>
+                </tr>
+                <tr>
+                  <td>128–160 kbps MP3 download</td>
+                  <td class="tabular">~16–18 kHz</td>
+                  <td>Cut off / weakened</td>
+                  <td>Mostly or fully removed</td>
+                </tr>
+                <tr>
+                  <td>YouTube newer Opus (~160 kbps)*</td>
+                  <td class="tabular">~20 kHz</td>
+                  <td>Kept (compressed highs)</td>
+                  <td>Very top cut off (20–20.25 kHz)</td>
+                </tr>
+                <tr>
+                  <td>Basic Bluetooth (SBC) / iOS Bluetooth AAC</td>
+                  <td class="tabular">~14–19 kHz</td>
+                  <td>Depends on device &amp; format</td>
+                  <td>Top often cut off</td>
+                </tr>
+                <tr>
+                  <td><strong>Decrétalo one-pass audio (48 kHz / 256 kbps AAC)</strong></td>
+                  <td class="tabular"><strong>~20.5 kHz</strong></td>
+                  <td><strong>Kept (4.25 kHz room)</strong></td>
+                  <td><strong>Kept (2.75 kHz room)</strong></td>
+                </tr>
+                <tr>
+                  <td>Lossless WAV / FLAC (wired headphones)</td>
+                  <td class="tabular">22–24 kHz</td>
+                  <td>Fully kept</td>
+                  <td>Fully kept</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-top:-0.5rem">*For audio geeks: YouTube stream IDs <code>itag 140</code> (44.1 kHz AAC, ~128 kbps nominal) and <code>itag 251</code> (48 kHz Opus, ~160 kbps nominal). Lossless files still get re-compressed if you send them over Bluetooth.</p>
+
           <h2>Three reasons streaming breaks silent subliminals</h2>
 
-          <h3>1. Psychoacoustic encoders throw away what adults barely hear</h3>
-          <p>Lossy codecs shrink files by discarding detail most adult ears barely notice, since high-frequency sensitivity naturally tapers off with age (younger listeners can still hear above 16 kHz). YouTube's standard AAC stream (<code>itag 140</code>, ~128–140 kbps) and typical 128 kbps MP3 rips usually apply low-pass filters around 15–16 kHz (and 160 kbps MP3 sits around 18 kHz). YouTube's Opus stream (<code>itag 251</code>, ~128–160 kbps VBR at 48 kHz) keeps a ~20 kHz ceiling, so it doesn't brickwall at 16 kHz, yet it still trims energy above 20 kHz and heavily compresses or noise-shapes upper highs. Ripping a stream through a YouTube-to-MP3 site compresses it a second time.</p>
+          <h3>1. Streaming apps throw away highs most adults barely hear</h3>
+          <p>Compressed audio shrinks files by dropping sounds most adults barely hear. (High-frequency hearing fades with age, though younger listeners can still hear above 16 kHz.) YouTube's standard AAC audio (~128 kbps) and common 128 kbps MP3 downloads usually fade out between 16 and 18 kHz (often right near 16 kHz). Higher-quality 160 kbps MP3s reach roughly 18 kHz. YouTube's newer Opus format (~160 kbps, 48 kHz) keeps frequencies up to 20 kHz, but it cuts off anything higher and compresses quiet high-pitched details near the top of hearing. Running a video through a YouTube-to-MP3 site shrinks the audio a second time.</p>
 
-          <h3>2. Standard codecs don't leave enough upper-sideband headroom (and why 19 kHz is rejected)</h3>
-          <p>Decrétalo uses <strong>upper single-sideband (SSB) modulation</strong> so the voice sits strictly above the carrier. That avoids the audible lower sideband plain AM spills into 12–16 kHz. At <code>48 kHz / 256 kbps AAC-LC</code>, strong tonal speech partials survive up to roughly <code>20.5 kHz</code> (higher than a flat white-noise test, because AAC allocates bits to strong tonal partials and noise-substitutes weaker energy). Subtracting a 250 Hz guard band leaves <code>20.25 kHz</code> as the usable ceiling. That gives <strong>16 kHz</strong> <code>4,250 Hz</code> of voice bandwidth and <strong>17.5 kHz</strong> <code>2,750 Hz</code>. A <strong>19 kHz</strong> carrier leaves just <code>1,250 Hz</code>, well below the 2,400 Hz minimum bandwidth needed for intelligible speech (if demodulated). That's why Decrétalo blocks 19 kHz instead of exporting an unusable, bandwidth-starved signal.</p>
+          <h3>2. Shifted speech needs room above the starting pitch (why 19 kHz fails)</h3>
+          <p>Some older methods spread your shifted voice both above and below the starting pitch (like AM radio), which leaks down into 12–16 kHz and adds an annoying hiss you can hear. Decrétalo uses a cleaner method (upper single-sideband, or SSB) that pushes your voice only upward above 16 or 17.5 kHz, keeping it quieter. Processed once at <code>48 kHz / 256 kbps AAC</code>, strong shifted speech holds up to about <code>20.5 kHz</code> — or <code>20.25 kHz</code> with a 0.25 kHz safety cushion. Above 16 kHz that leaves <code>4.25 kHz</code> of voice room, and above 17.5 kHz it leaves <code>2.75 kHz</code> (roughly phone-call width, enough to still recognize words if shifted back down). Starting at 19 kHz leaves only <code>1.25 kHz</code> — too cramped for clear speech, which is why Decrétalo skips 19 kHz.</p>
 
-          <h3>3. Two-pass mobile apps re-encode your ultrasonic mix</h3>
-          <p>If an app builds an ultrasonic track and then re-encodes it on export or upload, that second compression pass strips away the carrier. In <strong>Decrétalo</strong>, SSB modulation (<code>16 kHz</code> or <code>17.5 kHz</code>) happens right inside the single final render at <strong>48 kHz / 256 kbps AAC-LC</strong>, keeping that upper band intact in one pass without Nyquist aliasing.</p>
+          <h3>3. Apps that compress your file twice ruin the highs</h3>
+          <p>If an app builds a silent track and then compresses it a second time when saving or uploading, that extra pass deletes or smears the highest frequencies. In <strong>Decrétalo</strong>, your <code>16 kHz</code> or <code>17.5 kHz</code> voice shift is built in a single pass at <strong>48 kHz / 256 kbps AAC</strong> — never twice.</p>
 
           <h2>Bluetooth vs. wired headphones (and when to go audible)</h2>
           <ul>
-            <li><strong>Wired headphones or studio monitors:</strong> Your best bet for reproducing 16–17.5 kHz and the upper sideband. Standard Bluetooth SBC often rolls off around 14–16 kHz (higher bitpools can reach ~18–20 kHz), and even iOS Bluetooth AAC (~256 kbps) typically rolls off around 18–19 kHz, trimming the top of an SSB signal.</li>
-            <li><strong>AirPods, Bluetooth earbuds, or phone speakers:</strong> Go with Decrétalo's <strong>audible subliminal blend</strong>. It applies fixed attenuation down to -22 dB (in 0.5 dB steps) under ambient music with a slight stereo timing offset (12 ms default), keeping everything in the normal hearing range so any speaker or earbud plays it clearly.</li>
-            <li><strong>Keep volume comfortable:</strong> Never crank a silent track just because you can't hear it. Technically, 16–17.5 kHz still sits inside the extended <em>audible</em> frequency range for many ears (and standard A-weighted dBA meters heavily discount energy above 10 kHz), so loud continuous highs can still strain hearing or trigger ringing. Curious what your headphones can play? Try our free <a href="../../ultrasonic-frequency-test/">live 14–19 kHz Ultrasonic Frequency Test</a> with a real-time spectrum analyzer.</li>
+            <li><strong>Wired headphones or studio speakers:</strong> Your best choice for playing 16–17.5 kHz cleanly. Wireless Bluetooth re-compresses sound on the fly: basic Bluetooth (SBC, the default wireless format on most devices) often fades out above 14–16 kHz. Even Apple's iOS Bluetooth AAC (~256 kbps) uses stricter live filtering than a saved 256 kbps AAC file, typically dropping off near 18–19 kHz and trimming the top edge of a 17.5 kHz voice.</li>
+            <li><strong>AirPods, Bluetooth earbuds, or phone speakers:</strong> Use Decrétalo's <strong>audible subliminal blend</strong> instead. It tucks your voice softly under ambient sound (down to <code>-22 dB</code> — negative decibels mean quieter than the music, so -22 dB is softer than -16 dB), with a slight delay between the left and right ears so it sits smoothly without clashing or sounding harsh. For exact volume settings, see our guide on <a href="../subliminal-volume-level-decibels-masking/">what volume subliminal affirmations should be</a>.</li>
+            <li><strong>Keep volume comfortable:</strong> Never turn up a silent track just because you cannot hear it. Frequencies at 16–17.5 kHz are still within the hearing range of many people, and loud, nonstop high tones can cause ear fatigue or ringing. If a track ever feels uncomfortable, read <a href="../subliminal-headaches-ear-fatigue-guide/">why subliminals cause headaches and ear fatigue</a>. Curious what your setup can play? Try our free <a href="../../ultrasonic-frequency-test/">Ultrasonic Frequency Test</a> — named for the genre, it actually sweeps 8–19 kHz up to the edge of ultrasound.</li>
           </ul>
 
-          <h2>Honest science note: what 16–17.5 kHz speech can and can't prove</h2>
-          <p>Keep expectations grounded. Strictly speaking, ultrasound means frequencies <em>above 20 kHz</em>; a 16 or 17.5 kHz carrier sits near the upper edge of adult human hearing (younger listeners may faintly hear it), while only the top slice of the SSB sideband crosses 20 kHz. Controlled lab studies showing humans can perceive modulated ultrasonic speech rely on <strong>direct bone-conduction ultrasound transducers pressed against the skull</strong> (for example, Okamoto et al., 2005), not ordinary air-conducted headphones or speakers. There is no double-blind clinical proof that air-conducted 16–17.5 kHz SSB speech is demodulated by the ear or understood subconsciously, and landmark tests of commercial subliminal self-help tapes (such as Greenwald et al., 1991) found expectancy and placebo effects rather than hidden-audio effects. That's why Decrétalo treats 16 / 17.5 kHz SSB as an optional experimental format, while offering <strong>audible own-voice masking</strong> when you want words you can actually hear and reinforce.</p>
+          <h2>Honest science note: what science can and can't prove about 16–17.5 kHz speech</h2>
+          <p>Keep expectations grounded. True ultrasound starts <em>above 20 kHz</em>. A 16 or 17.5 kHz tone sits near the top edge of adult hearing — younger listeners may faintly hear it — and only the very highest part of the shifted voice crosses 20 kHz.</p>
+          <p>Lab studies showing people can perceive shifted ultrasonic speech used skull-vibration devices pressed against the head (bone conduction, Okamoto et al., 2005), not regular headphones or speakers. There is no solid lab proof from fair blind tests that your brain understands 16–17.5 kHz words played through the air. Famous studies of store-bought subliminal tapes (Greenwald et al., 1991) found the results came from what listeners expected to happen, not hidden messages. That is why Decrétalo treats 16 / 17.5 kHz as an optional mode alongside softly blended recordings of your own voice — when you want words you can actually hear.</p>
 
           <h2>Frequently asked questions</h2>
           <div class="faq-list">
             <details class="faq-item" open>
               <summary>Does YouTube compression destroy 17.5 kHz silent subliminals?</summary>
               <div class="faq-body">
-                <p>Often, yes. YouTube AAC streams (around 128–140 kbps) and typical 128–160 kbps MP3 rips apply low-pass filters around 15–18 kHz, wiping out most or all of a 17.5 kHz upper-sideband track. YouTube Opus (~128–160 kbps) reaches roughly 20 kHz, yet it still clips the top edge of a 17.5 kHz voice band and heavily compresses or noise-shapes highs above 15 kHz.</p>
+                <p>Often, yes. Because a 17.5 kHz shifted voice stretches upward toward 20.25 kHz, anything cutting off near 16–18 kHz — like YouTube's standard AAC audio (~128 kbps) or typical 128–160 kbps MP3 downloads — removes most or all of those affirmations. YouTube's newer Opus format (~160 kbps) reaches 20 kHz, so it trims the very top edge and compresses quiet high-pitched details near the top of hearing.</p>
               </div>
             </details>
             <details class="faq-item">
-              <summary>Why does 48 kHz / 256 kbps AAC keep 16 and 17.5 kHz intact (and why not 19 kHz)?</summary>
+              <summary>Why does Decrétalo use 16 and 17.5 kHz instead of 19 kHz?</summary>
               <div class="faq-body">
-                <p>At 48 kHz (24 kHz Nyquist) and 256 kbps AAC-LC, tonal upper-sideband speech partials survive up to roughly 20.5 kHz in a single pass. Subtracting a 250 Hz guard band leaves 4,250 Hz of room above 16 kHz and 2,750 Hz above 17.5 kHz (above the 2,400 Hz minimum for intelligible speech if demodulated). At 19 kHz, only 1,250 Hz remains, which is too narrow, so Decrétalo rejects it.</p>
+                <p>Built once at high quality (48 kHz / 256 kbps AAC), shifted speech holds up to about 20.5 kHz — or 20.25 kHz with a tiny 0.25 kHz safety cushion (1 kHz = 1,000 Hz). That leaves 4.25 kHz of voice room above 16 kHz and 2.75 kHz above 17.5 kHz, roughly enough for phone-call-level speech if shifted back down. Starting at 19 kHz leaves only 1.25 kHz, which is too cramped, so Decrétalo skips 19 kHz.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>How can I test if my headphones or earbuds actually play 17.5 kHz?</summary>
+              <div class="faq-body">
+                <p>Open Decrétalo's free <a href="../../ultrasonic-frequency-test/">Ultrasonic Frequency Test</a> (it plays tones from 8 to 19 kHz, right up to the edge of ultrasound) in your browser. It plays short, safe-volume test tones alongside a live graph of the digital signal sent by your browser, so you can listen for where high notes drop out. Heads up: the graph only shows the sound leaving your browser, not what actually comes out of your headphones. So if a high tone disappears, the graph alone can't tell whether your headphones blocked it or your ears just can't hear that high. If 17.5 kHz disappears or sounds fuzzy or buzzy on Bluetooth earbuds, switch to softly blended audible affirmations (-22 dB to -16 dB, where -22 dB is quieter) instead.</p>
               </div>
             </details>
           </div>
@@ -172,9 +248,9 @@
 
         <div class="cta-banner">
           <div>
-            <p class="eyebrow">Skip Audacity &amp; Nyquist plugins</p>
-            <h2>Render clean 48 kHz ultrasonic or audible subliminals on iOS &amp; Android.</h2>
-            <p>Write or generate a script, record your own voice, pick 16 / 17.5 kHz SSB or audible masking down to -22 dB, and loop privately in Decrétalo.</p>
+            <p class="eyebrow">No desktop apps or audio plugins needed</p>
+            <h2>Make clean silent (16–17.5 kHz) or soft-voice subliminals right on your phone.</h2>
+            <p>Write or generate your script, then record it in your own voice. Choose a high-frequency silent track (16 or 17.5 kHz) or softly blended audio down to -22 dB, and loop it privately in Decrétalo.</p>
           </div>
           <div class="cta-banner-actions">
             <a class="button primary" href="../../../download/">Download Decrétalo</a>
