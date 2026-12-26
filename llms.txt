@@ -13,7 +13,7 @@ Note: Audio tools and guides on decretalo.app support mindset, relaxation, and h
 - [Apple App Store](https://apps.apple.com/us/app/decr%C3%A9talo-audio-manifestaci%C3%B3n/id6776760425): Official iOS app listing.
 - [Google Play](https://play.google.com/store/apps/details?id=com.decretalo.app): Official Android app listing.
 - [Support (English)](https://decretalo.app/en/support/) | [Soporte (Spanish)](https://decretalo.app/support/)
-- [Privacy Policy](https://decretalo.app/en/privacy/) | [Terms](https://decretalo.app/en/terms/)
+- [Privacy Policy (EN)](https://decretalo.app/en/privacy/) | [Privacidad (ES)](https://decretalo.app/privacy/) | [Terms (EN)](https://decretalo.app/en/terms/) | [Términos (ES)](https://decretalo.app/terms/)
 - Contact: `decretalo26@gmail.com`
 
 ## Core Product & Free Web Tools
@@ -21,10 +21,12 @@ Note: Audio tools and guides on decretalo.app support mindset, relaxation, and h
 - [Subliminal Maker (EN)](https://decretalo.app/en/subliminal-maker/) | [Creador de subliminales (ES)](https://decretalo.app/es/creador-de-subliminales/): Full DSP specifications (`48 kHz / 256 kbps AAC`, `16 / 17.5 kHz` SSB carriers, `-22 dB` masking, `1x–32x` speeds, binaural vs. isochronic).
 - [Affirmation & Future Self Script Generator (EN)](https://decretalo.app/en/affirmation-script-generator/) | [Generador de decretos (ES)](https://decretalo.app/es/generador-de-decretos/): Free browser tool to generate custom Affirmations, Future Self, and robotic scripts.
 - [Ultrasonic & Isochronic Frequency Test (EN)](https://decretalo.app/en/ultrasonic-frequency-test/) | [Prueba de frecuencias subliminales (ES)](https://decretalo.app/es/prueba-frecuencias-subliminales/): Free browser FFT test (`8–19 kHz`) and live Delta/Theta/Alpha binaural vs. isochronic audition lab.
+- [2027 Vision Movie (EN)](https://decretalo.app/en/vision-movie/) | [Película de Visión 2027 (ES)](https://decretalo.app/es/pelicula-de-vision/): Turn a 2027 vision board and selfie into a personalized 60s vertical film with your own voice blended softly beneath the soundtrack. One-time plans from $39.99 USD, delivered in under 2 hours.
 
 ## English Guides
 
 - [Guides Hub (EN)](https://decretalo.app/en/guides/): Full index of English audio DSP and manifestation guides.
+- [Why Do Subliminals Give Me Headaches? 5 Causes](https://decretalo.app/en/guides/subliminal-headaches-ear-fatigue-guide/): 5 real causes — volume, earbuds, harsh audio, tones, and tension — plus fast fixes to prevent ear fatigue.
 - [What Volume Should Subliminal Affirmations Be? (-16 to -22 dB vs. -35 dB)](https://decretalo.app/en/guides/subliminal-volume-level-decibels-masking/): Relative gain staging, amplitude-% to dB math, masking bed choices, and a 30-second ear calibration test.
 - [Do Sped-Up Subliminals Work? (1x–32x Guide)](https://decretalo.app/en/guides/sped-up-affirmations-subliminals-guide/): Change Speed vs. Change Tempo, syllable-smear thresholds, and clean 48 kHz export.
 - [How to Make Subliminals on iPhone (No Audacity)](https://decretalo.app/en/guides/how-to-make-subliminals-on-iphone/): Free Voice Memos + GarageBand workflow vs. single-pass 48 kHz mobile rendering.
@@ -56,6 +58,8 @@ Note: Audio tools and guides on decretalo.app support mindset, relaxation, and h
 - [Mejor alternativa a ThinkUp en español (2026)](https://decretalo.app/es/alternativas/thinkup-en-espanol/): Comparativa de Decrétalo, Innertune, I Am, Promise y grabadora nativa.
 - [Mejor app para grabar decretos con tu voz y música (2026)](https://decretalo.app/es/alternativas/mejor-app-grabar-decretos-voz-propia-musica/): Decrétalo vs. Promise, Subliminal Maker, Lexis, WavePad y GarageBand gratis.
 - [Índice de guías (ES)](https://decretalo.app/es/guias/): Biblioteca completa en español sobre audio subliminal, frecuencias y voz propia.
+- [¿A qué volumen poner las afirmaciones en un audio subliminal? (-16 a -22 dB vs. -35 dB)](https://decretalo.app/es/guias/volumen-afirmaciones-subliminales-decibelios/): Por qué -16 a -22 dB bajo la lluvia supera a -35 dB y cómo ajustarlo a tu oído.
+- [¿Por qué te duele la cabeza con audios subliminales? 5 causas reales](https://decretalo.app/es/guias/audios-subliminales-dolor-de-cabeza-por-que-pasa/): Volumen, audífonos, agudos, tonos y tensión, con ajustes rápidos para evitar fatiga auditiva.
 - [Escuchar afirmaciones al despertar con ondas Theta](https://decretalo.app/es/guias/escuchar-afirmaciones-al-despertar-ondas-theta/): Los primeros 20 minutos hipnopómpicos (Theta 6 Hz y Alpha 10 Hz), altavoz sin audífonos y guiones listos para grabar.
 - [Cómo hacer audios subliminales con tu propia voz](https://decretalo.app/es/guias/como-hacer-subliminales-con-tu-voz/): Paso a paso con guión limpio, nivel -16 a -22 dB y frecuencias cerebrales.
 - [Hacer audios subliminales en iPhone sin CapCut](https://decretalo.app/es/guias/hacer-audios-subliminales-iphone-capcut/): Flujo nativo gratis con Notas de Voz + GarageBand frente a render limpio a 48 kHz.

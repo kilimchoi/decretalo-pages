@@ -1147,3 +1147,30 @@ test("site.js initializes PostHog only on production hosts and captures first-to
     /assets\/site\.js\?v=20261223ph2/
   );
 });
+
+test("llms.txt covers every canonical URL in sitemap.xml with zero stale links", () => {
+  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+  const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
+  const sitemapLocs = new Set(
+    Array.from(sitemap.matchAll(/<loc>(https:\/\/decretalo\.app[^<]*)<\/loc>/g)).map(
+      (m) => m[1]
+    )
+  );
+  const llmsUrls = new Set(
+    Array.from(llms.matchAll(/https:\/\/decretalo\.app[^\s)\]>]+/g)).map((m) => m[0])
+  );
+
+  const missingFromLlms = Array.from(sitemapLocs).filter((u) => !llmsUrls.has(u)).sort();
+  assert.deepEqual(
+    missingFromLlms,
+    [],
+    `llms.txt is missing sitemap URLs:\n  ${missingFromLlms.join("\n  ")}`
+  );
+
+  const staleInLlms = Array.from(llmsUrls).filter((u) => !sitemapLocs.has(u)).sort();
+  assert.deepEqual(
+    staleInLlms,
+    [],
+    `llms.txt contains URLs not in sitemap.xml:\n  ${staleInLlms.join("\n  ")}`
+  );
+});
