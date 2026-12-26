@@ -81,11 +81,11 @@
       return isEn
         ? {
             title: "Full ultrasonic pass-through confirmed (19 kHz)",
-            body: "Both your playback chain and hearing reach 19 kHz cleanly. In Decrétalo, 19 kHz ultrasonic at a gentle volume — or audible voice masking (-18 dB to -22 dB) when you want total quiet — will preserve full fidelity without ear fatigue. Avoid YouTube/MP3 streams, which cut off around 16 kHz.",
+            body: "Both your playback chain and hearing reach 19 kHz cleanly. In Decrétalo, choose 16 kHz (widest voice band) or 17.5 kHz at a gentle volume — 19 kHz is only a headroom check here, since it leaves too little bandwidth below ~20.5 kHz for clear speech — or pick audible voice masking (-18 dB to -22 dB) for zero high tones. Avoid YouTube/MP3 streams, which often cut off around 16 kHz.",
           }
         : {
             title: "Cadena ultrasónica completa confirmada (19 kHz)",
-            body: "Tus audífonos y tu oído perciben hasta 19 kHz con claridad. En Decrétalo puedes usar 19 kHz ultrasónico a volumen bajo, o elegir mezcla audible suavizada (-18 dB a -22 dB) si prefieres cero agudos perceptibles. Evita bajar subliminales de YouTube/MP3 porque recortan cerca de 16 kHz.",
+            body: "Tus audífonos y tu oído perciben hasta 19 kHz con claridad. En Decrétalo conviene elegir 16 kHz (banda de voz más amplia) o 17.5 kHz a volumen bajo — 19 kHz solo prueba el techo del equipo aquí, porque deja poco margen bajo ~20.5 kHz para voz clara — o usar mezcla audible suavizada (-18 dB a -22 dB) si prefieres cero agudos. Evita bajar subliminales de YouTube/MP3 porque suelen recortar cerca de 16 kHz.",
           };
     }
 
@@ -94,14 +94,14 @@
         ? {
             title: "Ultrasonic 17.5 kHz hardware confirmed",
             body: silent19
-              ? "Your headphones reproduce 17.5 kHz cleanly while 19 kHz sits just above your conscious hearing threshold — the sweet spot for quiet ultrasonic subliminals. Use 19 kHz in Decrétalo (48 kHz / 256 kbps) at comfortable volume, or 17.5 kHz tucked softly under an ambient bed."
-              : "Your device passes 17.5 kHz clearly, proving your headphones beat the 16 kHz YouTube/MP3 ceiling. Test 19 kHz next: if 19 kHz is silent, it makes a clean, non-fatiguing ultrasonic carrier in Decrétalo.",
+              ? "Your headphones reproduce 17.5 kHz cleanly while 19 kHz sits above your conscious threshold. Inside Decrétalo, use 17.5 kHz or 16 kHz (48 kHz / 256 kbps AAC) at a gentle volume tucked under an ambient bed — Decrétalo skips 19 kHz because it leaves too little room below ~20.5 kHz for clear speech."
+              : "Your device passes 17.5 kHz clearly, proving your headphones beat the ~16 kHz ceiling of MP3 and standard YouTube AAC. You can test 19 kHz next as a hardware headroom check, then use 16 kHz or 17.5 kHz inside Decrétalo.",
           }
         : {
             title: "Hardware ultrasónico de 17.5 kHz confirmado",
             body: silent19
-              ? "Tus audífonos reproducen 17.5 kHz y los 19 kHz quedan justo sobre tu umbral consciente: el punto ideal para subliminales ultrasónicos silenciosos. En Decrétalo usa 19 kHz (48 kHz / 256 kbps) a volumen cómodo, o 17.5 kHz bajo un fondo ambiental suave."
-              : "Tu equipo reproduce 17.5 kHz con claridad, superando el recorte típico de 16 kHz de YouTube/MP3. Prueba 19 kHz ahora: si ya no lo percibes conscientemente, será tu portadora más cómoda en Decrétalo.",
+              ? "Tus audífonos reproducen 17.5 kHz mientras los 19 kHz quedan sobre tu umbral consciente. En Decrétalo usa 17.5 kHz o 16 kHz (48 kHz / 256 kbps AAC) a volumen cómodo bajo un fondo ambiental suave — la app no ofrece 19 kHz porque deja poco margen bajo ~20.5 kHz para voz clara."
+              : "Tu equipo reproduce 17.5 kHz con claridad, superando el recorte típico de ~16 kHz de MP3 y del audio AAC estándar de YouTube. Puedes probar 19 kHz para medir tu techo de hardware y usar 16 o 17.5 kHz en Decrétalo.",
           };
     }
 
