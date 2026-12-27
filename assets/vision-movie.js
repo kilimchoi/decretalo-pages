@@ -324,9 +324,9 @@
         ],
       },
       voice: {
-        eyebrow: "Audio layer",
+        eyebrow: "Optional audio layer",
         title: "Read your 2027 affirmation out loud.",
-        sub: "Record up to 60s or upload a voice note. Keep it clear, or softly blend it beneath your soundtrack.",
+        sub: "Optional — record up to 60s, upload a voice note, or continue with music only.",
         record: "Tap to record",
         stop: "Tap to stop",
         orUpload: "or",
@@ -334,12 +334,15 @@
         yourRecording: "YOUR RECORDING",
         reRecord: "Record again",
         removeAudio: "Remove",
-        recUnsupported: "Microphone recording isn't available in this browser — upload a voice memo or choose Music Only.",
-        recDenied: "Microphone access was denied — allow mic access in your browser settings, or upload a voice memo below.",
-        recWebView: "This in-app browser doesn't allow live recording. Tap ••• to open in Safari/Chrome, or upload a voice memo below.",
-        recNoMic: "No microphone was found on this device — upload an audio file or choose Music Only.",
-        recInsecure: "Live recording requires HTTPS — upload an audio file or choose Music Only.",
+        recUnsupported: "Microphone recording isn't available in this browser — upload a voice memo or continue with Music Only.",
+        recDenied: "Microphone access was denied — allow mic access in your browser settings, upload a voice memo, or continue with Music Only.",
+        recWebView: "Live recording isn't available in this in-app browser. Open this link in Safari or Chrome, upload a voice memo, or continue with Music Only.",
+        recWebViewDenied: "Microphone access was blocked — enable Microphone for this app in Settings (or open in Safari/Chrome), upload a voice memo, or continue with Music Only.",
+        recNoMic: "No microphone was found on this device — upload an audio file or continue with Music Only.",
+        recInsecure: "Live recording requires HTTPS — upload an audio file or continue with Music Only.",
         recEmpty: "That recording was too short or empty — hold steady and try again.",
+        copyLink: "Copy link",
+        linkCopied: "Link copied",
         modes: [
           { id: "subliminal", short: "Soft Blend", label: "Softly blended under music", desc: "Tucked quietly beneath the score — hear the feeling, never an awkward voice note." },
           { id: "audible", short: "Clear Voice", label: "Clear voiceover", desc: "Your spoken affirmation warm and clear over gentle music." },
@@ -848,9 +851,9 @@
         ],
       },
       voice: {
-        eyebrow: "Capa de audio",
+        eyebrow: "Capa de audio opcional",
         title: "Lee tu decreto de 2027 en voz alta.",
-        sub: "Graba hasta 60s o sube una nota de voz. Déjala clara o mézclala suavemente bajo la música.",
+        sub: "Opcional — graba hasta 60s, sube una nota de voz o continúa solo con música.",
         record: "Toca para grabar",
         stop: "Toca para detener",
         orUpload: "o",
@@ -858,12 +861,15 @@
         yourRecording: "TU GRABACIÓN",
         reRecord: "Grabar de nuevo",
         removeAudio: "Quitar",
-        recUnsupported: "La grabación no está disponible en este navegador — sube un audio o elige Solo música.",
-        recDenied: "Se bloqueó el acceso al micrófono — actívalo en los ajustes del navegador o sube un audio abajo.",
-        recWebView: "Este navegador interno no permite grabar en vivo. Ábrelo en Safari/Chrome o sube una nota de voz abajo.",
-        recNoMic: "No detectamos un micrófono — sube un archivo de audio o elige Solo música.",
-        recInsecure: "La grabación requiere HTTPS — sube un archivo de audio o elige Solo música.",
+        recUnsupported: "La grabación no está disponible en este navegador — sube un audio o continúa con Solo música.",
+        recDenied: "Se bloqueó el acceso al micrófono — actívalo en los ajustes del navegador, sube un audio o continúa con Solo música.",
+        recWebView: "No se puede grabar en vivo en este navegador interno. Abre este enlace en Safari o Chrome, sube una nota de voz o continúa con Solo música.",
+        recWebViewDenied: "Se bloqueó el micrófono — actívalo para esta app en Ajustes (o ábrelo en Safari/Chrome), sube una nota de voz o continúa con Solo música.",
+        recNoMic: "No detectamos un micrófono — sube un archivo de audio o continúa con Solo música.",
+        recInsecure: "La grabación requiere HTTPS — sube un archivo de audio o continúa con Solo música.",
         recEmpty: "La grabación quedó vacía o demasiado corta — inténtalo de nuevo.",
+        copyLink: "Copiar enlace",
+        linkCopied: "Enlace copiado",
         modes: [
           { id: "subliminal", short: "Mezcla suave", label: "Suavemente bajo la música", desc: "Tu voz integrada con sutileza — siente la intención, nunca una nota cruda." },
           { id: "audible", short: "Voz clara", label: "Voz en off clara", desc: "Tu afirmación cálida y clara sobre música suave." },
@@ -1246,7 +1252,7 @@
       planTier: "director",
       futureLetterText: "",
       ending: "sea",
-      audioMode: "subliminal",
+      audioMode: "music",
       posterTitle: "",
       email: "",
       marketingOptIn: false,
@@ -1298,7 +1304,7 @@
       if (!VALID_STYLES[merged.style]) merged.style = "sun-bleached-16mm";
       if (!VALID_STYLES[merged.secondStyle]) merged.secondStyle = "golden-haze-35mm";
       if (!VALID_ENDINGS[merged.ending]) merged.ending = "sea";
-      if (!VALID_AUDIO_MODES[merged.audioMode]) merged.audioMode = "subliminal";
+      if (!VALID_AUDIO_MODES[merged.audioMode]) merged.audioMode = "music";
       if (!VALID_PLANS[merged.planTier]) merged.planTier = "director";
       if (!Array.isArray(merged.guests)) merged.guests = [];
       if (!Array.isArray(merged.becoming)) merged.becoming = [];
@@ -1589,6 +1595,10 @@
     isRecording: false,
     recSeconds: 0,
     recError: "",
+    recErrorKind: "",
+    activeRecorderKind: "",
+    linkCopied: false,
+    linkCopyTimer: null,
     mediaRecorder: null,
     recTimer: null,
     recChunks: [],
@@ -1951,6 +1961,13 @@
     session.allLimit = 24;
     session.recSeconds = 0;
     session.recError = "";
+    session.recErrorKind = "";
+    session.activeRecorderKind = "";
+    session.linkCopied = false;
+    if (session.linkCopyTimer) {
+      clearTimeout(session.linkCopyTimer);
+      session.linkCopyTimer = null;
+    }
     session.showDiscount = false;
     session.discountMsg = "";
     session.checkoutBusy = false;
@@ -3271,6 +3288,25 @@
         ? t.voice.continueMusic
         : t.continue;
 
+      var showCopyLinkBtn = !!(session.recError && (session.recErrorKind === "webview" || session.recErrorKind === "denied" || isInAppWebView()));
+      var recErrorHtml = session.recError
+        ? '<div class="vm-alert" role="alert" style="flex-direction:column;align-items:stretch;text-align:center;margin:0 0 0.9rem">' +
+            "<p>" + esc(session.recError) + "</p>" +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.5rem">' +
+              '<button type="button" class="vm-btn-ghost" data-action="use-music-and-continue" data-fallback-source="rec_error"><span>' + esc(t.voice.continueMusic) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+              (showCopyLinkBtn
+                ? '<button type="button" class="vm-btn-ghost" data-action="copy-page-link"><span>' + esc(session.linkCopied ? t.voice.linkCopied : t.voice.copyLink) + "</span></button>"
+                : "") +
+            "</div>" +
+          "</div>"
+        : "";
+      var voiceAlertHtml = (session.validationErr && session.validationErr === t.voice.errNeedAudio)
+        ? '<div class="vm-alert" role="alert" style="flex-wrap:wrap;justify-content:center;text-align:center">' +
+            "<p>" + esc(session.validationErr) + "</p>" +
+            '<button type="button" class="vm-btn-ghost" data-action="use-music-and-continue" data-fallback-source="blocked_alert"><span>' + esc(t.voice.continueMusic) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          "</div>"
+        : alertHtml;
+
       return renderStepWrap("vm-step--voice", (
         '<div class="vm-step-head vm-step-head--tight">' +
           '<p class="eyebrow">' + esc(t.voice.eyebrow) + "</p>" +
@@ -3279,7 +3315,7 @@
         "</div>" +
         '<div class="vm-script-card">' + esc(scriptText) + "</div>" +
         (hasAudioClip ? playerHtml : instrumentHtml) +
-        (session.recError ? '<p class="vm-muted-note" style="color:#7d2020;font-weight:500;text-align:center;margin:0 0 0.85rem">' + esc(session.recError) + "</p>" : "") +
+        recErrorHtml +
         '<div class="vm-mix-group">' +
           '<div class="vm-mix-seg" role="group" aria-label="' + esc(lang === "es" ? "Modo de mezcla de audio" : "Audio mix mode") + '">' +
           t.voice.modes.map(function (m) {
@@ -3293,8 +3329,8 @@
           "</div>" +
           '<p class="vm-mix-caption">' + esc(activeMode.desc) + "</p>" +
         "</div>" +
-        (alertHtml || (voicePendingHint ? '<p class="vm-pending-hint" style="text-align:center;margin-top:1rem">' + esc(voicePendingHint) + "</p>" : "")) +
-        '<div class="vm-actions vm-actions--center" style="max-width:460px;width:100%;margin:' + ((alertHtml || voicePendingHint) ? "0.6rem" : "1.15rem") + ' auto 0">' +
+        (voiceAlertHtml || (voicePendingHint ? '<p class="vm-pending-hint" style="text-align:center;margin-top:1rem">' + esc(voicePendingHint) + "</p>" : "")) +
+        '<div class="vm-actions vm-actions--center" style="max-width:460px;width:100%;margin:' + ((voiceAlertHtml || voicePendingHint) ? "0.6rem" : "1.15rem") + ' auto 0">' +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (voiceReady ? "" : " is-pending") + '" data-action="submit-voice" aria-disabled="' + (!voiceReady) + '"><span>' + esc(voiceCtaLabel) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
@@ -4010,47 +4046,124 @@
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  function classifyMicError(err) {
+  function trackMicError(err, errorKind, stage) {
+    trackPostHog("vm_voice_record_error", {
+      error_name: (err && err.name) ? String(err.name) : "",
+      error_message: (err && err.message) ? String(err.message).slice(0, 180) : "",
+      error_kind: errorKind || "unknown",
+      stage: stage || "unknown",
+      is_webview: isInAppWebView(),
+      has_get_user_media: !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function"),
+      has_media_recorder: typeof MediaRecorder !== "undefined",
+      lang: lang,
+    });
+  }
+
+  function classifyMicErrorInfo(err) {
     if (window.isSecureContext === false && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-      return t.voice.recInsecure;
+      return { message: t.voice.recInsecure, kind: "insecure" };
     }
     var name = (err && err.name) || "";
-    if (isInAppWebView() && (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "NotSupportedError" || name === "SecurityError" || !name)) {
-      return t.voice.recWebView;
-    }
+    var inWebView = isInAppWebView();
     if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") {
-      return t.voice.recDenied;
+      return { message: inWebView ? t.voice.recWebViewDenied : t.voice.recDenied, kind: "denied" };
     }
     if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-      return t.voice.recNoMic;
+      return { message: t.voice.recNoMic, kind: "nomic" };
     }
-    return isInAppWebView() ? t.voice.recWebView : t.voice.recUnsupported;
+    if (inWebView) {
+      return { message: t.voice.recWebView, kind: "webview" };
+    }
+    return { message: t.voice.recUnsupported, kind: "unsupported" };
+  }
+
+  function copyCurrentPageLink() {
+    var url = window.location.href;
+    function markCopied() {
+      session.linkCopied = true;
+      if (session.linkCopyTimer) clearTimeout(session.linkCopyTimer);
+      render();
+      session.linkCopyTimer = setTimeout(function () {
+        session.linkCopied = false;
+        session.linkCopyTimer = null;
+        if (draft.step === "voice") render();
+      }, 3000);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(url).then(markCopied).catch(function () {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          markCopied();
+        } catch (_e) { /* ignore */ }
+      });
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      markCopied();
+    } catch (_e) { /* ignore */ }
   }
 
   function requestAudioStream() {
     var md = navigator.mediaDevices;
     if (!md || typeof md.getUserMedia !== "function") {
-      return Promise.reject({ name: "NotSupportedError" });
+      return Promise.reject({ name: "NotSupportedError", message: "mediaDevices.getUserMedia unavailable" });
     }
     return md.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     }).catch(function (err) {
-      if (err && (err.name === "OverconstrainedError" || err.name === "TypeError")) {
+      var name = (err && err.name) || "";
+      if (name === "OverconstrainedError" || name === "TypeError" || name === "AbortError" || name === "NotReadableError") {
         return md.getUserMedia({ audio: true });
       }
       throw err;
     });
   }
 
-  function finishRecordingBlob(blob, mime, ext, elapsedSec) {
+  function finishRecordingBlob(blob, mime, ext, elapsedSec, recorderKind) {
     if (!blob || blob.size === 0) {
       session.recError = t.voice.recEmpty;
+      session.recErrorKind = "empty";
       session.recSeconds = 0;
+      trackMicError({ name: "EmptyBlobError", message: "Recorded blob empty" }, "empty", "empty_blob");
       render();
       return;
     }
-    session.audioDurationSec = Math.max(0.2, elapsedSec || session.recSeconds || 0);
+    var dur = Math.max(0.2, elapsedSec || session.recSeconds || 0);
+    session.audioDurationSec = dur;
     session.recSeconds = 0;
+    session.recError = "";
+    session.recErrorKind = "";
+    session.validationErr = "";
+    if (draft.audioMode === "music") {
+      draft.audioMode = "subliminal";
+      saveDraft(draft);
+    }
+    trackPostHog("vm_voice_record_completed", {
+      recorder: recorderKind || session.activeRecorderKind || "unknown",
+      duration_sec: Math.round(dur * 10) / 10,
+      size_bytes: blob.size,
+      mime: mime || "",
+      is_webview: isInAppWebView(),
+      lang: lang,
+    });
+    session.activeRecorderKind = "";
     var oldUrl = session.audioUrl;
     session.audioFile = new File([blob], "affirmation." + ext, { type: mime });
     session.audioUrl = URL.createObjectURL(blob);
@@ -4094,7 +4207,7 @@
         if (p.ctx) p.ctx.close();
       } catch (_e) { /* ignore */ }
       var wavBlob = pcmChunks.length ? encodeWavMono16(pcmChunks, sr) : null;
-      finishRecordingBlob(wavBlob, "audio/wav", "wav", elapsedPcm);
+      finishRecordingBlob(wavBlob, "audio/wav", "wav", elapsedPcm, "pcm");
       return;
     }
     if (session.mediaRecorder && session.mediaRecorder.state !== "inactive") {
@@ -4107,10 +4220,10 @@
     }
   }
 
-  function startPcmFallbackRecorder(stream, existingCtx) {
+  function startPcmFallbackRecorder(stream) {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) throw new Error("No AudioContext");
-    var ctx = existingCtx || new AC();
+    var ctx = new AC();
     if (ctx.state === "suspended" && typeof ctx.resume === "function") {
       ctx.resume().catch(function () { /* ignore */ });
     }
@@ -4128,10 +4241,17 @@
     processor.connect(gain);
     gain.connect(ctx.destination);
     session.pcmRecorder = { ctx: ctx, source: source, processor: processor, gain: gain, stream: stream, samples: samples };
+    session.activeRecorderKind = "pcm";
     session.isRecording = true;
     session.recSeconds = 0;
     session.recStartMs = Date.now();
     session.recTimer = setInterval(updateRecordingTick, 500);
+    trackPostHog("vm_voice_record_started", {
+      recorder: "pcm",
+      is_webview: isInAppWebView(),
+      audio_mode: draft.audioMode,
+      lang: lang,
+    });
     render();
   }
 
@@ -4142,26 +4262,23 @@
     }
     if (window.isSecureContext === false && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
       session.recError = t.voice.recInsecure;
+      session.recErrorKind = "insecure";
+      trackMicError({ name: "InsecureContextError", message: "Recording requires HTTPS" }, "insecure", "preflight");
       render();
       return;
     }
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
-      session.recError = isInAppWebView() ? t.voice.recWebView : t.voice.recUnsupported;
+      var missingInfo = isInAppWebView()
+        ? { message: t.voice.recWebView, kind: "webview" }
+        : { message: t.voice.recUnsupported, kind: "unsupported" };
+      session.recError = missingInfo.message;
+      session.recErrorKind = missingInfo.kind;
+      trackMicError({ name: "NotSupportedError", message: "mediaDevices.getUserMedia unavailable" }, missingInfo.kind, "preflight");
       render();
       return;
     }
-    // Synchronously unlock AudioContext inside user tap gesture for iOS Safari & WKWebView
-    var warmCtx = null;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      try {
-        warmCtx = new AC();
-        if (warmCtx.state === "suspended" && typeof warmCtx.resume === "function") {
-          warmCtx.resume().catch(function () { /* ignore */ });
-        }
-      } catch (_e) { warmCtx = null; }
-    }
     session.recError = "";
+    session.recErrorKind = "";
     requestAudioStream().then(function (stream) {
       var chosenMime = pickSupportedAudioMime();
       var mr = null;
@@ -4173,19 +4290,42 @@
         }
       }
       if (!mr) {
-        startPcmFallbackRecorder(stream, warmCtx);
+        try {
+          startPcmFallbackRecorder(stream);
+        } catch (setupErr) {
+          try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (_s) { /* ignore */ }
+          var pcmInfo = classifyMicErrorInfo(setupErr);
+          session.recError = pcmInfo.message;
+          session.recErrorKind = pcmInfo.kind;
+          trackMicError(setupErr, pcmInfo.kind, "setup");
+          render();
+        }
         return;
-      }
-      if (warmCtx) {
-        try { warmCtx.close(); } catch (_e) { /* ignore */ }
       }
       session.recChunks = [];
       session.recSeconds = 0;
       session.recStartMs = Date.now();
       session.mediaRecorder = mr;
+      session.activeRecorderKind = "mediarecorder";
       session.isRecording = true;
       mr.ondataavailable = function (ev) {
         if (ev.data && ev.data.size > 0) session.recChunks.push(ev.data);
+      };
+      mr.onerror = function (ev) {
+        var rErr = (ev && ev.error) || { name: "MediaRecorderError", message: "MediaRecorder error" };
+        stopAudioMeter();
+        clearInterval(session.recTimer);
+        session.recTimer = null;
+        session.isRecording = false;
+        session.recStartMs = 0;
+        session.mediaRecorder = null;
+        session.activeRecorderKind = "";
+        try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (_s) { /* ignore */ }
+        var rInfo = classifyMicErrorInfo(rErr);
+        session.recError = rInfo.message;
+        session.recErrorKind = rInfo.kind;
+        trackMicError(rErr, rInfo.kind, "recorder_error");
+        render();
       };
       mr.onstop = function () {
         stopAudioMeter();
@@ -4199,21 +4339,41 @@
         var info = cleanMimeAndExt(rawMime);
         var blob = new Blob(session.recChunks, { type: info.mime });
         session.mediaRecorder = null;
-        finishRecordingBlob(blob, info.mime, info.ext, elapsedSec);
+        finishRecordingBlob(blob, info.mime, info.ext, elapsedSec, "mediarecorder");
       };
       try {
-        mr.start(250);
-      } catch (_e) {
-        mr.start();
+        try {
+          mr.start(250);
+        } catch (_e) {
+          mr.start();
+        }
+      } catch (startErr) {
+        session.isRecording = false;
+        session.recStartMs = 0;
+        session.mediaRecorder = null;
+        session.activeRecorderKind = "";
+        try { stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (_s) { /* ignore */ }
+        var startInfo = classifyMicErrorInfo(startErr);
+        session.recError = startInfo.message;
+        session.recErrorKind = startInfo.kind;
+        trackMicError(startErr, startInfo.kind, "setup");
+        render();
+        return;
       }
       session.recTimer = setInterval(updateRecordingTick, 500);
+      trackPostHog("vm_voice_record_started", {
+        recorder: "mediarecorder",
+        is_webview: isInAppWebView(),
+        audio_mode: draft.audioMode,
+        lang: lang,
+      });
       render();
       startAudioMeter(stream);
     }).catch(function (err) {
-      if (warmCtx) {
-        try { warmCtx.close(); } catch (_e) { /* ignore */ }
-      }
-      session.recError = classifyMicError(err);
+      var errInfo = classifyMicErrorInfo(err);
+      session.recError = errInfo.message;
+      session.recErrorKind = errInfo.kind;
+      trackMicError(err, errInfo.kind, "get_user_media");
       render();
     });
   }
@@ -5919,6 +6079,13 @@
         session.audioFile = f;
         session.audioUrl = setPreviewUrl(f);
         session.audioDurationSec = 0;
+        session.recError = "";
+        session.recErrorKind = "";
+        session.validationErr = "";
+        if (draft.audioMode === "music") {
+          draft.audioMode = "subliminal";
+          saveDraft(draft);
+        }
         render();
         revokeSoon(oldAudioUrl);
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -6411,6 +6578,27 @@
         return;
       }
       goTo("poster");
+    } else if (action === "use-music-and-continue") {
+      stopActiveRecording();
+      trackPostHog("vm_voice_music_fallback_clicked", {
+        source: btn.getAttribute("data-fallback-source") || "unknown",
+        is_webview: isInAppWebView(),
+        rec_error_kind: session.recErrorKind || "",
+        lang: lang,
+      });
+      draft.audioMode = "music";
+      session.recError = "";
+      session.recErrorKind = "";
+      session.validationErr = "";
+      saveDraft(draft);
+      goTo("poster");
+    } else if (action === "copy-page-link") {
+      trackPostHog("vm_voice_copy_link_clicked", {
+        is_webview: isInAppWebView(),
+        rec_error_kind: session.recErrorKind || "",
+        lang: lang,
+      });
+      copyCurrentPageLink();
     } else if (action === "skip-selfie") {
       draft.selfieDeferred = true;
       session.validationErr = "";
@@ -6497,6 +6685,8 @@
       session.audioDurationSec = 0;
       session.recStartMs = 0;
       session.recSeconds = 0;
+      session.recError = "";
+      session.recErrorKind = "";
       render();
       revokeSoon(prevAudioUrl);
     } else if (action === "toggle-film-voice") {
