@@ -65,9 +65,15 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/es/guias/consultar-saldo-tarjeta-de-regalo-en-que-gastar/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/consultar-saldo-tarjeta-de-regalo-en-que-gastar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/check-gift-card-balance-ways-to-spend-it/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/audios-subliminales-dolor-de-cabeza-por-que-pasa/</loc>
@@ -86,6 +92,12 @@
     <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/check-gift-card-balance-ways-to-spend-it/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/check-gift-card-balance-ways-to-spend-it/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/consultar-saldo-tarjeta-de-regalo-en-que-gastar/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/morning-affirmations-theta-waves-waking-up/</loc>
