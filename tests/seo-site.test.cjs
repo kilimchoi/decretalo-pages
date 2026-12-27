@@ -982,12 +982,34 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v36/
+    /vision-movie\.js\?v=20261226v37/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261225v36/
+    /vision-movie\.js\?v=20261226v37/
   );
+  const enVmHtml = fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8");
+  const esVmHtml = fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8");
+  assert.match(enVmHtml, /assets\/audio\/vm-demo-blend\.mp3\?v=20261224v1/);
+  assert.match(enVmHtml, /<span>0:10<\/span>/);
+  assert.match(esVmHtml, /assets\/audio\/vm-demo-es-blend\.mp3\?v=20261226v1/);
+  assert.match(esVmHtml, /<span>0:12<\/span>/);
+  assert.doesNotMatch(esVmHtml, /La muestra está en inglés/i);
+  assert.match(vmScript, /srcEs:\s*"\.\.\/\.\.\/assets\/audio\/vm-demo-es-blend\.mp3\?v=20261226v1"/);
+  assert.match(vmScript, /srcEs:\s*"\.\.\/\.\.\/assets\/audio\/vm-demo-es-clear\.mp3\?v=20261226v1"/);
+  assert.match(vmScript, /srcEs:\s*"\.\.\/\.\.\/assets\/audio\/vm-demo-es-music\.mp3\?v=20261226v1"/);
+  assert.match(vmScript, /lang === "es" && cfg\.srcEs \? cfg\.srcEs : cfg\.src/);
+  for (const demoFile of [
+    "vm-demo-blend.mp3",
+    "vm-demo-clear.mp3",
+    "vm-demo-music.mp3",
+    "vm-demo-es-blend.mp3",
+    "vm-demo-es-clear.mp3",
+    "vm-demo-es-music.mp3",
+  ]) {
+    const stats = fs.statSync(path.join(ROOT, "assets", "audio", demoFile));
+    assert.ok(stats.size > 10000, `${demoFile} should be non-empty`);
+  }
   assert.match(vmScript, /NEW_YEAR_BONUS_END_MS/);
   assert.match(vmScript, /Free 2027 Vision Book PDF \(\$14\.99 value\)/);
   assert.match(vmScript, /it\.id === "vision_book" && hasFreeBook/);

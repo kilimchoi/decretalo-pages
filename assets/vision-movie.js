@@ -6991,16 +6991,19 @@
     var AUDIO_MODES = {
       blend: {
         src: "../../assets/audio/vm-demo-blend.mp3?v=20261224v1",
+        srcEs: "../../assets/audio/vm-demo-es-blend.mp3?v=20261226v1",
         descEn: "Your voice softly tucked beneath the soundtrack — ideal for effortless daily replays.",
         descEs: "Tu voz integrada suavemente bajo la música — ideal para escuchar cada mañana sin incomodidad.",
       },
       clear: {
         src: "../../assets/audio/vm-demo-clear.mp3?v=20261224v1",
+        srcEs: "../../assets/audio/vm-demo-es-clear.mp3?v=20261226v1",
         descEn: "Your spoken affirmation warm and clear upfront over a gently ducked score.",
         descEs: "Tu afirmación clara y cálida al frente sobre la música suavizada.",
       },
       music: {
         src: "../../assets/audio/vm-demo-music.mp3?v=20261224v1",
+        srcEs: "../../assets/audio/vm-demo-es-music.mp3?v=20261226v1",
         descEn: "Pure cinematic score only — no voice recording required.",
         descEs: "Solo la banda sonora cinematográfica — sin necesidad de grabar tu voz.",
       },
@@ -7023,7 +7026,7 @@
         if (aDesc) aDesc.textContent = lang === "es" ? cfg.descEs : cfg.descEn;
         var wasPlaying = !aEl.paused && !aEl.ended;
         var prevTime = aEl.currentTime || 0;
-        aEl.src = cfg.src;
+        aEl.src = lang === "es" && cfg.srcEs ? cfg.srcEs : cfg.src;
         aEl.addEventListener("loadedmetadata", function onMeta() {
           aEl.removeEventListener("loadedmetadata", onMeta);
           try { if (prevTime > 0 && prevTime < aEl.duration) aEl.currentTime = prevTime; } catch (_e) { /* ignore */ }
