@@ -1635,7 +1635,207 @@
     uploadDone: false,
     uploadError: "",
     pricing: null,
+    audioTouched: false,
+    selfiesTouched: false,
+    mediaHydratePromise: null,
   };
+
+  /* On-device IndexedDB persistence for user media (never sent to any server before checkout; 24h TTL) */
+  var MEDIA_IDB_NAME = "decretalo_vision_movie_media_v1";
+  var MEDIA_IDB_STORE = "blobs";
+  var MEDIA_IDB_TTL_MS = 24 * 60 * 60 * 1000;
+  var mediaIdbPromise = null;
+
+  function openMediaIdb() {
+    if (mediaIdbPromise) return mediaIdbPromise;
+    if (typeof window === "undefined" || !window.indexedDB) {
+      return Promise.resolve(null);
+    }
+    mediaIdbPromise = new Promise(function (resolve) {
+      try {
+        var req = window.indexedDB.open(MEDIA_IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(MEDIA_IDB_STORE)) {
+            db.createObjectStore(MEDIA_IDB_STORE);
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+        req.onblocked = function () { resolve(null); };
+      } catch (_e) {
+        resolve(null);
+      }
+    });
+    return mediaIdbPromise;
+  }
+
+  function idbPutMedia(key, value) {
+    return openMediaIdb().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(MEDIA_IDB_STORE, "readwrite");
+          tx.objectStore(MEDIA_IDB_STORE).put(value, key);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (_e) {
+          resolve();
+        }
+      });
+    });
+  }
+
+  function idbGetMedia(key) {
+    return openMediaIdb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(MEDIA_IDB_STORE, "readonly");
+          var req = tx.objectStore(MEDIA_IDB_STORE).get(key);
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { resolve(null); };
+        } catch (_e) {
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  function idbDeleteMedia(key) {
+    return openMediaIdb().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(MEDIA_IDB_STORE, "readwrite");
+          tx.objectStore(MEDIA_IDB_STORE).delete(key);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (_e) {
+          resolve();
+        }
+      });
+    });
+  }
+
+  function idbClearAllMedia() {
+    return openMediaIdb().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(MEDIA_IDB_STORE, "readwrite");
+          tx.objectStore(MEDIA_IDB_STORE).clear();
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (_e) {
+          resolve();
+        }
+      });
+    });
+  }
+
+  function restoreStoredFile(entry, fallbackName, fallbackType) {
+    if (!entry || !entry.blob) return null;
+    var name = entry.name || fallbackName;
+    var type = entry.type || entry.blob.type || fallbackType;
+    try {
+      return new File([entry.blob], name, {
+        type: type,
+        lastModified: entry.lastModified || Date.now(),
+      });
+    } catch (_e) {
+      try {
+        var b = entry.blob;
+        if (!b.name) b.name = name;
+        return b;
+      } catch (_e2) {
+        return null;
+      }
+    }
+  }
+
+  function idbSaveAudio(file, durationSec) {
+    if (!file) return idbDeleteMedia("audio");
+    return idbPutMedia("audio", {
+      blob: file,
+      name: file.name || "affirmation.webm",
+      type: file.type || "audio/webm",
+      lastModified: file.lastModified || Date.now(),
+      durationSec: isFinite(durationSec) && durationSec > 0 ? durationSec : 0,
+      savedAt: Date.now(),
+    });
+  }
+
+  function idbSaveSelfies(list) {
+    var arr = Array.isArray(list) ? list.slice(0, 3) : [];
+    if (!arr.length) return idbDeleteMedia("selfies");
+    var items = arr
+      .filter(function (s) { return s && s.file; })
+      .map(function (s, idx) {
+        return {
+          blob: s.file,
+          name: s.name || s.file.name || ("selfie-" + (idx + 1) + ".jpg"),
+          type: s.file.type || "image/jpeg",
+          lastModified: s.file.lastModified || Date.now(),
+        };
+      });
+    if (!items.length) return idbDeleteMedia("selfies");
+    return idbPutMedia("selfies", { items: items, savedAt: Date.now() });
+  }
+
+  function hydrateLocalMedia() {
+    if (session.mediaHydratePromise) return session.mediaHydratePromise;
+    var now = Date.now();
+    session.mediaHydratePromise = Promise.all([
+      idbGetMedia("audio"),
+      idbGetMedia("selfies"),
+    ]).then(function (results) {
+      var changed = false;
+      var audioRec = results[0];
+      if (audioRec && audioRec.savedAt && (now - audioRec.savedAt) > MEDIA_IDB_TTL_MS) {
+        idbDeleteMedia("audio");
+      } else if (audioRec && audioRec.blob && !session.audioTouched && !session.audioFile) {
+        var restoredAudio = restoreStoredFile(audioRec, "affirmation.webm", "audio/webm");
+        if (restoredAudio) {
+          session.audioFile = restoredAudio;
+          session.audioUrl = setPreviewUrl(restoredAudio);
+          session.audioDurationSec = isFinite(audioRec.durationSec) && audioRec.durationSec > 0 ? audioRec.durationSec : 0;
+          changed = true;
+        }
+      }
+      var selfieRec = results[1];
+      if (selfieRec && selfieRec.savedAt && (now - selfieRec.savedAt) > MEDIA_IDB_TTL_MS) {
+        idbDeleteMedia("selfies");
+      } else if (
+        selfieRec &&
+        Array.isArray(selfieRec.items) &&
+        selfieRec.items.length &&
+        !session.selfiesTouched &&
+        session.selfies.length === 0
+      ) {
+        var restoredSelfies = [];
+        selfieRec.items.slice(0, 3).forEach(function (item, idx) {
+          var rf = restoreStoredFile(item, "selfie-" + (idx + 1) + ".jpg", "image/jpeg");
+          if (rf) {
+            restoredSelfies.push({ name: item.name || rf.name, file: rf, url: setPreviewUrl(rf) });
+          }
+        });
+        if (restoredSelfies.length) {
+          session.selfies = restoredSelfies;
+          changed = true;
+        }
+      }
+      if (changed && ["people", "style", "film_preview", "voice", "poster", "email", "checkout"].indexOf(draft.step) !== -1) {
+        render();
+      }
+    }).catch(function () {
+      /* fail open when IndexedDB is unavailable */
+    });
+    return session.mediaHydratePromise;
+  }
 
   var LANDING_EL = document.getElementById("vm-landing");
   var STEPS = [
@@ -1986,6 +2186,9 @@
     session.uploadBusy = false;
     session.uploadDone = false;
     session.uploadError = "";
+    session.audioTouched = true;
+    session.selfiesTouched = true;
+    idbClearAllMedia();
     if (window.history && window.history.replaceState && window.location.search) {
       window.history.replaceState({}, "", window.location.pathname);
     }
@@ -4165,8 +4368,10 @@
     });
     session.activeRecorderKind = "";
     var oldUrl = session.audioUrl;
+    session.audioTouched = true;
     session.audioFile = new File([blob], "affirmation." + ext, { type: mime });
     session.audioUrl = URL.createObjectURL(blob);
+    idbSaveAudio(session.audioFile, dur);
     render();
     revokeSoon(oldUrl);
   }
@@ -4529,7 +4734,7 @@
     });
   }
 
-  function startCheckoutFlow() {
+  function startCheckoutFlow(opts) {
     var statusEl = document.getElementById("vm-checkout-status");
     function showCheckoutStatus(msg) {
       if (statusEl) {
@@ -4539,6 +4744,17 @@
     }
     if (!API_BASE) {
       showCheckoutStatus(t.checkout.localNotice);
+      return;
+    }
+    if (
+      (!opts || !opts._afterHydrate) &&
+      session.mediaHydratePromise &&
+      ((draft.selfieDeferred !== true && session.selfies.length === 0) || (draft.audioMode !== "music" && !session.audioFile))
+    ) {
+      session.mediaHydratePromise.then(
+        function () { startCheckoutFlow({ _afterHydrate: true }); },
+        function () { startCheckoutFlow({ _afterHydrate: true }); }
+      );
       return;
     }
     if (draft.selfieDeferred !== true && session.selfies.length === 0) {
@@ -5948,6 +6164,8 @@
           added += 1;
         });
         if (added > 0) {
+          session.selfiesTouched = true;
+          if (draft.step !== "upload_photos") idbSaveSelfies(session.selfies);
           trackPostHog("vm_selfie_uploaded", {
             added_count: added,
             total_count: session.selfies.length,
@@ -6075,7 +6293,21 @@
       audioInput.addEventListener("change", function () {
         var f = audioInput.files && audioInput.files[0];
         if (!f) return;
+        if (f.size === 0) {
+          session.recError = t.voice.recEmpty;
+          session.recErrorKind = "empty";
+          trackPostHog("vm_voice_upload_error", {
+            error_kind: "empty",
+            mime: f.type || "",
+            ext: inferExt(f, ""),
+            is_webview: isInAppWebView(),
+            lang: lang,
+          });
+          render();
+          return;
+        }
         var oldAudioUrl = session.audioUrl;
+        session.audioTouched = true;
         session.audioFile = f;
         session.audioUrl = setPreviewUrl(f);
         session.audioDurationSec = 0;
@@ -6086,6 +6318,14 @@
           draft.audioMode = "subliminal";
           saveDraft(draft);
         }
+        idbSaveAudio(f, 0);
+        trackPostHog("vm_voice_upload_completed", {
+          size_bytes: f.size,
+          mime: f.type || "",
+          ext: inferExt(f, ""),
+          is_webview: isInAppWebView(),
+          lang: lang,
+        });
         render();
         revokeSoon(oldAudioUrl);
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -6097,6 +6337,7 @@
           }).then(function (audioBuf) {
             if (session.audioFile === f && audioBuf && isFinite(audioBuf.duration) && audioBuf.duration > 0) {
               session.audioDurationSec = audioBuf.duration;
+              idbSaveAudio(f, audioBuf.duration);
               var dEl = document.getElementById("vm-player-dur");
               var pEl = document.getElementById("vm-playback-audio");
               if (dEl) {
@@ -6332,6 +6573,8 @@
       var idx = parseInt(remSelfie, 10);
       var oldSelfieUrl = session.selfies[idx] ? session.selfies[idx].url : "";
       session.selfies.splice(idx, 1);
+      session.selfiesTouched = true;
+      if (draft.step !== "upload_photos") idbSaveSelfies(session.selfies);
       trackPostHog("vm_selfie_removed", {
         remaining_count: session.selfies.length,
         board_route: draft.boardRoute || "",
@@ -6680,9 +6923,11 @@
     } else if (action === "remove-audio") {
       stopActiveRecording();
       var prevAudioUrl = session.audioUrl;
+      session.audioTouched = true;
       session.audioFile = null;
       session.audioUrl = "";
       session.audioDurationSec = 0;
+      idbDeleteMedia("audio");
       session.recStartMs = 0;
       session.recSeconds = 0;
       session.recError = "";
@@ -7591,11 +7836,13 @@
     session.upsellReturned = (qs.get("upsell") || "").trim();
     session.upsellSessionId = (qs.get("upsell_session_id") || "").trim();
     draft.step = "confirmed";
+    idbClearAllMedia();
     render();
     pollOrderStatus(0);
   } else if (shouldStartQuiz) {
     draft.step = "builder";
     saveDraft(draft);
+    hydrateLocalMedia();
     render();
     trackPostHog("vm_step_viewed", {
       step: "builder",
@@ -7607,6 +7854,7 @@
   } else {
     if (draft.step === "confirmed" || draft.step === "upload_photos") draft.step = "landing";
     if (draft.step === "preview") draft.step = "film_preview";
+    hydrateLocalMedia();
     if (draft.step === "film_preview") launchDirectFilmPreview();
     else if (draft.step === "checkout" && session.previewVideo && session.previewVideo.taskId) replaySavedPreviewVideo();
     render();

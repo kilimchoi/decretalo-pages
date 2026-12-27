@@ -982,12 +982,18 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261226v38/
+    /vision-movie\.js\?v=20261227v39/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261226v38/
+    /vision-movie\.js\?v=20261227v39/
   );
+  assert.match(vmScript, /decretalo_vision_movie_media_v1/);
+  assert.match(vmScript, /idbSaveAudio\(session\.audioFile, dur\)/);
+  assert.match(vmScript, /idbSaveSelfies\(session\.selfies\)/);
+  assert.match(vmScript, /vm_voice_upload_completed/);
+  assert.match(vmScript, /vm_voice_upload_error/);
+  assert.match(vmScript, /idbClearAllMedia\(\)/);
   const enVmHtml = fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8");
   const esVmHtml = fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8");
   assert.match(enVmHtml, /assets\/audio\/vm-demo-blend\.mp3\?v=20261224v1/);
