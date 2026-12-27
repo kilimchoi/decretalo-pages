@@ -982,12 +982,16 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v40/
+    /vision-movie\.js\?v=20261227v41/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v40/
+    /vision-movie\.js\?v=20261227v41/
   );
+  assert.match(vmScript, /function loadSceneRefDataUrl\(/);
+  assert.match(vmScript, /heroMomentId:\s*draft\.heroMomentId \|\| ""/);
+  assert.match(vmScript, /secondarySceneId:\s*secondarySceneId/);
+  assert.match(vmScript, /stillsPayload\.heroSceneImage = heroSceneImage/);
   assert.doesNotMatch(vmScript, /vm-studio-bar__reset/, "Reset must stay out of top-right studio bar");
   assert.match(vmScript, /vm-step-reset-btn/);
   assert.match(vmScript, /function hasResettableProgress\(\)/);

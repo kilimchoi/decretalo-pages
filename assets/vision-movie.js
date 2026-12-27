@@ -5482,6 +5482,7 @@
       sessionKey: session.previewSessionKey,
       heroImage: heroFrame.dataUrl,
       style: draft.style || (session.preview && session.preview.usedStyle) || "sun-bleached-16mm",
+      heroMomentId: draft.heroMomentId || "",
       heroMomentLabel: getHeroMomentLabel() || heroFrame.label || "",
     };
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) videoPayload.email = cleanEmail;
@@ -5534,9 +5535,53 @@
       lang,
       draft.style || "",
       draft.ending || "",
+      draft.heroMomentId || "",
       getHeroMomentLabel(),
       (heroFrame && heroFrame.label) || "",
     ].join("|");
+  }
+
+  var sceneRefCache = {};
+  function loadSceneRefDataUrl(sceneId) {
+    return new Promise(function (resolve) {
+      if (!sceneId || typeof fetch !== "function" || typeof FileReader === "undefined") {
+        resolve(null);
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(sceneRefCache, sceneId)) {
+        resolve(sceneRefCache[sceneId]);
+        return;
+      }
+      var sc = resolveSceneById(sceneId);
+      if (!sc || !sc.img) {
+        resolve(null);
+        return;
+      }
+      var done = false;
+      var timer = window.setTimeout(function () {
+        if (!done) { done = true; resolve(null); }
+      }, 4000);
+      function finish(val) {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        if (val) sceneRefCache[sceneId] = val;
+        resolve(val);
+      }
+      fetch(sc.img, { credentials: "same-origin" })
+        .then(function (res) { return res.ok ? res.blob() : null; })
+        .then(function (blob) {
+          if (!blob || (blob.type && !/^image\/(?:jpeg|png|webp)$/i.test(blob.type))) { finish(null); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var out = typeof reader.result === "string" ? reader.result : "";
+            finish(/^data:image\/(?:jpeg|png|webp);base64,/i.test(out) && out.length <= 350000 ? out : null);
+          };
+          reader.onerror = function () { finish(null); };
+          reader.readAsDataURL(blob);
+        })
+        .catch(function () { finish(null); });
+    });
   }
 
   function launchDirectFilmPreview() {
@@ -5622,20 +5667,26 @@
     if (draft.step === "preview" || draft.step === "film_preview") render();
 
     var isUploadBoard = draft.boardRoute === "upload";
+    var selectedSceneIds = isUploadBoard ? [] : draft.selectedScenes.slice();
     var selectedSceneLabels = isUploadBoard
       ? (Array.isArray(draft.extractedScenes) ? draft.extractedScenes.slice() : [])
-      : draft.selectedScenes.map(function (id) {
+      : selectedSceneIds.map(function (id) {
           var sc = resolveSceneById(id);
           return sc ? sc[lang] : id;
         });
+    var heroMomentId = draft.heroMomentId || "";
     var heroMomentLabel = getHeroMomentLabel();
+    var secondarySceneId = selectedSceneIds.find(function (id) { return id && id !== heroMomentId; }) || "";
 
     var dataUrlPromise = isDeferred
       ? Promise.resolve(null)
       : downscaleSelfieDataUrl(session.selfies[0].file, 640, 0.82);
+    var heroSceneRefPromise = heroMomentId ? loadSceneRefDataUrl(heroMomentId) : Promise.resolve(null);
 
-    dataUrlPromise
-      .then(function (dataUrl) {
+    Promise.all([dataUrlPromise, heroSceneRefPromise])
+      .then(function (pair) {
+        var dataUrl = pair[0];
+        var heroSceneImage = pair[1];
         if (session.preview.seq !== nextSeq) return null;
         if (!isDeferred && !dataUrl) {
           session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
@@ -5665,9 +5716,12 @@
           ending: reqEnding,
           era: draft.era,
           setting: draft.setting,
+          heroMomentId: heroMomentId,
           heroMomentLabel: heroMomentLabel,
+          secondarySceneId: secondarySceneId,
           sceneLabels: selectedSceneLabels,
         };
+        if (heroSceneImage) stillsPayload.heroSceneImage = heroSceneImage;
         if (previewMetaAttr) stillsPayload.metaAttribution = previewMetaAttr;
         if (isDeferred) stillsPayload.avatarTraits = draft.avatarTraits || defaultDraft().avatarTraits;
         else stillsPayload.selfie = dataUrl;
