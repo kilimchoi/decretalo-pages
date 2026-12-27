@@ -974,20 +974,35 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v21/
+    /vision-movie\.css\?v=20261227v22/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261225v21/
+    /vision-movie\.css\?v=20261227v22/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v39/
+    /vision-movie\.js\?v=20261227v40/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v39/
+    /vision-movie\.js\?v=20261227v40/
   );
+  assert.doesNotMatch(vmScript, /vm-studio-bar__reset/, "Reset must stay out of top-right studio bar");
+  assert.match(vmScript, /vm-step-reset-btn/);
+  assert.match(vmScript, /function hasResettableProgress\(\)/);
+  assert.match(vmScript, /vm_reset_prompt_opened/);
+  assert.match(vmScript, /vm_reset_cancelled/);
+  assert.match(vmScript, /confirmed_modal:/);
+  assert.match(vmScript, /data-action="cancel-reset"/);
+  assert.match(vmScript, /data-action="confirm-reset"/);
+  assert.match(vmScript, /Pick 6–12 photos for your best board/);
+  assert.match(vmScript, /Great set — ready for your board!/);
+  assert.match(vmScript, /See my board \(\{n\} picked\)/);
+  assert.match(vmScript, /vm-dock-cta--ready/);
+  assert.match(vmScript, /vm-dock-nudge/);
+  assert.match(vmCss, /\.vm-dock-cta--ready\.is-just-ready/);
+  assert.match(vmCss, /\.vm-reset-modal__confirm/);
   assert.match(vmScript, /decretalo_vision_movie_media_v1/);
   assert.match(vmScript, /idbSaveAudio\(session\.audioFile, dur\)/);
   assert.match(vmScript, /idbSaveSelfies\(session\.selfies\)/);

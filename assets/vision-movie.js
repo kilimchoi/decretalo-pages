@@ -15,6 +15,23 @@
       brand: "Decrétalo",
       back: "Back",
       reset: "Reset",
+      resetLink: "Start over",
+      resetModal: {
+        title: "Start over from scratch?",
+        bodyFallback: "This clears your selected scenes, uploaded photos, and current progress.",
+        bodySummary: "This clears {items} and returns you to the start.",
+        previewNote: "Your 4s preview stays saved for this session.",
+        sceneOne: "1 scene",
+        sceneMany: "{n} scenes",
+        selfieOne: "1 selfie",
+        selfieMany: "{n} selfies",
+        guestOne: "1 guest photo",
+        guestMany: "{n} guest photos",
+        board: "your uploaded board",
+        audio: "your voice clip",
+        keep: "Keep my movie",
+        confirm: "Yes, start over",
+      },
       continue: "Continue",
       stepOf: "Step {n} of {t}",
       stages: ["Board", "Selfie", "Look, clip & voice", "Cover & order"],
@@ -137,15 +154,19 @@
       builder: {
         eyebrow: "Board builder",
         title: "What belongs in your 2027?",
-        sub: "Pick at least 6 photos. Add as many as you like.",
+        sub: "Pick 6–12 photos for your best board (you can add more anytime).",
         picks: "{n} picked",
         picksProgress: "{n}/6 picked",
+        readyNudge: "Great set — ready for your board!",
+        readyNudgeMany: "{n} picked — your top 9 shine brightest on the board. Ready to see it?",
         minHint: "",
         minNeededErr: "Pick at least 6 photos first ({rem} more to go).",
         minNeededErrOne: "Pick 1 more photo to continue.",
         wishEmptyErr: "Type a wish first, then tap Add to board.",
         clear: "Clear",
         makeBtn: "See my board",
+        makeBtnCountShort: "See my board ({n})",
+        makeBtnCountLong: "See my board ({n} picked)",
         pickMoreBtn: "Pick {rem} more",
         more: "More photos",
         searchPlaceholder: "Search scenes (Paris, yoga…)",
@@ -542,6 +563,23 @@
       brand: "Decrétalo",
       back: "Atrás",
       reset: "Reiniciar",
+      resetLink: "Empezar de nuevo",
+      resetModal: {
+        title: "¿Empezar de nuevo desde cero?",
+        bodyFallback: "Esto borrará tus escenas elegidas, fotos subidas y tu avance actual.",
+        bodySummary: "Esto borrará {items} y te regresará al inicio.",
+        previewNote: "Tu previa de 4s se conserva en esta sesión.",
+        sceneOne: "1 escena",
+        sceneMany: "{n} escenas",
+        selfieOne: "1 selfie",
+        selfieMany: "{n} selfies",
+        guestOne: "1 foto de invitado",
+        guestMany: "{n} fotos de invitados",
+        board: "tu board subido",
+        audio: "tu audio de voz",
+        keep: "Seguir con mi película",
+        confirm: "Sí, empezar de nuevo",
+      },
       continue: "Continuar",
       stepOf: "Paso {n} de {t}",
       stages: ["Board", "Selfie", "Estilo, clip y voz", "Portada y pedido"],
@@ -664,15 +702,19 @@
       builder: {
         eyebrow: "Tu tablero",
         title: "¿Qué entra en tu 2027?",
-        sub: "Elige al menos 6 fotos. Agrega todas las que quieras.",
+        sub: "Elige 6–12 fotos para tu mejor board (puedes sumar más si quieres).",
         picks: "{n} elegidas",
         picksProgress: "{n}/6 elegidas",
+        readyNudge: "¡Gran selección — listo para tu board!",
+        readyNudgeMany: "{n} elegidas — tus primeras 9 lucen mejor en el board. ¿Lo vemos?",
         minHint: "",
         minNeededErr: "Elige al menos 6 fotos primero (te faltan {rem}).",
         minNeededErrOne: "Elige 1 foto más para continuar.",
         wishEmptyErr: "Escribe un deseo primero y toca Agregar al tablero.",
         clear: "Limpiar",
         makeBtn: "Ver mi tablero",
+        makeBtnCountShort: "Ver mi tablero ({n})",
+        makeBtnCountLong: "Ver mi tablero ({n} elegidas)",
         pickMoreBtn: "Elige {rem} más",
         more: "Más fotos",
         searchPlaceholder: "Buscar escenas (París, yoga…)",
@@ -1610,6 +1652,8 @@
     wishComposerOpen: false,
     wishDraftText: "",
     wishErrText: "",
+    resetModalOpen: false,
+    dockPulseKey: "",
     wishToast: null,
     wishToastTimer: null,
     allLimit: 24,
@@ -1951,6 +1995,7 @@
     }
     if (prevStep !== step) {
       stopStepMedia();
+      session.resetModalOpen = false;
       if (prevStep === "builder") {
         detachSceneInfiniteScroll();
         session.wishComposerOpen = false;
@@ -2156,6 +2201,8 @@
     session.wishComposerOpen = false;
     session.wishDraftText = "";
     session.wishErrText = "";
+    session.resetModalOpen = false;
+    session.dockPulseKey = "";
     clearWishToast();
     detachSceneInfiniteScroll();
     session.allLimit = 24;
@@ -2332,9 +2379,11 @@
       draft.customWishes.push({ id: id, text: cleaned });
     }
     var wasSelected = draft.selectedScenes.indexOf(id) !== -1;
+    var prevWishCount = draft.selectedScenes.length;
     if (!wasSelected) {
       draft.selectedScenes.push(id);
       draft.sceneOrder.push(id);
+      maybeMarkDockPulse(prevWishCount, draft.selectedScenes.length);
     }
     trackPostHog("vm_custom_wish_added", {
       is_new: isNewWish,
@@ -2643,6 +2692,83 @@
     return { url: styleObj ? styleObj.img : "", fallback: true };
   }
 
+  function hasResettableProgress() {
+    if (draft.selectedScenes && draft.selectedScenes.length >= 1) return true;
+    if (session.selfies && session.selfies.length >= 1) return true;
+    if (session.boardFile || session.boardPreviewUrl) return true;
+    if (session.guestPhotos && Object.keys(session.guestPhotos).length >= 1) return true;
+    if (session.audioFile) return true;
+    if (session.preview && session.preview.status === "ok" && Array.isArray(session.preview.frames) && session.preview.frames.length) return true;
+    if (session.previewVideo && session.previewVideo.videoUrl) return true;
+    if (draft.customMomentText && draft.customMomentText.trim()) return true;
+    if (draft.email && draft.email.trim()) return true;
+    return false;
+  }
+
+  function getResetModalBodyHtml() {
+    var rm = t.resetModal;
+    var parts = [];
+    var sceneCount = draft.selectedScenes ? draft.selectedScenes.length : 0;
+    var selfieCount = session.selfies ? session.selfies.length : 0;
+    var guestCount = session.guestPhotos ? Object.keys(session.guestPhotos).length : 0;
+    if (sceneCount === 1) parts.push(rm.sceneOne);
+    else if (sceneCount > 1) parts.push(fmt(rm.sceneMany, { n: sceneCount }));
+    if (session.boardFile || session.boardPreviewUrl) parts.push(rm.board);
+    if (selfieCount === 1) parts.push(rm.selfieOne);
+    else if (selfieCount > 1) parts.push(fmt(rm.selfieMany, { n: selfieCount }));
+    if (guestCount === 1) parts.push(rm.guestOne);
+    else if (guestCount > 1) parts.push(fmt(rm.guestMany, { n: guestCount }));
+    if (session.audioFile) parts.push(rm.audio);
+    var body;
+    if (!parts.length) {
+      body = rm.bodyFallback;
+    } else if (parts.length === 1) {
+      body = fmt(rm.bodySummary, { items: parts[0] });
+    } else if (parts.length === 2) {
+      body = fmt(rm.bodySummary, { items: parts[0] + (lang === "es" ? " y " : " and ") + parts[1] });
+    } else {
+      body = fmt(rm.bodySummary, {
+        items: parts.slice(0, -1).join(", ") + (lang === "es" ? " y " : ", and ") + parts[parts.length - 1],
+      });
+    }
+    var hasPreview = !!(session.previewVideo && session.previewVideo.videoUrl);
+    return (
+      "<p>" + esc(body) + "</p>" +
+      (hasPreview ? '<p class="vm-reset-modal__note">' + esc(rm.previewNote) + "</p>" : "")
+    );
+  }
+
+  function renderResetModalHtml() {
+    if (!session.resetModalOpen) return "";
+    var rm = t.resetModal;
+    return (
+      '<div class="vm-wish-modal-backdrop vm-reset-modal-backdrop" data-reset-backdrop="1" role="presentation">' +
+        '<div class="vm-wish-modal vm-reset-modal" role="alertdialog" aria-modal="true" aria-labelledby="vm-reset-modal-title">' +
+          '<div class="vm-wish-modal__head">' +
+            '<div class="vm-wish-modal__titles">' +
+              '<h3 id="vm-reset-modal-title">' + esc(rm.title) + "</h3>" +
+              getResetModalBodyHtml() +
+            "</div>" +
+          "</div>" +
+          '<div class="vm-reset-modal__actions">' +
+            '<button type="button" class="vm-btn-primary vm-reset-modal__keep" data-action="cancel-reset">' + esc(rm.keep) + "</button>" +
+            '<button type="button" class="vm-reset-modal__confirm" data-action="confirm-reset">' + esc(rm.confirm) + "</button>" +
+          "</div>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function maybeMarkDockPulse(prevCount, nextCount) {
+    if (prevCount < 6 && nextCount >= 6) {
+      session.dockPulseKey = "6";
+    } else if (prevCount < 12 && nextCount >= 12) {
+      session.dockPulseKey = "12";
+    } else {
+      session.dockPulseKey = "";
+    }
+  }
+
   function renderStudioBar() {
     var isConfirmed = draft.step === "confirmed" || draft.step === "upload_photos";
     var idx = STEPS.indexOf(draft.step);
@@ -2667,11 +2793,7 @@
               : '<button type="button" class="vm-studio-bar__back" data-action="back" aria-label="' + esc(t.back) + '">' + SVG_ARROW_LEFT + "</button>") +
           "</div>" +
           '<span class="vm-studio-bar__label">' + centerHtml + "</span>" +
-          '<div class="vm-studio-bar__right">' +
-            (isConfirmed
-              ? ""
-              : '<button type="button" class="vm-studio-bar__reset" data-action="reset">' + esc(t.reset) + "</button>") +
-          "</div>" +
+          '<div class="vm-studio-bar__right" aria-hidden="true"></div>' +
         "</div>" +
         '<div class="vm-studio-bar__rail" aria-hidden="true"><div class="vm-studio-bar__progress" style="--vm-progress:' + ratio.toFixed(3) + '"></div></div>' +
       "</header>"
@@ -2679,7 +2801,13 @@
   }
 
   function renderStepWrap(modifier, inner) {
-    return renderStudioBar() + '<div class="vm-step' + (modifier ? " " + modifier : "") + '">' + inner + "</div>";
+    var showReset = draft.step !== "confirmed" && draft.step !== "upload_photos";
+    var resetFooterHtml = showReset
+      ? '<div class="vm-step-reset-wrap">' +
+          '<button type="button" class="vm-step-reset-btn" data-action="reset">' + esc(t.resetLink) + "</button>" +
+        "</div>"
+      : "";
+    return renderStudioBar() + '<div class="vm-step' + (modifier ? " " + modifier : "") + '">' + inner + resetFooterHtml + "</div>" + renderResetModalHtml();
   }
 
   function renderPosterHtml() {
@@ -3004,7 +3132,12 @@
         '<div class="vm-wish-toast" id="vm-wish-toast" role="status" aria-live="polite"' + (session.wishToast ? "" : " hidden") + ">" +
           renderWishToastInner() +
         "</div>" +
-        '<div class="vm-builder-dock">' +
+        '<div class="vm-builder-dock' + (picksCount >= 6 ? " is-ready" : "") + '">' +
+          (picksCount >= 6
+            ? '<p class="vm-dock-nudge' + (picksCount >= 12 ? " is-soft-limit" : "") + '" role="status" aria-live="polite">' +
+                esc(picksCount >= 12 ? fmt(t.builder.readyNudgeMany, { n: picksCount }) : t.builder.readyNudge) +
+              "</p>"
+            : "") +
           '<p class="vm-dock-err" id="vm-dock-err" role="alert" aria-live="polite" hidden></p>' +
           '<div class="vm-builder-dock__inner">' +
             '<div class="vm-dock-strip">' + slotHtml + "</div>" +
@@ -3018,7 +3151,20 @@
               '<span class="vm-dock-progress" aria-hidden="true">' + segHtml + "</span>" +
             "</div>" +
             '<div class="vm-dock-right">' +
-              '<button type="button" class="vm-btn-primary' + (picksCount < 6 ? " is-disabled vm-dock-cta--locked" : "") + '" data-action="goto" data-target="collage"' + (picksCount < 6 ? ' aria-disabled="true"' : "") + "><span>" + esc(picksCount < 6 ? fmt(t.builder.pickMoreBtn, { rem: remPicks }) : t.builder.makeBtn) + "</span>" + (picksCount < 6 ? "" : SVG_ARROW_RIGHT) + "</button>" +
+              '<button type="button" class="vm-btn-primary' +
+                (picksCount < 6
+                  ? " is-disabled vm-dock-cta--locked"
+                  : " vm-dock-cta--ready" + (session.dockPulseKey ? " is-just-ready" : "")) +
+                '" data-action="goto" data-target="collage"' +
+                (picksCount < 6 ? ' aria-disabled="true"' : "") +
+                (session.dockPulseKey ? ' data-pulse-key="' + esc(session.dockPulseKey) + '"' : "") +
+              ">" +
+                (picksCount < 6
+                  ? "<span>" + esc(fmt(t.builder.pickMoreBtn, { rem: remPicks })) + "</span>"
+                  : '<span class="vm-cta-label-long">' + esc(fmt(t.builder.makeBtnCountLong, { n: picksCount })) + "</span>" +
+                    '<span class="vm-cta-label-short">' + esc(fmt(t.builder.makeBtnCountShort, { n: picksCount })) + "</span>" +
+                    SVG_ARROW_RIGHT) +
+              "</button>" +
             "</div>" +
           "</div>" +
         "</div>" +
@@ -4126,7 +4272,7 @@
       root.innerHTML = "";
       return;
     }
-    var focusSel = session.wishComposerOpen ? "" : captureFocusSelector();
+    var focusSel = (session.wishComposerOpen || session.resetModalOpen) ? "" : captureFocusSelector();
     root.innerHTML = renderStep();
     bindStepInputs();
     if (focusSel) {
@@ -6400,6 +6546,15 @@
   }
 
   document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && session.resetModalOpen) {
+      ev.preventDefault();
+      session.resetModalOpen = false;
+      trackPostHog("vm_reset_cancelled", { from_step: draft.step, method: "escape", lang: lang });
+      render();
+      var rEsc = document.querySelector('[data-action="reset"]');
+      if (rEsc && rEsc.focus) rEsc.focus();
+      return;
+    }
     if (ev.key === "Escape" && session.wishComposerOpen && draft.step === "builder") {
       ev.preventDefault();
       session.wishComposerOpen = false;
@@ -6412,6 +6567,15 @@
   });
 
   document.addEventListener("click", function (ev) {
+    if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-reset-backdrop") === "1" && root.contains(ev.target)) {
+      ev.preventDefault();
+      session.resetModalOpen = false;
+      trackPostHog("vm_reset_cancelled", { from_step: draft.step, method: "backdrop", lang: lang });
+      render();
+      var rBd = document.querySelector('[data-action="reset"]');
+      if (rBd && rBd.focus) rBd.focus();
+      return;
+    }
     if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-wish-backdrop") === "1" && root.contains(ev.target)) {
       ev.preventDefault();
       session.wishComposerOpen = false;
@@ -6498,6 +6662,7 @@
     var sceneId = btn.getAttribute("data-scene");
     if (sceneId) {
       var si = draft.selectedScenes.indexOf(sceneId);
+      var prevSceneCount = draft.selectedScenes.length;
       var toggleAction = si !== -1 ? "remove" : "add";
       if (si !== -1) {
         draft.selectedScenes.splice(si, 1);
@@ -6506,6 +6671,7 @@
         draft.selectedScenes.push(sceneId);
         draft.sceneOrder.push(sceneId);
       }
+      maybeMarkDockPulse(prevSceneCount, draft.selectedScenes.length);
       trackPostHog("vm_scene_toggled", {
         action: toggleAction,
         scene_id: sceneId,
@@ -6672,12 +6838,50 @@
 
     if (action === "back") prevStep();
     else if (action === "reset") {
+      if (hasResettableProgress()) {
+        session.resetModalOpen = true;
+        trackPostHog("vm_reset_prompt_opened", {
+          from_step: draft.step,
+          picks_count: draft.selectedScenes.length,
+          has_board_upload: !!(session.boardFile || session.boardPreviewUrl),
+          selfie_count: session.selfies.length,
+          has_audio: !!session.audioFile,
+          has_preview_video: !!(session.previewVideo && session.previewVideo.videoUrl),
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
+        render();
+        var keepBtn = root.querySelector('[data-action="cancel-reset"]');
+        if (keepBtn && typeof keepBtn.focus === "function") keepBtn.focus();
+        return;
+      }
       trackPostHog("vm_reset_clicked", {
         from_step: draft.step,
         picks_count: draft.selectedScenes.length,
         has_board_upload: !!(session.boardFile || session.boardPreviewUrl),
         selfie_count: session.selfies.length,
         board_route: draft.boardRoute || "",
+        confirmed_modal: false,
+        lang: lang,
+      });
+      resetAll();
+    }
+    else if (action === "cancel-reset") {
+      session.resetModalOpen = false;
+      trackPostHog("vm_reset_cancelled", { from_step: draft.step, method: "button", lang: lang });
+      render();
+      var resetTrigger = root.querySelector('[data-action="reset"]');
+      if (resetTrigger && typeof resetTrigger.focus === "function") resetTrigger.focus();
+    }
+    else if (action === "confirm-reset") {
+      session.resetModalOpen = false;
+      trackPostHog("vm_reset_clicked", {
+        from_step: draft.step,
+        picks_count: draft.selectedScenes.length,
+        has_board_upload: !!(session.boardFile || session.boardPreviewUrl),
+        selfie_count: session.selfies.length,
+        board_route: draft.boardRoute || "",
+        confirmed_modal: true,
         lang: lang,
       });
       resetAll();
@@ -6786,6 +6990,7 @@
       draft.selectedScenes = [];
       draft.sceneOrder = [];
       draft.heroMomentId = "";
+      session.dockPulseKey = "";
       saveDraft(draft);
       render();
     } else if (action === "toggle-play-audio") {
