@@ -1691,6 +1691,10 @@
     prevAudioFile: null,
     prevAudioUrl: "",
     prevAudioDurationSec: 0,
+    voiceSaveSeq: 0,
+    voiceSaveTimer: null,
+    embeddedCheckout: null,
+    stripeMountSeq: 0,
     mediaHydratePromise: null,
   };
 
@@ -1811,20 +1815,45 @@
     }
   }
 
-  function savePreviewVoiceToS3(file, attempt) {
+  function destroyEmbeddedCheckout() {
+    session.stripeMountSeq = (session.stripeMountSeq || 0) + 1;
+    var co = session.embeddedCheckout;
+    session.embeddedCheckout = null;
+    if (co && typeof co.destroy === "function") {
+      try { co.destroy(); } catch (_e) { /* ignore */ }
+    }
+  }
+
+  function clearPendingVoiceSave() {
+    session.voiceSaveSeq = (session.voiceSaveSeq || 0) + 1;
+    if (session.voiceSaveTimer) {
+      clearTimeout(session.voiceSaveTimer);
+      session.voiceSaveTimer = null;
+    }
+  }
+
+  function savePreviewVoiceToS3(file, attempt, capturedKey, capturedSeq) {
     var tryNum = typeof attempt === "number" ? attempt : 0;
     try {
-      if (!API_BASE || !file || !session.previewSessionKey || typeof fetch !== "function") return;
+      var targetKey = capturedKey || session.previewSessionKey;
+      var saveSeq = tryNum === 0 ? (clearPendingVoiceSave(), session.voiceSaveSeq) : capturedSeq;
+      if (!API_BASE || !file || !targetKey || typeof fetch !== "function") return;
       if (!file.size || file.size > 15000000) return;
+      if (saveSeq !== session.voiceSaveSeq || targetKey !== session.previewSessionKey) return;
       var ext = inferExt(file, "webm");
       var ct = String(file.type || "").split(";")[0].trim().toLowerCase() || (ext === "mp3" ? "audio/mpeg" : (ext === "m4a" ? "audio/mp4" : "audio/" + ext));
       if (ct === "audio/mp3") ct = "audio/mpeg";
-      var qs = "sessionKey=" + encodeURIComponent(session.previewSessionKey) +
+      var qs = "sessionKey=" + encodeURIComponent(targetKey) +
         "&ext=" + encodeURIComponent(ext) +
         "&contentType=" + encodeURIComponent(ct);
       var handleFail = function (status, err) {
+        if (saveSeq !== session.voiceSaveSeq || targetKey !== session.previewSessionKey) return;
         if (tryNum < 1 && (!status || status >= 500 || status === 429)) {
-          setTimeout(function () { savePreviewVoiceToS3(file, tryNum + 1); }, 1500);
+          session.voiceSaveTimer = setTimeout(function () {
+            session.voiceSaveTimer = null;
+            if (saveSeq !== session.voiceSaveSeq || targetKey !== session.previewSessionKey) return;
+            savePreviewVoiceToS3(file, tryNum + 1, targetKey, saveSeq);
+          }, 1500);
           return;
         }
         trackPostHog("vm_voice_save_error", {
@@ -2069,6 +2098,9 @@
         try { el.pause(); } catch (_e) { /* ignore */ }
       });
     }
+    if (prevStep === "checkout" && step !== "checkout") {
+      destroyEmbeddedCheckout();
+    }
     session.validationErr = "";
     session.stillsNotice = "";
     session.consentHighlight = false;
@@ -2231,6 +2263,8 @@
 
   function resetAll() {
     stopActiveRecording();
+    destroyEmbeddedCheckout();
+    clearPendingVoiceSave();
     draft = defaultDraft();
     saveDraft(draft);
     var staleUrls = [session.boardPreviewUrl, session.audioUrl, session.prevAudioUrl];
@@ -5142,21 +5176,45 @@
         "vm_ph_ic_" + checkoutOrderId
       );
       if (isEmbedded) {
-        var coDock = document.getElementById("vm-checkout-dock");
-        var coPage = document.getElementById("vm-checkout-page");
-        if (coDock) coDock.classList.add("is-hidden");
-        if (coPage) coPage.classList.add("has-stripe-open");
-        slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
-        var stripe = window.Stripe(result.data.publishableKey);
-        stripe.initEmbeddedCheckout({ clientSecret: result.data.clientSecret }).then(function (checkout) {
-          checkout.mount("#vm-embedded-checkout");
-          if (slot.scrollIntoView) slot.scrollIntoView({ behavior: "smooth", block: "start" });
-        }).catch(function () {
-          slot.innerHTML = "";
-          if (coDock) coDock.classList.remove("is-hidden");
-          if (coPage) coPage.classList.remove("has-stripe-open");
+        destroyEmbeddedCheckout();
+        var mountSeq = session.stripeMountSeq;
+        var restoreCheckoutDock = function () {
+          var curSlot = document.getElementById("vm-stripe-slot");
+          var curDock = document.getElementById("vm-checkout-dock");
+          var curPage = document.getElementById("vm-checkout-page");
+          if (curSlot) curSlot.innerHTML = "";
+          if (curDock) curDock.classList.remove("is-hidden");
+          if (curPage) curPage.classList.remove("has-stripe-open");
+        };
+        try {
+          slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
+          var stripe = window.Stripe(result.data.publishableKey);
+          stripe.initEmbeddedCheckout({ clientSecret: result.data.clientSecret }).then(function (checkout) {
+            if (mountSeq !== session.stripeMountSeq || draft.step !== "checkout" || !document.getElementById("vm-embedded-checkout")) {
+              if (checkout && typeof checkout.destroy === "function") {
+                try { checkout.destroy(); } catch (_e) { /* ignore */ }
+              }
+              return;
+            }
+            session.embeddedCheckout = checkout;
+            checkout.mount("#vm-embedded-checkout");
+            var coDock = document.getElementById("vm-checkout-dock");
+            var coPage = document.getElementById("vm-checkout-page");
+            var curSlot = document.getElementById("vm-stripe-slot");
+            if (coDock) coDock.classList.add("is-hidden");
+            if (coPage) coPage.classList.add("has-stripe-open");
+            if (curSlot && curSlot.scrollIntoView) curSlot.scrollIntoView({ behavior: "smooth", block: "start" });
+          }).catch(function () {
+            if (mountSeq !== session.stripeMountSeq) return;
+            destroyEmbeddedCheckout();
+            restoreCheckoutDock();
+            showCheckoutStatus(t.checkout.localNotice);
+          });
+        } catch (_stripeErr) {
+          destroyEmbeddedCheckout();
+          restoreCheckoutDock();
           showCheckoutStatus(t.checkout.localNotice);
-        });
+        }
       } else if (result.data.checkoutUrl) {
         window.location.href = result.data.checkoutUrl;
       }
@@ -5511,7 +5569,7 @@
     var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
     var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
     if (!slot || !pv || pv.status !== "ok" || !pv.frames.length) {
-      if (hasVideo) render();
+      if (hasVideo && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) render();
       return;
     }
     var heroFrame = pv.frames[0];
@@ -7039,6 +7097,7 @@
 
     var planTier = btn.getAttribute("data-plan-tier");
     if (planTier) {
+      destroyEmbeddedCheckout();
       draft.planTier = planTier;
       saveDraft(draft);
       render();
@@ -7374,6 +7433,7 @@
       toggleRecording();
     } else if (action === "remove-audio") {
       stopActiveRecording();
+      clearPendingVoiceSave();
       var displacedPrevUrlRm = session.prevAudioUrl;
       if (session.audioFile && session.audioUrl) {
         session.prevAudioFile = session.audioFile;
@@ -7420,6 +7480,7 @@
           saveDraft(draft);
         }
         idbSaveAudio(session.audioFile, session.audioDurationSec);
+        savePreviewVoiceToS3(session.audioFile);
         trackPostHog("vm_voice_restored_prev", {
           duration_sec: Math.round((session.audioDurationSec || 0) * 10) / 10,
           lang: lang,

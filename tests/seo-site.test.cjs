@@ -982,11 +982,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v44/
+    /vision-movie\.js\?v=20261228v45/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v44/
+    /vision-movie\.js\?v=20261228v45/
   );
   assert.match(vmScript, /data-action="trigger-selfie-upload"/);
   assert.match(vmScript, /action === "trigger-selfie-upload"/);
@@ -1017,6 +1017,10 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
     "Checkout CTA dock must render before the spec grid meta section"
   );
   assert.match(vmScript, /coDock\.classList\.add\("is-hidden"\)/);
+  assert.match(vmScript, /function destroyEmbeddedCheckout\(/);
+  assert.match(vmScript, /function clearPendingVoiceSave\(/);
+  assert.match(vmScript, /!session\.embeddedCheckout && !document\.getElementById\("vm-embedded-checkout"\)/);
+  assert.match(vmScript, /savePreviewVoiceToS3\(session\.audioFile\);[\s\S]{0,160}vm_voice_restored_prev/);
   assert.match(vmCss, /\.vm-checkout-dock/);
   assert.match(vmCss, /\.vm-co-sample-btn/);
   assert.match(vmCss, /\.vm-plan-card\.is-selected \.vm-option__tag/);
