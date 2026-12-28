@@ -1801,6 +1801,24 @@
     }
   }
 
+  function savePreviewVoiceToS3(file) {
+    try {
+      if (!API_BASE || !file || !session.previewSessionKey || typeof fetch !== "function") return;
+      if (!file.size || file.size > 15000000) return;
+      var ext = inferExt(file, "webm");
+      var ct = String(file.type || "").split(";")[0].trim().toLowerCase() || (ext === "mp3" ? "audio/mpeg" : (ext === "m4a" ? "audio/mp4" : "audio/" + ext));
+      if (ct === "audio/mp3") ct = "audio/mpeg";
+      var qs = "sessionKey=" + encodeURIComponent(session.previewSessionKey) +
+        "&ext=" + encodeURIComponent(ext) +
+        "&contentType=" + encodeURIComponent(ct);
+      fetch(API_BASE + "/api/vision-movie/voice/save?" + qs, {
+        method: "POST",
+        headers: { "Content-Type": ct },
+        body: file,
+      }).catch(function () {});
+    } catch (_e) {}
+  }
+
   function idbSaveAudio(file, durationSec) {
     if (!file) return idbDeleteMedia("audio");
     return idbPutMedia("audio", {
@@ -3486,15 +3504,15 @@
               '<div id="vm-selfie-check-slot">' + renderSelfieCheckHtml() + "</div>"
             : '<div id="vm-selfie-check-slot"></div>') +
           '<div class="vm-guide-grid">' +
-            '<div class="vm-guide-card">' +
+            '<button type="button" class="vm-guide-card vm-guide-card--action" data-action="trigger-selfie-upload" aria-label="' + esc(t.people.dropBtn) + ' — ' + esc(t.people.guideYesCap) + '">' +
               '<div class="vm-guide-card__img-wrap"><img src="../../assets/scenes/guide_yes.jpg" alt="' + esc(t.people.guideYesCap) + '"><span class="vm-guide-pill vm-guide-pill--yes">' + esc(t.people.guideYesPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideYesCap) + "</p>" +
-            "</div>" +
-            '<div class="vm-guide-card">' +
+            "</button>" +
+            '<div class="vm-guide-card vm-guide-card--muted" aria-hidden="true">' +
               '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--glare"><img src="../../assets/scenes/guide_sunglasses.jpg" alt="' + esc(t.people.guideAvoidCap) + '"><span class="vm-guide-pill vm-guide-pill--no">' + esc(t.people.guideAvoidPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideAvoidCap) + "</p>" +
             "</div>" +
-            '<div class="vm-guide-card">' +
+            '<div class="vm-guide-card vm-guide-card--muted" aria-hidden="true">' +
               '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--group"><img src="../../assets/scenes/guide_group.jpg" alt="' + esc(t.people.guideGroupCap) + '"><span class="vm-guide-pill vm-guide-pill--warn">' + esc(t.people.guideGroupPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideGroupCap) + "</p>" +
             "</div>" +
@@ -4518,6 +4536,7 @@
     session.audioFile = new File([blob], "affirmation." + ext, { type: mime });
     session.audioUrl = URL.createObjectURL(blob);
     idbSaveAudio(session.audioFile, dur);
+    savePreviewVoiceToS3(session.audioFile);
     render();
     revokeSoon(oldUrl);
   }
@@ -6519,6 +6538,7 @@
           saveDraft(draft);
         }
         idbSaveAudio(f, 0);
+        savePreviewVoiceToS3(f);
         trackPostHog("vm_voice_upload_completed", {
           size_bytes: f.size,
           mime: f.type || "",
@@ -6939,6 +6959,13 @@
         lang: lang,
       });
       resetAll();
+    }
+    else if (action === "trigger-selfie-upload") {
+      var sInp = document.getElementById("vm-selfie-files");
+      if (sInp && typeof sInp.click === "function") {
+        trackPostHog("vm_guide_card_upload_clicked", { lang: lang });
+        sInp.click();
+      }
     }
     else if (action === "finish-home") {
       resetAll();

@@ -3317,6 +3317,33 @@ body[data-campaign^="vision_movie_"] .section-header h2 {
   box-shadow: 0 4px 12px rgba(42, 26, 15, 0.05);
   display: flex;
   flex-direction: column;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+}
+
+.vm-guide-card--action {
+  cursor: pointer;
+  border-color: rgba(45, 106, 79, 0.38);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.vm-guide-card--action:hover,
+.vm-guide-card--action:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(45, 106, 79, 0.72);
+  box-shadow: 0 6px 16px rgba(45, 106, 79, 0.16);
+  outline: none;
+}
+
+.vm-guide-card--action:active {
+  transform: scale(0.98);
+}
+
+.vm-guide-card--muted {
+  opacity: 0.76;
+  pointer-events: none;
+  box-shadow: none;
 }
 
 .vm-step--people {

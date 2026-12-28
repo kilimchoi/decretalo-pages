@@ -974,20 +974,25 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261227v22/
+    /vision-movie\.css\?v=20261227v23/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261227v22/
+    /vision-movie\.css\?v=20261227v23/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v42/
+    /vision-movie\.js\?v=20261227v43/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v42/
+    /vision-movie\.js\?v=20261227v43/
   );
+  assert.match(vmScript, /data-action="trigger-selfie-upload"/);
+  assert.match(vmScript, /action === "trigger-selfie-upload"/);
+  assert.match(vmScript, /function savePreviewVoiceToS3\(/);
+  assert.match(vmCss, /\.vm-guide-card--action/);
+  assert.match(vmCss, /\.vm-guide-card--muted/);
   assert.match(vmScript, /stored privately for up to 7 days/);
   assert.match(vmScript, /sessionKey:\s*session\.previewSessionKey,\s*images:\s*images/);
   assert.match(vmScript, /function loadSceneRefDataUrl\(/);
