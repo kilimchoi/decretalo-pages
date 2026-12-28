@@ -539,6 +539,7 @@
         subPending: "Hang tight for a moment while Stripe confirms your order.",
         titlePaid: "Thank you — your film is in queue.",
         deliveryStandard: "Your video will be delivered in under 2 hours.",
+        deliveryAfterPhotos: "Your 2-hour delivery starts as soon as we receive your photos.",
         deliveryRush: "Your Express order is confirmed — you're prioritized for delivery in under 30 minutes.",
         emailNote: "We'll email your private 30-day download link as soon as your film is ready.",
         orderRef: "Order reference",
@@ -1090,6 +1091,7 @@
         subPending: "Espera unos segundos mientras Stripe confirma tu pedido.",
         titlePaid: "Gracias — tu película está en cola.",
         deliveryStandard: "Tu video se entregará en menos de 2 horas.",
+        deliveryAfterPhotos: "Tu entrega en menos de 2 horas comienza en cuanto recibamos tus fotos.",
         deliveryRush: "Tu pedido Exprés está confirmado: tienes prioridad para entrega en menos de 30 minutos.",
         emailNote: "Te enviaremos tu enlace privado de descarga (válido 30 días) en cuanto tu película esté lista.",
         orderRef: "Referencia del pedido",
@@ -1416,9 +1418,10 @@
     }
   }
 
-  function saveDraft(draft) {
+  function saveDraft(d) {
+    if (d && d.step === "upload_photos") return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
     } catch (_e) {
       /* ignore storage quota */
     }
@@ -3569,9 +3572,11 @@
             '<span class="vm-upload-zone__sub">' + esc(t.people.dropSub) + "</span>" +
             '<span class="vm-upload-zone__btn">' + SVG_CAMERA + "<span>" + esc(t.people.dropBtn) + "</span></span>" +
           "</label>" +
-          '<div class="vm-skip-selfie-wrap">' +
-            '<button type="button" class="vm-btn-link" data-action="skip-selfie">' + esc(t.people.skipSelfie) + " →</button>" +
-          "</div>" +
+          (session.selfies.length && !(session.selfieCheck && session.selfieCheck.warnings && session.selfieCheck.warnings.length)
+            ? ""
+            : '<div class="vm-skip-selfie-wrap">' +
+                '<button type="button" class="vm-btn-link" data-action="skip-selfie">' + esc(t.people.skipSelfie) + " →</button>" +
+              "</div>") +
           (session.selfies.length
             ? '<div class="vm-thumbs" id="vm-selfie-thumbs">' + session.selfies.map(function (sf, si) {
                 var badgeHtml = renderSelfieThumbBadge(si);
@@ -4231,7 +4236,6 @@
       var upBodyHtml = "";
       if (session.uploadDone) {
         upBodyHtml =
-          '<div class="vm-notice vm-notice--accent" role="status"><strong>' + esc(t.people.uploadPageDoneTitle) + "</strong></div>" +
           '<p class="vm-muted-note" style="text-align:center">' + esc(t.people.uploadPageDoneSub) + "</p>" +
           '<div class="vm-actions vm-actions--center" style="margin-top:1rem">' +
             '<button type="button" class="vm-btn-primary" data-action="finish-home">' + esc(t.confirmed.backHome) + "</button>" +
@@ -4259,6 +4263,11 @@
                 return '<div class="vm-thumb-wrap" data-selfie-idx="' + si + '"><img src="' + esc(sf.url) + '" alt="Selfie ' + (si + 1) + '"><button type="button" class="vm-thumb-remove" data-remove-selfie="' + si + '" aria-label="' + esc(t.people.remove) + '">' + SVG_X + "</button></div>";
               }).join("") + "</div>"
             : "") +
+          '<label class="vm-check' + (session.consentHighlight && !draft.consent18 ? " is-attention" : "") + '" id="vm-consent-label">' +
+            '<input type="checkbox" id="vm-consent"' + (draft.consent18 ? " checked" : "") + ">" +
+            '<span class="vm-check__box" aria-hidden="true">' + SVG_CHECK + "</span>" +
+            "<span>" + esc(t.people.consent) + "</span>" +
+          "</label>" +
           '<div class="vm-guests-section">' +
             '<p style="font-weight:700;margin:0 0 0.1rem;font-size:0.9rem;color:var(--vm-ink)">' + esc(t.people.guestHeading) + "</p>" +
             '<p class="vm-muted-note" style="margin:0 0 0.5rem">' + esc(t.people.guestSub) + "</p>" +
@@ -4269,16 +4278,10 @@
             "</div>" +
             upGuestRows +
           "</div>" +
-          '<label class="vm-check">' +
-            '<input type="checkbox" id="vm-consent"' + (draft.consent18 ? " checked" : "") + ">" +
-            '<span class="vm-check__box" aria-hidden="true">' + SVG_CHECK + "</span>" +
-            "<span>" + esc(t.people.consent) + "</span>" +
-          "</label>" +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (upReady ? "" : " is-pending") + '" data-action="submit-deferred-photos"' + (session.uploadBusy ? " disabled" : "") + "><span>" + esc(session.uploadBusy ? t.people.uploadPageSubmitting : t.people.uploadPageSubmit) + "</span>" + SVG_ARROW_RIGHT + "</button>";
       }
       return renderStepWrap("vm-step--compact vm-step--people", (
         '<div class="vm-step-head vm-step-head--tight">' +
-          '<p class="eyebrow">' + esc(t.people.uploadPageEyebrow) + "</p>" +
           "<h2>" + esc(session.uploadDone ? t.people.uploadPageDoneTitle : t.people.uploadPageTitle) + "</h2>" +
           (session.uploadDone ? "" : "<p>" + esc(t.people.uploadPageSub) + "</p>") +
         "</div>" +
@@ -4295,7 +4298,7 @@
       var rush = !!(st && st.rushDelivery);
       var needsPhotos = !!(paid && st.needsPhotos && st.uploadToken);
       var waitingRush = (session.upsellReturned === "express" || session.upsellReturned === "rush") && !rush && !session.orderError;
-      var deliveryMsg = rush ? t.confirmed.deliveryRush : t.confirmed.deliveryStandard;
+      var deliveryMsg = needsPhotos ? t.confirmed.deliveryAfterPhotos : (rush ? t.confirmed.deliveryRush : t.confirmed.deliveryStandard);
       var uploadLinkUrl = needsPhotos
         ? (window.location.pathname + "?order=" + encodeURIComponent(session.orderId) + "&upload_token=" + encodeURIComponent(st.uploadToken))
         : "";
@@ -4928,9 +4931,10 @@
     });
   }
 
-  function uploadOrderAssets(orderId) {
+  function uploadOrderAssets(orderId, opts) {
+    var onlyPhotos = !!(opts && opts.onlyPhotos);
     var specs = [];
-    if (draft.boardRoute === "upload" && session.boardFile) {
+    if (!onlyPhotos && draft.boardRoute === "upload" && session.boardFile) {
       specs.push({
         role: "board",
         file: session.boardFile,
@@ -4938,7 +4942,7 @@
         ext: inferExt(session.boardFile, "jpg"),
       });
     }
-    if (draft.selfieDeferred !== true) {
+    if (onlyPhotos || draft.selfieDeferred !== true) {
       session.selfies.forEach(function (sf, idx) {
         if (!sf || !sf.file) return;
         specs.push({
@@ -4962,7 +4966,7 @@
         });
       });
     }
-    if (draft.audioMode !== "music" && session.audioFile) {
+    if (!onlyPhotos && draft.audioMode !== "music" && session.audioFile) {
       specs.push({
         role: "voice",
         file: session.audioFile,
@@ -5065,6 +5069,8 @@
     }
     if (session.checkoutBusy) return;
     session.checkoutBusy = true;
+    var coBtn = document.querySelector('[data-action="start-checkout"]');
+    if (coBtn) coBtn.disabled = true;
     showCheckoutStatus(lang === "es" ? "Subiendo tus archivos de forma segura…" : "Uploading your files securely…");
 
     var orderId = generateOrderId();
@@ -5223,6 +5229,8 @@
       showCheckoutStatus(isAbort ? t.checkout.timeoutNotice : ((err && err.message) || t.checkout.localNotice));
     }).finally(function () {
       session.checkoutBusy = false;
+      var curCoBtn = document.querySelector('[data-action="start-checkout"]');
+      if (curCoBtn) curCoBtn.disabled = false;
     });
   }
 
@@ -8187,7 +8195,7 @@
           el.textContent = stdText;
         }
       });
-      if (draft.step === "checkout") render();
+      if (draft.step === "checkout" && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) render();
     }
     var overrideCountry = (qs.get("country") || "").trim().toUpperCase();
     var cacheKey = "vm_geo_fx_v2_" + lang;
@@ -8318,8 +8326,13 @@
       return;
     }
     if (!draft.consent18) {
+      session.consentHighlight = true;
       session.validationErr = t.people.errConsent;
       render();
+      var upConsentLbl = document.getElementById("vm-consent-label");
+      if (upConsentLbl && upConsentLbl.scrollIntoView) {
+        upConsentLbl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
     session.validationErr = "";
@@ -8328,18 +8341,9 @@
     render();
 
     var orderId = session.orderId;
-    var prevDeferred = draft.selfieDeferred;
-    draft.selfieDeferred = false;
-    var savedRoute = draft.boardRoute;
-    draft.boardRoute = "build";
-    var savedAudioMode = draft.audioMode;
-    draft.audioMode = "music";
 
-    uploadOrderAssets(orderId)
+    uploadOrderAssets(orderId, { onlyPhotos: true })
       .then(function (uploaded) {
-        draft.selfieDeferred = prevDeferred;
-        draft.boardRoute = savedRoute;
-        draft.audioMode = savedAudioMode;
         return fetchWithTimeout(API_BASE + "/api/vision-movie/orders/" + encodeURIComponent(orderId) + "/upload-photos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -8353,11 +8357,11 @@
         });
       })
       .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+        return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
       })
       .then(function (result) {
         if (!result.ok || !result.data || !result.data.saved) {
-          throw new Error(t.people.uploadPageInvalid);
+          throw new Error((result.data && result.data.error) || t.people.uploadPageInvalid);
         }
         session.uploadDone = true;
         trackPostHog("vm_deferred_photos_uploaded", {
@@ -8368,9 +8372,6 @@
         });
       })
       .catch(function (err) {
-        draft.selfieDeferred = prevDeferred;
-        draft.boardRoute = savedRoute;
-        draft.audioMode = savedAudioMode;
         session.uploadError = (err && err.message) || t.checkout.localNotice;
       })
       .finally(function () {

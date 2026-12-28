@@ -982,11 +982,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v45/
+    /vision-movie\.js\?v=20261228v46/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v45/
+    /vision-movie\.js\?v=20261228v46/
   );
   assert.match(vmScript, /data-action="trigger-selfie-upload"/);
   assert.match(vmScript, /action === "trigger-selfie-upload"/);
@@ -1021,6 +1021,15 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmScript, /function clearPendingVoiceSave\(/);
   assert.match(vmScript, /!session\.embeddedCheckout && !document\.getElementById\("vm-embedded-checkout"\)/);
   assert.match(vmScript, /savePreviewVoiceToS3\(session\.audioFile\);[\s\S]{0,160}vm_voice_restored_prev/);
+  assert.match(vmScript, /uploadOrderAssets\(orderId,\s*\{\s*onlyPhotos:\s*true\s*\}\)/);
+  assert.match(vmScript, /function saveDraft\(d\)\s*\{\s*if \(d && d\.step === "upload_photos"\) return;/);
+  assert.match(vmScript, /deliveryAfterPhotos:/);
+  assert.match(vmScript, /if \(draft\.step === "checkout" && !session\.embeddedCheckout && !document\.getElementById\("vm-embedded-checkout"\)\) render\(\);/);
+  assert.match(vmScript, /id="vm-consent-label"/);
+  assert.ok(
+    vmScript.indexOf('uploadPageDoneSub') > 0 && !vmScript.includes('vm-notice--accent" role="status"><strong>\' + esc(t.people.uploadPageDoneTitle)'),
+    "upload_photos done state must not duplicate uploadPageDoneTitle"
+  );
   assert.match(vmCss, /\.vm-checkout-dock/);
   assert.match(vmCss, /\.vm-co-sample-btn/);
   assert.match(vmCss, /\.vm-plan-card\.is-selected \.vm-option__tag/);
