@@ -974,23 +974,52 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261227v23/
+    /vision-movie\.css\?v=20261228v24/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261227v23/
+    /vision-movie\.css\?v=20261228v24/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v43/
+    /vision-movie\.js\?v=20261228v44/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v43/
+    /vision-movie\.js\?v=20261228v44/
   );
   assert.match(vmScript, /data-action="trigger-selfie-upload"/);
   assert.match(vmScript, /action === "trigger-selfie-upload"/);
   assert.match(vmScript, /function savePreviewVoiceToS3\(/);
+  assert.match(vmScript, /vm_voice_save_error/);
+  assert.match(vmScript, /data-action="restore-prev-audio"/);
+  assert.match(vmScript, /action === "restore-prev-audio"/);
+  assert.match(vmScript, /vm_voice_restored_prev/);
+  assert.match(vmScript, /emailInp\.addEventListener\("change", syncEmailValue\)/);
+  assert.match(vmScript, /vm_email_blocked/);
+  assert.match(vmScript, /id="vm-consent-label"/);
+  assert.ok(
+    vmScript.indexOf('id="vm-consent-label"') < vmScript.indexOf('class="vm-guests-section"'),
+    "18+ consent checkbox must appear above optional guests section on people step"
+  );
+  assert.match(vmCss, /\.vm-check\.is-attention/);
+  assert.match(vmCss, /\.vm-player-actions--restore/);
+  assert.match(vmScript, /watchSampleBtn:\s*"Watch full 60s sample \(with voice\)"/);
+  assert.match(vmScript, /watchSampleBtn:\s*"Ver ejemplo completo de 60s \(con voz\)"/);
+  assert.match(vmScript, /tag:\s*"Recommended"/);
+  assert.match(vmScript, /tag:\s*"Recomendada"/);
+  assert.match(vmScript, /function openSampleLightbox\(/);
+  assert.match(vmScript, /action === "open-sample-film"/);
+  assert.match(vmScript, /vm_checkout_sample_opened/);
+  assert.match(vmScript, /id="vm-checkout-dock"/);
+  assert.ok(
+    vmScript.indexOf('id="vm-checkout-dock"') < vmScript.indexOf('<div class="vm-checkout-meta">'),
+    "Checkout CTA dock must render before the spec grid meta section"
+  );
+  assert.match(vmScript, /coDock\.classList\.add\("is-hidden"\)/);
+  assert.match(vmCss, /\.vm-checkout-dock/);
+  assert.match(vmCss, /\.vm-co-sample-btn/);
+  assert.match(vmCss, /\.vm-plan-card\.is-selected \.vm-option__tag/);
   assert.match(vmCss, /\.vm-guide-card--action/);
   assert.match(vmCss, /\.vm-guide-card--muted/);
   assert.match(vmScript, /stored privately for up to 7 days/);

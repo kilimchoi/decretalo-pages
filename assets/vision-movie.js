@@ -355,6 +355,7 @@
         yourRecording: "YOUR RECORDING",
         reRecord: "Record again",
         removeAudio: "Remove",
+        restorePrev: "Restore previous take",
         recUnsupported: "Microphone recording isn't available in this browser — upload a voice memo or continue with Music Only.",
         recDenied: "Microphone access was denied — allow mic access in your browser settings, upload a voice memo, or continue with Music Only.",
         recWebView: "Live recording isn't available in this in-app browser. Open this link in Safari or Chrome, upload a voice memo, or continue with Music Only.",
@@ -457,6 +458,8 @@
         discountNote: "Promo codes accepted at Stripe Checkout.",
         trustLine: "14-day money-back guarantee · Photos deleted in 7 days",
         cta: "Secure checkout · {price}",
+        watchSampleBtn: "Watch full 60s sample (with voice)",
+        sampleModalCap: "Finished 60s sample film · audio on",
         summaryStyle: "Film stock",
         summaryHero: "Centerpiece",
         summaryHeroFallback: "Auto-selected",
@@ -498,7 +501,7 @@
             resolution: "1080p HD",
             ticketSpecs: "60s · 1080p HD · Full Film",
             summary: "60s, 1080p HD, choice of 6 film stocks, own voice, <2 hr, 1 free scene swap",
-            tag: "",
+            tag: "Recommended",
           },
           {
             id: "collector",
@@ -903,6 +906,7 @@
         yourRecording: "TU GRABACIÓN",
         reRecord: "Grabar de nuevo",
         removeAudio: "Quitar",
+        restorePrev: "Restaurar toma anterior",
         recUnsupported: "La grabación no está disponible en este navegador — sube un audio o continúa con Solo música.",
         recDenied: "Se bloqueó el acceso al micrófono — actívalo en los ajustes del navegador, sube un audio o continúa con Solo música.",
         recWebView: "No se puede grabar en vivo en este navegador interno. Abre este enlace en Safari o Chrome, sube una nota de voz o continúa con Solo música.",
@@ -1005,6 +1009,8 @@
         discountNote: "Puedes aplicar códigos de descuento al pagar.",
         trustLine: "Garantía de 14 días · Fotos borradas en 7 días",
         cta: "Pago seguro · {price}",
+        watchSampleBtn: "Ver ejemplo completo de 60s (con voz)",
+        sampleModalCap: "Película de ejemplo de 60s · con audio",
         summaryStyle: "Estilo visual",
         summaryHero: "Momento central",
         summaryHeroFallback: "Elegido automáticamente",
@@ -1046,7 +1052,7 @@
             resolution: "1080p HD",
             ticketSpecs: "60s · 1080p HD · Película completa",
             summary: "60s, 1080p HD, elección entre 6 estilos, tu propia voz, <2 h, 1 cambio de escena gratis",
-            tag: "",
+            tag: "Recomendada",
           },
           {
             id: "collector",
@@ -1681,6 +1687,10 @@
     pricing: null,
     audioTouched: false,
     selfiesTouched: false,
+    consentHighlight: false,
+    prevAudioFile: null,
+    prevAudioUrl: "",
+    prevAudioDurationSec: 0,
     mediaHydratePromise: null,
   };
 
@@ -1801,7 +1811,8 @@
     }
   }
 
-  function savePreviewVoiceToS3(file) {
+  function savePreviewVoiceToS3(file, attempt) {
+    var tryNum = typeof attempt === "number" ? attempt : 0;
     try {
       if (!API_BASE || !file || !session.previewSessionKey || typeof fetch !== "function") return;
       if (!file.size || file.size > 15000000) return;
@@ -1811,12 +1822,37 @@
       var qs = "sessionKey=" + encodeURIComponent(session.previewSessionKey) +
         "&ext=" + encodeURIComponent(ext) +
         "&contentType=" + encodeURIComponent(ct);
+      var handleFail = function (status, err) {
+        if (tryNum < 1 && (!status || status >= 500 || status === 429)) {
+          setTimeout(function () { savePreviewVoiceToS3(file, tryNum + 1); }, 1500);
+          return;
+        }
+        trackPostHog("vm_voice_save_error", {
+          attempt: tryNum,
+          status: status || 0,
+          error_name: (err && err.name) ? String(err.name) : "",
+          size_bytes: file.size,
+          ext: ext,
+          lang: lang,
+        });
+      };
       fetch(API_BASE + "/api/vision-movie/voice/save?" + qs, {
         method: "POST",
         headers: { "Content-Type": ct },
         body: file,
-      }).catch(function () {});
-    } catch (_e) {}
+      }).then(function (res) {
+        if (!res || !res.ok) handleFail(res ? res.status : 0, { name: "HttpStatusError" });
+      }).catch(function (err) {
+        handleFail(0, err);
+      });
+    } catch (err) {
+      trackPostHog("vm_voice_save_error", {
+        attempt: tryNum,
+        status: 0,
+        error_name: (err && err.name) ? String(err.name) : "",
+        lang: lang,
+      });
+    }
   }
 
   function idbSaveAudio(file, durationSec) {
@@ -2035,6 +2071,7 @@
     }
     session.validationErr = "";
     session.stillsNotice = "";
+    session.consentHighlight = false;
     draft.step = step;
     if (step !== "confirmed") saveDraft(draft);
     if (prevStep !== step) {
@@ -2196,7 +2233,7 @@
     stopActiveRecording();
     draft = defaultDraft();
     saveDraft(draft);
-    var staleUrls = [session.boardPreviewUrl, session.audioUrl];
+    var staleUrls = [session.boardPreviewUrl, session.audioUrl, session.prevAudioUrl];
     session.selfies.forEach(function (s) { if (s.url) staleUrls.push(s.url); });
     Object.keys(session.guestPhotos).forEach(function (k) {
       if (session.guestPhotos[k] && session.guestPhotos[k].url) staleUrls.push(session.guestPhotos[k].url);
@@ -2213,6 +2250,10 @@
     session.audioFile = null;
     session.audioUrl = "";
     session.audioDurationSec = 0;
+    session.prevAudioFile = null;
+    session.prevAudioUrl = "";
+    session.prevAudioDurationSec = 0;
+    session.consentHighlight = false;
     session.recStartMs = 0;
     session.activeCategory = "All";
     session.sceneQuery = "";
@@ -2553,6 +2594,7 @@
   var SVG_LOCK = '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="3.5" y="8" width="11" height="7.2" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
   var SVG_SHIELD = '<svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.2 3.2 4.6v4.1c0 3.7 2.5 6.4 5.8 7.5 3.3-1.1 5.8-3.8 5.8-7.5V4.6L9 2.2Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m6.4 9.1 1.8 1.8 3.5-3.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var SVG_EXPAND = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SVG_PLAY = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.2 2.9 12.8 8l-8.6 5.1V2.9Z" fill="currentColor"/></svg>';
   var SVG_RIBBON = '<svg class="vm-ribbon" viewBox="0 0 124 72" fill="none" aria-hidden="true"><path d="M2 38C20 12 38 62 58 34C78 6 98 54 122 36" stroke="rgba(154,78,63,0.58)" stroke-width="1.35" stroke-linecap="round"/><path d="M2 32C24 58 46 14 70 40C92 60 106 20 122 36" stroke="rgba(92,80,71,0.26)" stroke-width="1.15" stroke-linecap="round"/><path d="M10 46C34 26 54 48 80 28C96 16 110 38 122 36" stroke="rgba(154,78,63,0.25)" stroke-width="1.05" stroke-linecap="round"/><circle cx="102" cy="24" r="2.2" fill="#9A4E3F" fill-opacity="0.62"/></svg>';
   var SVG_RIBBON_RIGHT = '<svg class="vm-ribbon vm-ribbon--right" viewBox="0 0 124 72" fill="none" aria-hidden="true"><path d="M2 38C20 12 38 62 58 34C78 6 98 54 122 36" stroke="rgba(154,78,63,0.58)" stroke-width="1.35" stroke-linecap="round"/><path d="M2 32C24 58 46 14 70 40C92 60 106 20 122 36" stroke="rgba(92,80,71,0.26)" stroke-width="1.15" stroke-linecap="round"/><path d="M10 46C34 26 54 48 80 28C96 16 110 38 122 36" stroke="rgba(154,78,63,0.25)" stroke-width="1.05" stroke-linecap="round"/><circle cx="102" cy="24" r="2.2" fill="#9A4E3F" fill-opacity="0.62"/></svg>';
 
@@ -3528,6 +3570,13 @@
         uploadedBoardPill +
         alertHtml +
         photoAreaHtml +
+        (isDeferred
+          ? ""
+          : '<label class="vm-check' + (session.consentHighlight && !draft.consent18 ? " is-attention" : "") + '" id="vm-consent-label">' +
+              '<input type="checkbox" id="vm-consent"' + (draft.consent18 ? " checked" : "") + ">" +
+              '<span class="vm-check__box" aria-hidden="true">' + SVG_CHECK + "</span>" +
+              "<span>" + esc(t.people.consent) + "</span>" +
+            "</label>") +
         '<div class="vm-guests-section">' +
           '<p style="font-weight:700;margin:0 0 0.1rem;font-size:0.9rem;color:var(--vm-ink)">' + esc(t.people.guestHeading) + "</p>" +
           '<p class="vm-muted-note" style="margin:0 0 0.5rem">' + esc(t.people.guestSub) + "</p>" +
@@ -3538,13 +3587,6 @@
           "</div>" +
           guestRows +
         "</div>" +
-        (isDeferred
-          ? ""
-          : '<label class="vm-check">' +
-              '<input type="checkbox" id="vm-consent"' + (draft.consent18 ? " checked" : "") + ">" +
-              '<span class="vm-check__box" aria-hidden="true">' + SVG_CHECK + "</span>" +
-              "<span>" + esc(t.people.consent) + "</span>" +
-            "</label>") +
         '<p class="vm-pending-hint" id="vm-people-hint"' + (pendingHint ? "" : " hidden") + ">" + esc(pendingHint) + "</p>" +
         '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (readyPeople ? "" : " is-pending") + '" data-action="submit-people"' + (selfieChecking ? " disabled" : "") + ' aria-disabled="' + (!readyPeople) + '"><span>' + esc(selfieChecking ? t.people.checking : t.continue) + "</span>" + (selfieChecking ? "" : SVG_ARROW_RIGHT) + "</button>"
       ));
@@ -3624,6 +3666,12 @@
         ? session.audioFile.name
         : "";
 
+      var hasPrevTake = !!(session.prevAudioFile && session.prevAudioUrl && !session.isRecording);
+      var prevTakeDur = session.prevAudioDurationSec > 0 ? " (" + formatTimer(session.prevAudioDurationSec) + ")" : "";
+      var restorePrevBtnHtml = hasPrevTake
+        ? '<button type="button" class="vm-btn-ghost" data-action="restore-prev-audio">' + esc(t.voice.restorePrev + prevTakeDur) + "</button>"
+        : "";
+
       var playerHtml = hasAudioClip
         ? '<div class="vm-player-card" id="vm-player-card">' +
             '<div class="vm-player-card__head">' +
@@ -3642,6 +3690,7 @@
             '<div class="vm-player-actions">' +
               '<button type="button" class="vm-btn-ghost" data-action="toggle-rec">' + esc(t.voice.reRecord) + "</button>" +
               '<button type="button" class="vm-btn-ghost" data-action="remove-audio">' + esc(t.voice.removeAudio) + "</button>" +
+              restorePrevBtnHtml +
             "</div>" +
           "</div>"
         : "";
@@ -3681,7 +3730,7 @@
           "<p>" + esc(t.voice.sub) + "</p>" +
         "</div>" +
         '<div class="vm-script-card">' + esc(scriptText) + "</div>" +
-        (hasAudioClip ? playerHtml : instrumentHtml) +
+        (hasAudioClip ? playerHtml : instrumentHtml + (restorePrevBtnHtml ? '<div class="vm-player-actions vm-player-actions--restore">' + restorePrevBtnHtml + "</div>" : "")) +
         recErrorHtml +
         '<div class="vm-mix-group">' +
           '<div class="vm-mix-seg" role="group" aria-label="' + esc(lang === "es" ? "Modo de mezcla de audio" : "Audio mix mode") + '">' +
@@ -4020,10 +4069,12 @@
         }).join("") +
         "</div>";
 
-      return renderStepWrap("vm-step--narrow vm-step--checkout", (
-        coHeroCardHtml +
-        plansHtml +
-        secondStockHtml +
+      var sampleBtnHtml =
+        '<button type="button" class="vm-co-sample-btn" data-action="open-sample-film">' +
+          SVG_PLAY + "<span>" + esc(t.checkout.watchSampleBtn) + "</span>" +
+        "</button>";
+
+      var summaryCardHtml =
         '<div class="vm-summary-card vm-summary-card--compact">' +
           '<div class="vm-summary-section">' +
             '<div class="vm-spec-grid">' +
@@ -4045,7 +4096,9 @@
             "</div>" +
             '<p class="vm-promo-note">' + esc(t.checkout.discountNote) + "</p>" +
           "</div>" +
-        "</div>" +
+        "</div>";
+
+      var checkoutAlertsHtml =
         (missingBoard
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingBoard) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="builder"><span>' + esc(t.checkout.readdBoard) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "") +
@@ -4057,13 +4110,36 @@
           : "") +
         (missingAudio
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingAudio) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="voice"><span>' + esc(t.checkout.readdAudio) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
-          : "") +
-        '<p class="vm-trust-line">' + SVG_SHIELD + "<span>" + esc(t.checkout.trustLine) + "</span></p>" +
-        '<div class="vm-notice vm-notice--accent" id="vm-checkout-status" hidden></div>' +
-        '<button type="button" class="vm-btn-primary vm-btn-primary--full vm-btn-primary--checkout" data-action="start-checkout"' + (blockedCheckout || session.checkoutBusy ? " disabled" : "") + ">" + SVG_LOCK + "<span>" + esc(fmt(t.checkout.cta, { price: activePlan.price })) + "</span></button>" +
-        '<div id="vm-stripe-slot"></div>' +
-        '<p class="vm-legal-note">' + t.checkout.termsHtml + "</p>"
-      ));
+          : "");
+
+      return (
+        renderStudioBar() +
+        '<div class="vm-checkout-page" id="vm-checkout-page">' +
+          '<div class="vm-step vm-step--narrow vm-step--checkout">' +
+            coHeroCardHtml +
+            sampleBtnHtml +
+            plansHtml +
+            secondStockHtml +
+            checkoutAlertsHtml +
+            '<div id="vm-stripe-slot"></div>' +
+          "</div>" +
+          '<div class="vm-checkout-dock" id="vm-checkout-dock">' +
+            '<div class="vm-checkout-dock__inner">' +
+              '<p class="vm-trust-line">' + SVG_SHIELD + "<span>" + esc(t.checkout.trustLine) + "</span></p>" +
+              '<div class="vm-notice vm-notice--accent" id="vm-checkout-status" hidden></div>' +
+              '<button type="button" class="vm-btn-primary vm-btn-primary--full vm-btn-primary--checkout" data-action="start-checkout"' + (blockedCheckout || session.checkoutBusy ? " disabled" : "") + ">" + SVG_LOCK + "<span>" + esc(fmt(t.checkout.cta, { price: activePlan.price })) + "</span></button>" +
+            "</div>" +
+          "</div>" +
+          '<div class="vm-checkout-meta">' +
+            summaryCardHtml +
+            '<p class="vm-legal-note">' + t.checkout.termsHtml + "</p>" +
+            '<div class="vm-step-reset-wrap">' +
+              '<button type="button" class="vm-step-reset-btn" data-action="reset">' + esc(t.resetLink) + "</button>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        renderResetModalHtml()
+      );
     }
 
     if (step === "upsells") {
@@ -4513,6 +4589,10 @@
       return;
     }
     var dur = Math.max(0.2, elapsedSec || session.recSeconds || 0);
+    var displacedPrevUrl = session.prevAudioUrl;
+    var oldFile = session.audioFile;
+    var oldUrl = session.audioUrl;
+    var oldDur = session.audioDurationSec || 0;
     session.audioDurationSec = dur;
     session.recSeconds = 0;
     session.recError = "";
@@ -4531,14 +4611,22 @@
       lang: lang,
     });
     session.activeRecorderKind = "";
-    var oldUrl = session.audioUrl;
+    if (oldFile && oldUrl) {
+      session.prevAudioFile = oldFile;
+      session.prevAudioUrl = oldUrl;
+      session.prevAudioDurationSec = oldDur;
+    } else {
+      displacedPrevUrl = displacedPrevUrl || oldUrl;
+    }
     session.audioTouched = true;
     session.audioFile = new File([blob], "affirmation." + ext, { type: mime });
     session.audioUrl = URL.createObjectURL(blob);
     idbSaveAudio(session.audioFile, dur);
     savePreviewVoiceToS3(session.audioFile);
     render();
-    revokeSoon(oldUrl);
+    if (displacedPrevUrl && displacedPrevUrl !== session.prevAudioUrl) {
+      revokeSoon(displacedPrevUrl);
+    }
   }
 
   function updateRecordingTick() {
@@ -5054,10 +5142,20 @@
         "vm_ph_ic_" + checkoutOrderId
       );
       if (isEmbedded) {
+        var coDock = document.getElementById("vm-checkout-dock");
+        var coPage = document.getElementById("vm-checkout-page");
+        if (coDock) coDock.classList.add("is-hidden");
+        if (coPage) coPage.classList.add("has-stripe-open");
         slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
         var stripe = window.Stripe(result.data.publishableKey);
         stripe.initEmbeddedCheckout({ clientSecret: result.data.clientSecret }).then(function (checkout) {
           checkout.mount("#vm-embedded-checkout");
+          if (slot.scrollIntoView) slot.scrollIntoView({ behavior: "smooth", block: "start" });
+        }).catch(function () {
+          slot.innerHTML = "";
+          if (coDock) coDock.classList.remove("is-hidden");
+          if (coPage) coPage.classList.remove("has-stripe-open");
+          showCheckoutStatus(t.checkout.localNotice);
         });
       } else if (result.data.checkoutUrl) {
         window.location.href = result.data.checkoutUrl;
@@ -5318,6 +5416,57 @@
     });
     document.body.appendChild(overlay);
     document.addEventListener("keydown", onLightboxKeydown);
+    var closeBtn = overlay.querySelector(".vm-lightbox__close");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
+
+  function openSampleLightbox() {
+    var sampleUrl = lang === "es"
+      ? "../../assets/video/vision-movie-sample-es.mp4?v=20261224v5"
+      : "../../assets/video/vision-movie-sample.mp4?v=20261224v2";
+    var posterUrl = lang === "es"
+      ? "../../assets/video/vision-movie-sample-es-poster.jpg?v=20261224v5"
+      : "../../assets/video/vision-movie-sample-poster.jpg?v=20261224v2";
+    var cap = t.checkout.sampleModalCap;
+
+    trackPostHog("vm_checkout_sample_opened", {
+      lang: lang,
+      plan_tier: getPlanObj().id,
+    });
+
+    closePreviewLightbox();
+    prevBodyOverflow = document.body.style.overflow || "";
+    document.body.style.overflow = "hidden";
+
+    var overlay = document.createElement("div");
+    overlay.id = "vm-lightbox";
+    overlay.className = "vm-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", cap);
+    overlay.innerHTML =
+      '<div class="vm-lightbox__backdrop" data-lb-close="1"></div>' +
+      '<div class="vm-lightbox__dialog">' +
+        '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
+        '<div class="vm-lightbox__media vm-lightbox__media--sample">' +
+          '<video src="' + esc(sampleUrl) + '" poster="' + esc(posterUrl) + '" controls autoplay playsinline webkit-playsinline preload="auto"></video>' +
+        "</div>" +
+        '<p class="vm-lightbox__cap">' + esc(cap) + "</p>" +
+      "</div>";
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("[data-lb-close]")) {
+        closePreviewLightbox();
+      }
+    });
+    document.body.appendChild(overlay);
+    document.addEventListener("keydown", onLightboxKeydown);
+    var sampleVid = overlay.querySelector("video");
+    if (sampleVid && sampleVid.play) {
+      try {
+        var playPromise = sampleVid.play();
+        if (playPromise && playPromise.catch) playPromise.catch(function () { /* autoplay gated */ });
+      } catch (_e) { /* ignore */ }
+    }
     var closeBtn = overlay.querySelector(".vm-lightbox__close");
     if (closeBtn && closeBtn.focus) closeBtn.focus();
   }
@@ -6430,6 +6579,7 @@
     if (consentBox) {
       consentBox.addEventListener("change", function () {
         draft.consent18 = !!consentBox.checked;
+        if (draft.consent18) session.consentHighlight = false;
         trackPostHog("vm_consent_toggled", {
           checked: draft.consent18,
           has_selfie: session.selfies.length > 0,
@@ -6525,7 +6675,12 @@
           render();
           return;
         }
-        var oldAudioUrl = session.audioUrl;
+        var displacedPrevUrl = session.prevAudioUrl;
+        if (session.audioFile && session.audioUrl) {
+          session.prevAudioFile = session.audioFile;
+          session.prevAudioUrl = session.audioUrl;
+          session.prevAudioDurationSec = session.audioDurationSec || 0;
+        }
         session.audioTouched = true;
         session.audioFile = f;
         session.audioUrl = setPreviewUrl(f);
@@ -6547,7 +6702,9 @@
           lang: lang,
         });
         render();
-        revokeSoon(oldAudioUrl);
+        if (displacedPrevUrl && displacedPrevUrl !== session.prevAudioUrl) {
+          revokeSoon(displacedPrevUrl);
+        }
         var AC = window.AudioContext || window.webkitAudioContext;
         if (AC && typeof f.arrayBuffer === "function") {
           var decodeCtx = null;
@@ -6578,10 +6735,12 @@
 
     var emailInp = document.getElementById("vm-email-input");
     if (emailInp) {
-      emailInp.addEventListener("input", function () {
+      var syncEmailValue = function () {
         draft.email = emailInp.value;
         saveDraft(draft);
-      });
+      };
+      emailInp.addEventListener("input", syncEmailValue);
+      emailInp.addEventListener("change", syncEmailValue);
     }
 
     var mktBox = document.getElementById("vm-marketing");
@@ -7184,8 +7343,13 @@
           board_route: draft.boardRoute || "",
           lang: lang,
         });
+        session.consentHighlight = true;
         session.validationErr = t.people.errConsent;
         render();
+        var consentLbl = document.getElementById("vm-consent-label");
+        if (consentLbl && consentLbl.scrollIntoView) {
+          consentLbl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
       goTo("style");
@@ -7194,6 +7358,8 @@
       runPreviewGeneration();
     } else if (action === "open-preview") {
       openPreviewLightbox(btn.getAttribute("data-preview-kind") || "still", btn.getAttribute("data-preview-idx") || "0");
+    } else if (action === "open-sample-film") {
+      openSampleLightbox();
     } else if (action === "surprise-ending") {
       var ends = t.style.endings;
       draft.ending = ends[Math.floor(Math.random() * ends.length)].id;
@@ -7208,7 +7374,12 @@
       toggleRecording();
     } else if (action === "remove-audio") {
       stopActiveRecording();
-      var prevAudioUrl = session.audioUrl;
+      var displacedPrevUrlRm = session.prevAudioUrl;
+      if (session.audioFile && session.audioUrl) {
+        session.prevAudioFile = session.audioFile;
+        session.prevAudioUrl = session.audioUrl;
+        session.prevAudioDurationSec = session.audioDurationSec || 0;
+      }
       session.audioTouched = true;
       session.audioFile = null;
       session.audioUrl = "";
@@ -7219,7 +7390,42 @@
       session.recError = "";
       session.recErrorKind = "";
       render();
-      revokeSoon(prevAudioUrl);
+      if (displacedPrevUrlRm && displacedPrevUrlRm !== session.prevAudioUrl) {
+        revokeSoon(displacedPrevUrlRm);
+      }
+    } else if (action === "restore-prev-audio") {
+      if (session.prevAudioFile && session.prevAudioUrl) {
+        stopActiveRecording();
+        var curFile = session.audioFile;
+        var curUrl = session.audioUrl;
+        var curDur = session.audioDurationSec || 0;
+        session.audioFile = session.prevAudioFile;
+        session.audioUrl = session.prevAudioUrl;
+        session.audioDurationSec = session.prevAudioDurationSec || 0;
+        if (curFile && curUrl) {
+          session.prevAudioFile = curFile;
+          session.prevAudioUrl = curUrl;
+          session.prevAudioDurationSec = curDur;
+        } else {
+          session.prevAudioFile = null;
+          session.prevAudioUrl = "";
+          session.prevAudioDurationSec = 0;
+        }
+        session.audioTouched = true;
+        session.recError = "";
+        session.recErrorKind = "";
+        session.validationErr = "";
+        if (draft.audioMode === "music") {
+          draft.audioMode = "subliminal";
+          saveDraft(draft);
+        }
+        idbSaveAudio(session.audioFile, session.audioDurationSec);
+        trackPostHog("vm_voice_restored_prev", {
+          duration_sec: Math.round((session.audioDurationSec || 0) * 10) / 10,
+          lang: lang,
+        });
+        render();
+      }
     } else if (action === "toggle-film-voice") {
       var fvAud = document.getElementById("vm-film-voice-audio");
       var fvVid = document.getElementById("vm-film-preview-video");
@@ -7253,13 +7459,28 @@
       draft.audioMode = "music";
       launchFilmPreview();
     } else if (action === "submit-email") {
-      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((draft.email || "").trim());
+      var emailEl = document.getElementById("vm-email-input");
+      var liveEmail = emailEl ? emailEl.value : draft.email;
+      var trimmedEmail = String(liveEmail || "").trim();
+      draft.email = trimmedEmail;
+      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
       if (!emailOk) {
+        trackPostHog("vm_email_blocked", {
+          reason: trimmedEmail ? "invalid_format" : "empty",
+          had_input: trimmedEmail.length > 0,
+          plan_tier: draft.planTier || "",
+          board_route: draft.boardRoute || "",
+          lang: lang,
+        });
         session.validationErr = t.email.errEmail;
         render();
+        var errEmailEl = document.getElementById("vm-email-input");
+        if (errEmailEl) {
+          if (errEmailEl.scrollIntoView) errEmailEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (errEmailEl.focus) errEmailEl.focus();
+        }
         return;
       }
-      draft.email = draft.email.trim();
       saveDraft(draft);
       try {
         var qsLead = new URLSearchParams(window.location.search || "");
