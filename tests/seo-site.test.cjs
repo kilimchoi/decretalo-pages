@@ -982,12 +982,14 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v41/
+    /vision-movie\.js\?v=20261227v42/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261227v41/
+    /vision-movie\.js\?v=20261227v42/
   );
+  assert.match(vmScript, /stored privately for up to 7 days/);
+  assert.match(vmScript, /sessionKey:\s*session\.previewSessionKey,\s*images:\s*images/);
   assert.match(vmScript, /function loadSceneRefDataUrl\(/);
   assert.match(vmScript, /heroMomentId:\s*draft\.heroMomentId \|\| ""/);
   assert.match(vmScript, /secondarySceneId:\s*secondarySceneId/);

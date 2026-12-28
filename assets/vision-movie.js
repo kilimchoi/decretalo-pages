@@ -136,7 +136,7 @@
         eyebrow: "Why mental rehearsal works",
         title: "See the year before you live it.",
         sub: "Pairing concrete first-person visuals with your own spoken affirmation makes abstract goals easier to recall and act on every day.",
-        note: "Your drafts stay on this device until checkout. Photos are deleted after delivery and within 7 days, and are never used to train AI models.",
+        note: "Your photos are stored privately for up to 7 days to check quality and generate your preview and film, and are never used to train AI models.",
         cta: "See my vision board",
       },
       q9: {
@@ -684,7 +684,7 @@
         eyebrow: "Por qué funciona visualizarlo",
         title: "Mira tu año antes de vivirlo.",
         sub: "Unir escenas concretas en primera persona con tu propia voz vuelve tus metas mucho más tangibles y fáciles de recordar cada día.",
-        note: "Tu borrador se guarda en este dispositivo hasta el pago. Tus fotos se eliminan tras la entrega y en un máximo de 7 días; jamás se usan para entrenar IA.",
+        note: "Tus fotos se guardan de forma privada hasta por 7 días para validar su calidad y crear tu vista previa y película; jamás se usan para entrenar IA.",
         cta: "Ver mi vision board",
       },
       q9: {
@@ -6048,7 +6048,7 @@
         return fetchWithTimeout(API_BASE + "/api/vision-movie/selfies/validate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lang: lang, images: images }),
+          body: JSON.stringify({ lang: lang, sessionKey: session.previewSessionKey, images: images }),
         }, 15000)
           .then(function (res) {
             return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data, sentIndices: sentIndices }; });
