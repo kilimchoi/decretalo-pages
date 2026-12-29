@@ -3486,7 +3486,7 @@
           '<button type="button" class="vm-btn-link" data-action="remove-board">' + esc(t.builder.removeBoard) + "</button>" +
         "</div>" +
         '<div id="vm-board-extract-slot">' + boardExtractHtml + "</div>" +
-        '<div class="vm-actions vm-actions--center" style="max-width:440px;width:100%;margin:0.8rem auto 0">' +
+        '<div class="vm-actions vm-actions--center vm-step-cta-dock vm-step-cta-dock--centered">' +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="' + boardNextTarget + '"' + (be.status === "loading" ? ' disabled aria-disabled="true"' : "") + "><span>" + esc(be.status === "loading" ? t.builder.extracting : (hasExtracted ? t.builder.extractLooksGood : t.continue)) + "</span>" + (be.status === "loading" ? "" : SVG_ARROW_RIGHT) + "</button>" +
         "</div>"
       ));
@@ -3717,8 +3717,10 @@
           "</div>" +
           guestRows +
         "</div>" +
-        '<p class="vm-pending-hint" id="vm-people-hint"' + (pendingHint ? "" : " hidden") + ">" + esc(pendingHint) + "</p>" +
-        '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (readyPeople ? "" : " is-pending") + '" data-action="submit-people"' + (selfieChecking ? " disabled" : "") + ' aria-disabled="' + (!readyPeople) + '"><span>' + esc(selfieChecking ? t.people.checking : t.continue) + "</span>" + (selfieChecking ? "" : SVG_ARROW_RIGHT) + "</button>"
+        '<div class="vm-step-cta-dock">' +
+          '<p class="vm-pending-hint" id="vm-people-hint"' + (pendingHint ? "" : " hidden") + ">" + esc(pendingHint) + "</p>" +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (readyPeople ? "" : " is-pending") + '" data-action="submit-people"' + (selfieChecking ? " disabled" : "") + ' aria-disabled="' + (!readyPeople) + '"><span>' + esc(selfieChecking ? t.people.checking : t.continue) + "</span>" + (selfieChecking ? "" : SVG_ARROW_RIGHT) + "</button>" +
+        "</div>"
       ));
     }
 
@@ -3746,7 +3748,7 @@
           );
         }).join("") +
         "</div>" +
-        '<div class="vm-actions vm-actions--center">' +
+        '<div class="vm-actions vm-actions--center vm-step-cta-dock vm-step-cta-dock--centered">' +
           '<button type="button" class="vm-btn-primary" style="min-width:220px" data-action="goto" data-target="film_preview"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
@@ -3875,8 +3877,9 @@
           "</div>" +
           '<p class="vm-mix-caption">' + esc(activeMode.desc) + "</p>" +
         "</div>" +
-        (voiceAlertHtml || (voicePendingHint ? '<p class="vm-pending-hint" style="text-align:center;margin-top:1rem">' + esc(voicePendingHint) + "</p>" : "")) +
-        '<div class="vm-actions vm-actions--center" style="max-width:460px;width:100%;margin:' + ((voiceAlertHtml || voicePendingHint) ? "0.6rem" : "1.15rem") + ' auto 0">' +
+        (voiceAlertHtml || "") +
+        '<div class="vm-step-cta-dock vm-step-cta-dock--centered">' +
+          (voiceAlertHtml ? "" : (voicePendingHint ? '<p class="vm-pending-hint">' + esc(voicePendingHint) + "</p>" : "")) +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (voiceReady ? "" : " is-pending") + '" data-action="submit-voice" aria-disabled="' + (!voiceReady) + '"><span>' + esc(voiceCtaLabel) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
@@ -3947,7 +3950,7 @@
           "<p>" + esc(fvSub) + "</p>" +
         "</div>" +
         fvMedia +
-        '<div class="vm-actions vm-actions--center" style="max-width:420px;width:100%;margin:1.1rem auto 0">' +
+        '<div class="vm-actions vm-actions--center vm-step-cta-dock vm-step-cta-dock--centered">' +
           '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="voice"><span>' + esc(t.preview.filmCta) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
         "</div>"
       ));
@@ -3973,7 +3976,9 @@
           );
         }).join("") +
         "</div>" +
-        '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="email"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>"
+        '<div class="vm-step-cta-dock">' +
+          '<button type="button" class="vm-btn-primary vm-btn-primary--full" data-action="goto" data-target="email"><span>' + esc(t.continue) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+        "</div>"
       ));
     }
 
@@ -4373,7 +4378,9 @@
             "</div>" +
             upGuestRows +
           "</div>" +
-          '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (upReady ? "" : " is-pending") + '" data-action="submit-deferred-photos"' + (session.uploadBusy ? " disabled" : "") + "><span>" + esc(session.uploadBusy ? t.people.uploadPageSubmitting : t.people.uploadPageSubmit) + "</span>" + SVG_ARROW_RIGHT + "</button>";
+          '<div class="vm-step-cta-dock">' +
+            '<button type="button" class="vm-btn-primary vm-btn-primary--full' + (upReady ? "" : " is-pending") + '" data-action="submit-deferred-photos"' + (session.uploadBusy ? " disabled" : "") + "><span>" + esc(session.uploadBusy ? t.people.uploadPageSubmitting : t.people.uploadPageSubmit) + "</span>" + SVG_ARROW_RIGHT + "</button>" +
+          "</div>";
       }
       return renderStepWrap("vm-step--compact vm-step--people", (
         '<div class="vm-step-head vm-step-head--tight">' +
