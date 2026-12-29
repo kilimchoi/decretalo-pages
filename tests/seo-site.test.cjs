@@ -745,6 +745,10 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
       URL: { createObjectURL: () => "blob:mock", revokeObjectURL() {} },
       encodeURIComponent,
       decodeURIComponent,
+      setTimeout: win.setTimeout,
+      clearTimeout: win.clearTimeout,
+      setInterval: win.setInterval,
+      clearInterval: win.clearInterval,
       Date,
       Math,
       JSON,
@@ -974,19 +978,19 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261228v24/
+    /vision-movie\.css\?v=20261229v25/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261228v24/
+    /vision-movie\.css\?v=20261229v25/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v46/
+    /vision-movie\.js\?v=20261229v48/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261228v46/
+    /vision-movie\.js\?v=20261229v48/
   );
   assert.match(vmScript, /data-action="trigger-selfie-upload"/);
   assert.match(vmScript, /action === "trigger-selfie-upload"/);
@@ -1169,6 +1173,255 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
       },
     ],
   ]);
+});
+
+test("vision-movie.js preserves checkout/preview step and restores local media on ?start=quiz reload", async () => {
+  const vmScript = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.js"), "utf8");
+  const vmCss = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.css"), "utf8");
+
+  function makeFakeIdb(seedEntries = {}) {
+    const records = new Map(Object.entries(seedEntries));
+    const db = {
+      objectStoreNames: { contains: () => true },
+      transaction() {
+        const tx = {
+          oncomplete: null,
+          onerror: null,
+          onabort: null,
+          objectStore() {
+            return {
+              get(key) {
+                const req = { result: undefined, onsuccess: null, onerror: null };
+                setImmediate(() => {
+                  req.result = records.get(key);
+                  if (req.onsuccess) req.onsuccess();
+                });
+                return req;
+              },
+              put(val, key) {
+                records.set(key, val);
+                setImmediate(() => { if (tx.oncomplete) tx.oncomplete(); });
+              },
+              delete(key) {
+                records.delete(key);
+                setImmediate(() => { if (tx.oncomplete) tx.oncomplete(); });
+              },
+              clear() {
+                records.clear();
+                setImmediate(() => { if (tx.oncomplete) tx.oncomplete(); });
+              },
+            };
+          },
+        };
+        return tx;
+      },
+    };
+    return {
+      open() {
+        const req = { result: db, onupgradeneeded: null, onsuccess: null, onerror: null, onblocked: null };
+        setImmediate(() => { if (req.onsuccess) req.onsuccess(); });
+        return req;
+      },
+    };
+  }
+
+  function runReloadScenario({ search, storageSeed = {}, sessionSeed = {}, idbSeed = null }) {
+    const store = new Map(Object.entries(storageSeed));
+    const sessStore = new Map(Object.entries(sessionSeed));
+    const phCalls = [];
+    const fetchCalls = [];
+    const rootEl = {
+      hidden: true,
+      innerHTML: "",
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      contains() { return false; },
+    };
+    const doc = {
+      documentElement: { lang: "en" },
+      cookie: "",
+      body: { style: {}, dataset: {}, setAttribute() {}, removeAttribute() {} },
+      getElementById(id) { return id === "vm-app" ? rootEl : null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      removeEventListener() {},
+      createElement() {
+        return {
+          id: "", className: "", style: {}, innerHTML: "",
+          setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {},
+          querySelector() { return null; }, querySelectorAll() { return []; },
+        };
+      },
+    };
+    const win = {
+      DECRETALO_VISION_API_BASE: "https://decretalo-api.onrender.com",
+      location: { search, hash: "", pathname: "/en/vision-movie/", href: "https://decretalo.app/en/vision-movie/" + search },
+      localStorage: {
+        getItem(k) { return store.has(k) ? store.get(k) : null; },
+        setItem(k, v) { store.set(k, String(v)); },
+        removeItem(k) { store.delete(k); },
+      },
+      sessionStorage: {
+        getItem(k) { return sessStore.has(k) ? sessStore.get(k) : null; },
+        setItem(k, v) { sessStore.set(k, String(v)); },
+        removeItem(k) { sessStore.delete(k); },
+      },
+      indexedDB: idbSeed ? makeFakeIdb(idbSeed) : undefined,
+      history: { replaceState() {} },
+      crypto: { randomUUID: () => "22222222-2222-4333-8444-555555555555" },
+      scrollTo() {},
+      setTimeout(fn, ms) {
+        if (ms === 0) setImmediate(fn);
+        return 1;
+      },
+      clearTimeout() {},
+      setInterval() { return 1; },
+      clearInterval() {},
+      requestAnimationFrame() { return 1; },
+      cancelAnimationFrame() {},
+      addEventListener() {},
+      removeEventListener() {},
+      matchMedia: () => ({ matches: false }),
+      posthog: { capture(...args) { phCalls.push(args); } },
+    };
+
+    vm.runInNewContext(vmScript, {
+      window: win,
+      document: doc,
+      navigator: { userAgent: "Mozilla/5.0" },
+      URLSearchParams,
+      URL: { createObjectURL: () => "blob:mock-restored", revokeObjectURL() {} },
+      File: class FakeFile {
+        constructor(parts, name, opts = {}) {
+          this.parts = parts;
+          this.name = name;
+          this.type = opts.type || "";
+          this.lastModified = opts.lastModified || 0;
+          this.size = 128;
+        }
+      },
+      encodeURIComponent,
+      decodeURIComponent,
+      setTimeout: win.setTimeout,
+      clearTimeout: win.clearTimeout,
+      setInterval: win.setInterval,
+      clearInterval: win.clearInterval,
+      Date,
+      Math,
+      JSON,
+      Promise,
+      fetch: async (url) => {
+        fetchCalls.push(url);
+        return { ok: false, status: 202, json: async () => ({}), blob: async () => ({}) };
+      },
+    });
+
+    return new Promise((resolve) => {
+      setTimeout(() => resolve({ rootEl, phCalls, fetchCalls, store }), 30);
+    });
+  }
+
+  // 1. CHK5 reload on checkout with ?start=quiz + active preview task + IndexedDB selfies, pet photo, board
+  const now = Date.now();
+  const chk5 = await runReloadScenario({
+    search: "?start=quiz&utm_source=meta&utm_campaign=vf_viralpov_dec2026",
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "checkout",
+        boardRoute: "upload",
+        selectedScenes: [],
+        sceneOrder: [],
+        guests: [{ role: "pet", name: "Luna" }],
+        audioMode: "music",
+        email: "buyer@example.com",
+        planTier: "director",
+        updatedAt: now - 15_000,
+      }),
+    },
+    sessionSeed: {
+      vm_preview_video_v1: JSON.stringify({
+        taskId: "task_1234567890_abc",
+        key: "en|soft-super-8",
+        style: "soft-super-8",
+      }),
+    },
+    idbSeed: {
+      selfies: {
+        items: [{ blob: { type: "image/jpeg" }, name: "selfie.jpg", type: "image/jpeg", lastModified: now }],
+        savedAt: now - 60_000,
+      },
+      guests: {
+        items: { "0": { blob: { type: "image/jpeg" }, name: "pet.jpg", type: "image/jpeg", lastModified: now } },
+        savedAt: now - 60_000,
+      },
+      board: {
+        blob: { type: "image/jpeg" }, name: "board.jpg", type: "image/jpeg", lastModified: now, savedAt: now - 60_000,
+      },
+    },
+  });
+  assert.match(chk5.rootEl.innerHTML, /Secure checkout · \$49\.99/, "must stay on checkout after ?start=quiz reload");
+  assert.match(chk5.rootEl.innerHTML, /Animating 4s…/, "must show live preview loading pill on compact ticket while re-polling");
+  assert.doesNotMatch(chk5.rootEl.innerHTML, /Re-upload your guest photo|Add 1 solo selfie|Re-upload your board/, "must restore selfie, guest photo, and board from IndexedDB without missing-file alerts");
+  assert.doesNotMatch(chk5.rootEl.innerHTML, /data-action="start-checkout" disabled/, "checkout button must be enabled once local media hydrates");
+  assert.ok(chk5.fetchCalls.some((u) => u.includes("/api/vision-movie/preview/video/task_1234567890_abc")), "must resume polling saved preview taskId on reload");
+  assert.deepEqual(JSON.parse(JSON.stringify(chk5.phCalls)), [
+    [
+      "vm_step_viewed",
+      {
+        step: "checkout",
+        prev_step: "direct_ad_resume",
+        lang: "en",
+        plan_tier: "director",
+        board_route: "upload",
+      },
+    ],
+  ]);
+
+  // 2. Stale (>24h) checkout draft with no saved preview task starts fresh on builder
+  const stale = await runReloadScenario({
+    search: "?start=quiz&utm_source=meta",
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "checkout",
+        selectedScenes: ["travel_paris"],
+        sceneOrder: ["travel_paris"],
+        updatedAt: now - (25 * 60 * 60 * 1000),
+      }),
+    },
+  });
+  assert.match(stale.rootEl.innerHTML, /1\/6 picked/, "stale >24h draft should route back to builder on fresh ad click");
+  assert.equal(stale.phCalls[0][1].prev_step, "direct_ad");
+
+  // 3. Reloading on film_preview with ?start=quiz resumes film_preview and polls saved taskId
+  const prevReload = await runReloadScenario({
+    search: "?start=quiz&utm_source=meta",
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "film_preview",
+        selectedScenes: ["travel_paris"],
+        sceneOrder: ["travel_paris"],
+        updatedAt: now - 10_000,
+      }),
+    },
+    sessionSeed: {
+      vm_preview_video_v1: JSON.stringify({
+        taskId: "task_film_preview_99999",
+        key: "en|midnight-velvet",
+        style: "midnight-velvet",
+      }),
+    },
+  });
+  assert.ok(prevReload.fetchCalls.some((u) => u.includes("/api/vision-movie/preview/video/task_film_preview_99999")));
+  assert.equal(prevReload.phCalls[0][1].step, "film_preview");
+  assert.equal(prevReload.phCalls[0][1].prev_step, "direct_ad_resume");
+
+  // 4. Static checks for guest/board IDB persistence & CSS ticket pill modifier
+  assert.match(vmScript, /function idbSaveGuestPhotos\(/);
+  assert.match(vmScript, /function idbSaveBoard\(/);
+  assert.match(vmScript, /vm-co-video__pill--ticket/);
+  assert.match(vmCss, /\.vm-co-video__pill--ticket/);
 });
 
 test("site.js initializes PostHog only on production hosts and captures first-touch UTMs", () => {

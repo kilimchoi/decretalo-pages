@@ -4849,6 +4849,16 @@ body[data-campaign^="vision_movie_"] .vm-poster__title,
   text-transform: none;
 }
 
+.vm-co-video__pill--ticket {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  margin-top: 0.28rem;
+  font-size: 0.62rem;
+  padding: 0.26rem 0.52rem;
+}
+
 .vm-selfie-spinner--xs {
   width: 9px;
   height: 9px;

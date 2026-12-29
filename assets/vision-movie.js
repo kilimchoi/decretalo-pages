@@ -35,7 +35,7 @@
       continue: "Continue",
       stepOf: "Step {n} of {t}",
       stages: ["Board", "Selfie", "Look, clip & voice", "Cover & order"],
-      priceOneTime: "Starting at $39.99 USD",
+      priceOneTime: "Starting at $19.99 USD",
       subBilling: "One-time payment · No subscription",
       deliveryEst: "Private link by email in under 2 hours",
       guarantee: "14-day money-back guarantee",
@@ -429,7 +429,7 @@
         sub: "Your film arrives with this clean 9:16 cover frame.",
         starring: "STARRING YOU",
         titles: ["My 2027", "Becoming Me", "This Is My Year", "The Life I Chose"],
-        specs: "2027 · {era} · 30s–60s · 9:16",
+        specs: "2027 · {era} · 15s–60s · 9:16",
       },
       email: {
         eyebrow: "Delivery",
@@ -483,13 +483,13 @@
         plans: [
           {
             id: "standard",
-            name: "Standard",
-            price: "$39.99",
-            cents: 3999,
-            seconds: 30,
+            name: "Spark Cut",
+            price: "$19.99",
+            cents: 1999,
+            seconds: 15,
             resolution: "720p",
-            ticketSpecs: "30s · 720p · 1 film stock",
-            summary: "30s, 720p, 1 film stock, own voice, <2 hr delivery",
+            ticketSpecs: "15s · 720p · 1 film stock · music-only",
+            summary: "15s, 720p, 1 film stock, music-only, <2 hr delivery",
             tag: "",
           },
           {
@@ -587,7 +587,7 @@
       continue: "Continuar",
       stepOf: "Paso {n} de {t}",
       stages: ["Board", "Selfie", "Estilo, clip y voz", "Portada y pedido"],
-      priceOneTime: "Desde $39.99 USD",
+      priceOneTime: "Desde $19.99 USD",
       subBilling: "Pago único · Sin suscripción",
       deliveryEst: "Enlace privado por correo en menos de 2 horas",
       guarantee: "Garantía de reembolso de 14 días",
@@ -981,7 +981,7 @@
         sub: "Tu película incluye esta portada vertical limpia en 9:16.",
         starring: "PROTAGONISTA: TÚ",
         titles: ["Mi 2027", "La Nueva Etapa", "Este Es Mi Año", "La Vida Que Elegí"],
-        specs: "2027 · {era} · 30s–60s · 9:16",
+        specs: "2027 · {era} · 15s–60s · 9:16",
       },
       email: {
         eyebrow: "Entrega",
@@ -1035,13 +1035,13 @@
         plans: [
           {
             id: "standard",
-            name: "Estándar",
-            price: "$39.99",
-            cents: 3999,
-            seconds: 30,
+            name: "Corte Spark",
+            price: "$19.99",
+            cents: 1999,
+            seconds: 15,
             resolution: "720p",
-            ticketSpecs: "30s · 720p · 1 estilo visual",
-            summary: "30s, 720p, 1 estilo visual, tu propia voz, entrega en <2 h",
+            ticketSpecs: "15s · 720p · 1 estilo visual · solo música",
+            summary: "15s, 720p, 1 estilo visual, solo música, entrega en <2 h",
             tag: "",
           },
           {
@@ -1310,6 +1310,7 @@
       discountCode: "",
       guests: [],
       selfieDeferred: false,
+      updatedAt: 0,
       avatarTraits: {
         gender: "woman",
         skinTone: "light",
@@ -1399,6 +1400,7 @@
       if (!Array.isArray(merged.boardQuotes)) merged.boardQuotes = [];
       if (typeof merged.boardMoodAesthetic !== "string") merged.boardMoodAesthetic = "";
       merged.selfieDeferred = merged.selfieDeferred === true;
+      if (typeof merged.updatedAt !== "number" || !isFinite(merged.updatedAt) || merged.updatedAt < 0) merged.updatedAt = 0;
       var defTraits = defaultDraft().avatarTraits;
       if (!merged.avatarTraits || typeof merged.avatarTraits !== "object") {
         merged.avatarTraits = defTraits;
@@ -1421,7 +1423,8 @@
   function saveDraft(d) {
     if (d && d.step === "upload_photos") return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      var payload = Object.assign({}, d, { updatedAt: Date.now() });
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_e) {
       /* ignore storage quota */
     }
@@ -1690,6 +1693,9 @@
     pricing: null,
     audioTouched: false,
     selfiesTouched: false,
+    guestPhotosTouched: false,
+    boardTouched: false,
+    mediaHydrating: false,
     consentHighlight: false,
     prevAudioFile: null,
     prevAudioUrl: "",
@@ -1916,13 +1922,48 @@
     return idbPutMedia("selfies", { items: items, savedAt: Date.now() });
   }
 
+  function idbSaveGuestPhotos(map) {
+    var src = map && typeof map === "object" ? map : {};
+    var items = {};
+    var count = 0;
+    Object.keys(src).forEach(function (k) {
+      var idx = parseInt(k, 10);
+      var entry = src[k];
+      if (!isFinite(idx) || idx < 0 || idx > 3 || !entry || !entry.file) return;
+      items[String(idx)] = {
+        blob: entry.file,
+        name: entry.name || entry.file.name || ("guest-" + (idx + 1) + ".jpg"),
+        type: entry.file.type || "image/jpeg",
+        lastModified: entry.file.lastModified || Date.now(),
+      };
+      count += 1;
+    });
+    if (!count) return idbDeleteMedia("guests");
+    return idbPutMedia("guests", { items: items, savedAt: Date.now() });
+  }
+
+  function idbSaveBoard(file) {
+    if (!file) return idbDeleteMedia("board");
+    return idbPutMedia("board", {
+      blob: file,
+      name: file.name || "vision-board.jpg",
+      type: file.type || "image/jpeg",
+      lastModified: file.lastModified || Date.now(),
+      savedAt: Date.now(),
+    });
+  }
+
   function hydrateLocalMedia() {
     if (session.mediaHydratePromise) return session.mediaHydratePromise;
     var now = Date.now();
+    session.mediaHydrating = true;
     session.mediaHydratePromise = Promise.all([
       idbGetMedia("audio"),
       idbGetMedia("selfies"),
+      idbGetMedia("guests"),
+      idbGetMedia("board"),
     ]).then(function (results) {
+      session.mediaHydrating = false;
       var changed = false;
       var audioRec = results[0];
       if (audioRec && audioRec.savedAt && (now - audioRec.savedAt) > MEDIA_IDB_TTL_MS) {
@@ -1958,11 +1999,56 @@
           changed = true;
         }
       }
-      if (changed && ["people", "style", "film_preview", "voice", "poster", "email", "checkout"].indexOf(draft.step) !== -1) {
+      var guestRec = results[2];
+      if (guestRec && guestRec.savedAt && (now - guestRec.savedAt) > MEDIA_IDB_TTL_MS) {
+        idbDeleteMedia("guests");
+      } else if (
+        guestRec &&
+        guestRec.items &&
+        typeof guestRec.items === "object" &&
+        !session.guestPhotosTouched &&
+        Array.isArray(draft.guests) &&
+        draft.guests.length
+      ) {
+        Object.keys(guestRec.items).forEach(function (k) {
+          var idx = parseInt(k, 10);
+          if (!isFinite(idx) || idx < 0 || idx >= draft.guests.length) return;
+          if (session.guestPhotos[idx] && session.guestPhotos[idx].file) return;
+          var item = guestRec.items[k];
+          var gf = restoreStoredFile(item, "guest-" + (idx + 1) + ".jpg", "image/jpeg");
+          if (gf) {
+            session.guestPhotos[idx] = { name: item.name || gf.name, file: gf, url: setPreviewUrl(gf) };
+            changed = true;
+          }
+        });
+      }
+      var boardRec = results[3];
+      if (boardRec && boardRec.savedAt && (now - boardRec.savedAt) > MEDIA_IDB_TTL_MS) {
+        idbDeleteMedia("board");
+      } else if (
+        boardRec &&
+        boardRec.blob &&
+        !session.boardTouched &&
+        !session.boardFile &&
+        draft.boardRoute === "upload"
+      ) {
+        var restoredBoard = restoreStoredFile(boardRec, "vision-board.jpg", "image/jpeg");
+        if (restoredBoard) {
+          session.boardFile = restoredBoard;
+          session.boardPreviewUrl = setPreviewUrl(restoredBoard);
+          changed = true;
+        }
+      }
+      var onMediaStep = ["board_preview", "moment", "people", "style", "film_preview", "voice", "poster", "email", "checkout"].indexOf(draft.step) !== -1;
+      var checkoutEditable = draft.step !== "checkout" || (!session.embeddedCheckout && !document.getElementById("vm-embedded-checkout"));
+      if ((changed || draft.step === "checkout") && onMediaStep && checkoutEditable) {
         render();
       }
     }).catch(function () {
-      /* fail open when IndexedDB is unavailable */
+      session.mediaHydrating = false;
+      if (draft.step === "checkout" && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) {
+        render();
+      }
     });
     return session.mediaHydratePromise;
   }
@@ -2033,6 +2119,8 @@
     var oldUrl = session.boardPreviewUrl;
     session.boardFile = null;
     session.boardPreviewUrl = "";
+    session.boardTouched = true;
+    if (draft.step !== "upload_photos") idbSaveBoard(null);
     session.boardExtract = {
       status: "idle",
       seq: ((session.boardExtract && session.boardExtract.seq) || 0) + 1,
@@ -2331,6 +2419,9 @@
     session.uploadError = "";
     session.audioTouched = true;
     session.selfiesTouched = true;
+    session.guestPhotosTouched = true;
+    session.boardTouched = true;
+    session.mediaHydrating = false;
     idbClearAllMedia();
     if (window.history && window.history.replaceState && window.location.search) {
       window.history.replaceState({}, "", window.location.pathname);
@@ -4073,6 +4164,9 @@
               '<span class="vm-ticket__kicker">' + esc(t.poster.starring) + "</span>" +
               '<h2 class="vm-ticket__title">' + esc(titleText) + "</h2>" +
               '<p class="vm-ticket__specs">' + esc(activePlan.ticketSpecs) + "</p>" +
+              (coVid.status === "loading"
+                ? '<span class="vm-co-video__pill vm-co-video__pill--loading vm-co-video__pill--ticket" role="status" aria-live="polite"><span class="vm-selfie-spinner vm-selfie-spinner--xs" aria-hidden="true"></span><span>' + esc(t.preview.videoPendingShort) + "</span></span>"
+                : "") +
             "</div>" +
           "</div>";
 
@@ -4137,17 +4231,18 @@
           "</div>" +
         "</div>";
 
+      var showMissingAlerts = !session.mediaHydrating;
       var checkoutAlertsHtml =
-        (missingBoard
+        (showMissingAlerts && missingBoard
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingBoard) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="builder"><span>' + esc(t.checkout.readdBoard) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "") +
-        (missingSelfies
+        (showMissingAlerts && missingSelfies
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingSelfies) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="people"><span>' + esc(t.checkout.readdSelfies) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "") +
-        (!missingSelfies && missingGuests
+        (showMissingAlerts && !missingSelfies && missingGuests
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingGuests) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="people"><span>' + esc(t.checkout.readdSelfies) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "") +
-        (missingAudio
+        (showMissingAlerts && missingAudio
           ? '<div class="vm-alert" role="alert"><p>' + esc(t.checkout.missingAudio) + '</p><button type="button" class="vm-btn-ghost" data-action="goto" data-target="voice"><span>' + esc(t.checkout.readdAudio) + "</span>" + SVG_ARROW_RIGHT + "</button></div>"
           : "");
 
@@ -5577,7 +5672,7 @@
     var pvid = session.previewVideo || { status: "idle", blobUrl: "" };
     var hasVideo = pvid.status === "ready" && !!pvid.blobUrl;
     if (!slot || !pv || pv.status !== "ok" || !pv.frames.length) {
-      if (hasVideo && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) render();
+      if ((hasVideo || (!slot && pvid.status !== "loading")) && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) render();
       return;
     }
     var heroFrame = pv.frames[0];
@@ -6564,6 +6659,8 @@
         session.styleTouched = false;
         session.boardFile = f;
         session.boardPreviewUrl = setPreviewUrl(f);
+        session.boardTouched = true;
+        if (draft.step !== "upload_photos") idbSaveBoard(f);
         draft.boardRoute = "upload";
         draft.extractedScenes = [];
         draft.boardMoodAesthetic = "";
@@ -6620,6 +6717,7 @@
         if (!f) return;
         var oldGuestUrl = session.guestPhotos[gi] ? session.guestPhotos[gi].url : "";
         session.guestPhotos[gi] = { name: f.name, file: f, url: setPreviewUrl(f) };
+        if (draft.step !== "upload_photos") idbSaveGuestPhotos(session.guestPhotos);
         trackPostHog("vm_guest_photo_uploaded", {
           role: draft.guests[gi] ? draft.guests[gi].role : "guest",
           board_route: draft.boardRoute || "",
@@ -7027,6 +7125,8 @@
         else if (n > rIdx) reindexed[n - 1] = session.guestPhotos[k];
       });
       session.guestPhotos = reindexed;
+      session.guestPhotosTouched = true;
+      if (draft.step !== "upload_photos") idbSaveGuestPhotos(reindexed);
       saveDraft(draft);
       render();
       revokeSoon(oldGuestUrl);
@@ -8119,10 +8219,10 @@
       GTQ: 7.662, DOP: 60.85, JPY: 161.8, KRW: 1338, CHF: 0.866, NZD: 1.861,
     };
     var TIER_PRICES = {
-      tier_a: { currency: "usd", cents: { standard: 3999, director: 4999, collector: 6999 } },
-      tier_b: { currency: "eur", cents: { standard: 2900, director: 3900, collector: 5500 } },
-      tier_c: { currency: "usd", cents: { standard: 2299, director: 2999, collector: 4499 } },
-      tier_d: { currency: "usd", cents: { standard: 1699, director: 2299, collector: 3499 } },
+      tier_a: { currency: "usd", cents: { standard: 1999, director: 4999, collector: 6999 } },
+      tier_b: { currency: "eur", cents: { standard: 1500, director: 3900, collector: 5500 } },
+      tier_c: { currency: "usd", cents: { standard: 1199, director: 2999, collector: 4499 } },
+      tier_d: { currency: "usd", cents: { standard: 999, director: 2299, collector: 3499 } },
     };
     var ROUND_1000 = { COP: true, CLP: true, ARS: true };
     var ROUND_100 = { CRC: true, JPY: true, KRW: true };
@@ -8185,7 +8285,7 @@
         }
       });
       // Update landing page starting-price nodes
-      var stdCents = pricingObj.cents.standard || 3999;
+      var stdCents = pricingObj.cents.standard || 1999;
       var stdText = formatPlanDisplay(stdCents, pricingObj.currency, pricingObj.country, rates);
       priceNodes.forEach(function (el) {
         var mode = el.getAttribute("data-vm-price-mode");
@@ -8198,7 +8298,7 @@
       if (draft.step === "checkout" && !session.embeddedCheckout && !document.getElementById("vm-embedded-checkout")) render();
     }
     var overrideCountry = (qs.get("country") || "").trim().toUpperCase();
-    var cacheKey = "vm_geo_fx_v2_" + lang;
+    var cacheKey = "vm_geo_fx_v3_" + lang;
     function fetchWithTimeout(url, ms) {
       var ctrl = typeof window.AbortController === "function" ? new window.AbortController() : null;
       var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, ms) : null;
@@ -8409,23 +8509,53 @@
     render();
     pollOrderStatus(0);
   } else if (shouldStartQuiz) {
-    draft.step = "builder";
-    saveDraft(draft);
+    if (draft.step === "preview") draft.step = "film_preview";
+    var hasSavedPreviewTask = !!(session.previewVideo && session.previewVideo.taskId);
+    var RESUMABLE_QUIZ_STEPS = {
+      collage: 1, board_preview: 1, moment: 1, people: 1, style: 1,
+      film_preview: 1, voice: 1, poster: 1, email: 1, checkout: 1,
+    };
+    var draftFresh = !draft.updatedAt || (Date.now() - draft.updatedAt) <= MEDIA_IDB_TTL_MS;
+    var shouldResumeStep = !!RESUMABLE_QUIZ_STEPS[draft.step] && (hasSavedPreviewTask || draftFresh);
     hydrateLocalMedia();
-    render();
-    trackPostHog("vm_step_viewed", {
-      step: "builder",
-      prev_step: "direct_ad",
-      lang: lang,
-      plan_tier: draft.planTier || "",
-      board_route: draft.boardRoute || "",
-    });
+    if (shouldResumeStep) {
+      if (draft.step === "film_preview") {
+        launchDirectFilmPreview();
+        ensurePreviewVideoTick();
+      } else if (hasSavedPreviewTask) {
+        replaySavedPreviewVideo();
+      }
+      render();
+      trackPostHog("vm_step_viewed", {
+        step: draft.step,
+        prev_step: "direct_ad_resume",
+        lang: lang,
+        plan_tier: draft.planTier || "",
+        board_route: draft.boardRoute || "",
+      });
+    } else {
+      draft.step = "builder";
+      saveDraft(draft);
+      if (hasSavedPreviewTask) replaySavedPreviewVideo();
+      render();
+      trackPostHog("vm_step_viewed", {
+        step: "builder",
+        prev_step: "direct_ad",
+        lang: lang,
+        plan_tier: draft.planTier || "",
+        board_route: draft.boardRoute || "",
+      });
+    }
   } else {
     if (draft.step === "confirmed" || draft.step === "upload_photos") draft.step = "landing";
     if (draft.step === "preview") draft.step = "film_preview";
     hydrateLocalMedia();
-    if (draft.step === "film_preview") launchDirectFilmPreview();
-    else if (draft.step === "checkout" && session.previewVideo && session.previewVideo.taskId) replaySavedPreviewVideo();
+    if (draft.step === "film_preview") {
+      launchDirectFilmPreview();
+      ensurePreviewVideoTick();
+    } else if (session.previewVideo && session.previewVideo.taskId) {
+      replaySavedPreviewVideo();
+    }
     render();
   }
 })();
