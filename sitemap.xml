@@ -71,8 +71,9 @@
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/superar-resistencia-mental-afirmaciones-voz-propia/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/superar-resistencia-mental-afirmaciones-voz-propia/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/why-affirmations-feel-fake-subconscious-resistance/"/>
   </url>
   <url>
     <loc>https://decretalo.app/es/guias/cuantas-afirmaciones-debe-tener-un-audio-subliminal/</loc>
@@ -100,9 +101,15 @@
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/"/>
+  </url>
+  <url>
+    <loc>https://decretalo.app/en/guides/why-affirmations-feel-fake-subconscious-resistance/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://decretalo.app/en/guides/why-affirmations-feel-fake-subconscious-resistance/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://decretalo.app/es/guias/superar-resistencia-mental-afirmaciones-voz-propia/"/>
   </url>
   <url>
     <loc>https://decretalo.app/en/guides/how-many-affirmations-in-a-subliminal/</loc>
