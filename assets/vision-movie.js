@@ -4030,7 +4030,7 @@
           var isAct = fi === reelIdx;
           return (
             '<figure class="vm-sb-card' + (isAct ? " is-active" : "") + '" data-sb-card="' + fi + '">' +
-              '<button type="button" class="vm-sb-card__frame" data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc(sId + " " + (fr.label || "") + (sAngle ? " — " + sAngle : "") + " — " + t.preview.tapToExpand) + '">' +
+              '<button type="button" class="vm-sb-card__frame"' + sbGradeAttr() + ' data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc(sId + " " + (fr.label || "") + (sAngle ? " — " + sAngle : "") + " — " + t.preview.tapToExpand) + '">' +
                 '<img src="' + esc(frameSrc(fr)) + '" alt="' + esc(fr.label || sId) + '" loading="lazy" draggable="false">' +
                 '<span class="vm-sb-card__num" aria-hidden="true">' + esc(sId) + "</span>" +
                 '<span class="vm-expand-cue vm-expand-cue--sm" aria-hidden="true">' + SVG_EXPAND + "</span>" +
@@ -4044,7 +4044,7 @@
         }).join("");
         fvMedia =
           '<div class="vm-fvid-card vm-fvid-card--ready vm-sb-reel" id="vm-sb-reel">' +
-            '<div class="vm-sb-reel__stage">' + slidesHtml + "</div>" +
+            '<div class="vm-sb-reel__stage"' + sbGradeAttr() + '>' + slidesHtml + "</div>" +
             renderVideoWatermarkHtml(false) +
             '<span class="vm-preview-pill vm-preview-pill--vid" id="vm-sb-pill" aria-hidden="true">' + esc(curShotId + " · " + curCounter) + "</span>" +
             '<div class="vm-sb-reel__cap">' +
@@ -4295,7 +4295,7 @@
             : "");
       var coHeroCardHtml = coHasCard
         ? '<div class="vm-co-hero">' +
-            '<button type="button" class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '" id="vm-co-video-slot" data-action="open-preview" data-preview-kind="' + (coHasVideo ? "video" : "still") + '" data-preview-idx="0" aria-label="' + esc(coVidLabel + " — " + t.preview.tapToExpand) + '">' +
+            '<button type="button" class="vm-co-video' + (coHasVideo ? " vm-co-video--playing" : "") + '"' + (coHasVideo ? "" : sbGradeAttr()) + ' id="vm-co-video-slot" data-action="open-preview" data-preview-kind="' + (coHasVideo ? "video" : "still") + '" data-preview-idx="0" aria-label="' + esc(coVidLabel + " — " + t.preview.tapToExpand) + '">' +
               coVideoSlotInner +
             "</button>" +
             '<div class="vm-co-hero__body">' +
@@ -4307,7 +4307,7 @@
                 ? '<div class="vm-ticket-strip vm-ticket-strip--co vm-ticket-strip--scroll" aria-label="' + esc(t.preview.checkoutStripLabel) + '">' +
                     previewFrames.slice(0, 9).map(function (fr, fi) {
                       return (
-                        '<button type="button" class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co vm-ticket-strip__thumb--btn" data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc(((fr.shotId ? fr.shotId + " · " : "") + (fr.label || ("Shot " + (fi + 1)))) + " — " + t.preview.tapToExpand) + '">' +
+                        '<button type="button" class="vm-ticket-strip__thumb vm-ticket-strip__thumb--co vm-ticket-strip__thumb--btn"' + sbGradeAttr() + ' data-action="open-preview" data-preview-kind="still" data-preview-idx="' + fi + '" aria-label="' + esc(((fr.shotId ? fr.shotId + " · " : "") + (fr.label || ("Shot " + (fi + 1)))) + " — " + t.preview.tapToExpand) + '">' +
                           '<img src="' + esc(frameSrc(fr)) + '" alt="' + esc(fr.label || ("Shot " + (fi + 1))) + '" loading="lazy" draggable="false">' +
                         "</button>"
                       );
@@ -5689,6 +5689,85 @@
     ].join("|");
   }
 
+  var FILM_GRADE_FILTERS = {
+    "sun-bleached-16mm": {
+      r: "0.092 0.177 0.261 0.357 0.453 0.548 0.642 0.735 0.825 0.898 0.971",
+      g: "0.099 0.177 0.255 0.346 0.438 0.529 0.621 0.712 0.802 0.878 0.953",
+      b: "0.113 0.184 0.256 0.338 0.421 0.504 0.590 0.677 0.765 0.841 0.918",
+      sat: "0.96",
+    },
+    "golden-haze-35mm": {
+      r: "0.050 0.144 0.239 0.344 0.449 0.552 0.655 0.756 0.852 0.935 1.000",
+      g: "0.059 0.144 0.232 0.329 0.426 0.524 0.622 0.721 0.818 0.905 0.992",
+      b: "0.069 0.143 0.221 0.307 0.393 0.481 0.572 0.664 0.758 0.846 0.935",
+      sat: "1.08",
+    },
+    "soft-super-8": {
+      r: "0.117 0.198 0.278 0.372 0.465 0.557 0.647 0.736 0.821 0.892 0.962",
+      g: "0.113 0.186 0.260 0.348 0.437 0.526 0.614 0.701 0.788 0.863 0.938",
+      b: "0.110 0.174 0.239 0.318 0.398 0.479 0.561 0.644 0.728 0.805 0.884",
+      sat: "0.95",
+    },
+    "midnight-velvet": {
+      r: "0.000 0.088 0.186 0.287 0.389 0.492 0.610 0.729 0.845 0.940 1.000",
+      g: "0.006 0.104 0.204 0.304 0.404 0.504 0.618 0.732 0.844 0.934 1.000",
+      b: "0.052 0.154 0.256 0.352 0.446 0.539 0.641 0.743 0.841 0.921 1.000",
+      sat: "1.04",
+    },
+    "editorial-daylight": {
+      r: "0.023 0.116 0.208 0.310 0.413 0.515 0.617 0.719 0.821 0.913 1.000",
+      g: "0.028 0.119 0.210 0.311 0.411 0.512 0.613 0.714 0.815 0.907 1.000",
+      b: "0.038 0.128 0.217 0.316 0.414 0.513 0.613 0.713 0.812 0.903 0.994",
+      sat: "0.96",
+    },
+    "kodachrome-vintage": {
+      r: "0.014 0.093 0.176 0.284 0.402 0.520 0.643 0.766 0.868 0.934 1.000",
+      g: "0.017 0.098 0.184 0.291 0.402 0.512 0.631 0.751 0.856 0.926 0.996",
+      b: "0.031 0.115 0.204 0.310 0.413 0.515 0.624 0.732 0.835 0.906 0.978",
+      sat: "1.18",
+    },
+  };
+
+  function ensureFilmGradeSvgDefs() {
+    if (typeof document === "undefined" || !document.body || !document.createElementNS) return;
+    if (document.getElementById("vm-film-grade-svg")) return;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("id", "vm-film-grade-svg");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none");
+    var defs = document.createElementNS(ns, "defs");
+    Object.keys(FILM_GRADE_FILTERS).forEach(function (stockId) {
+      var f = FILM_GRADE_FILTERS[stockId];
+      var flt = document.createElementNS(ns, "filter");
+      flt.setAttribute("id", "vm-grade-" + stockId);
+      flt.setAttribute("color-interpolation-filters", "sRGB");
+      var xfer = document.createElementNS(ns, "feComponentTransfer");
+      [["feFuncR", f.r], ["feFuncG", f.g], ["feFuncB", f.b]].forEach(function (pair) {
+        var fn = document.createElementNS(ns, pair[0]);
+        fn.setAttribute("type", "table");
+        fn.setAttribute("tableValues", pair[1]);
+        xfer.appendChild(fn);
+      });
+      var cm = document.createElementNS(ns, "feColorMatrix");
+      cm.setAttribute("type", "saturate");
+      cm.setAttribute("values", f.sat);
+      flt.appendChild(xfer);
+      flt.appendChild(cm);
+      defs.appendChild(flt);
+    });
+    svg.appendChild(defs);
+    document.body.appendChild(svg);
+  }
+
+  function sbGradeAttr() {
+    ensureFilmGradeSvgDefs();
+    var id = (draft && draft.style && FILM_GRADE_FILTERS[draft.style]) ? draft.style : "sun-bleached-16mm";
+    return ' data-vm-grade="' + esc(id) + '"';
+  }
+
   function frameSrc(fr) {
     return fr ? (fr.url || fr.dataUrl || "") : "";
   }
@@ -5754,7 +5833,7 @@
       '<div class="vm-lightbox__backdrop" data-lb-close="1"></div>' +
       '<div class="vm-lightbox__dialog">' +
         '<button type="button" class="vm-lightbox__close" data-lb-close="1" aria-label="' + esc(t.preview.closePreview) + '">' + SVG_X + "</button>" +
-        '<div class="vm-lightbox__media">' +
+        '<div class="vm-lightbox__media"' + (showVideo ? "" : sbGradeAttr()) + '>' +
           (showVideo
             ? '<video src="' + esc(pvid.blobUrl) + '"' + (src ? ' poster="' + esc(src) + '"' : "") + ' autoplay muted loop playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false"></video>' +
               renderVideoWatermarkHtml(false)

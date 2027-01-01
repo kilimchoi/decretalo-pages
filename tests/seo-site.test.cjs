@@ -978,20 +978,23 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20270101v2/
+    /vision-movie\.css\?v=20270101v3/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20270101v2/
+    /vision-movie\.css\?v=20270101v3/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v2/
+    /vision-movie\.js\?v=20270101v3/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v2/
+    /vision-movie\.js\?v=20270101v3/
   );
+  assert.match(vmScript, /var FILM_GRADE_FILTERS = \{/);
+  assert.match(vmScript, /function ensureFilmGradeSvgDefs\(/);
+  assert.match(vmCss, /url\(#vm-grade-kodachrome-vintage\)/);
   assert.doesNotMatch(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
     /js\.stripe\.com\/v3\//

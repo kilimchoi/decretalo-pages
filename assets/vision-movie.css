@@ -7831,3 +7831,40 @@ body[data-vm-mode="studio"] .vm-sticky-cta {
     text-align: center;
   }
 }
+
+/* Deterministic client-side film-stock post-grade (curves derived from presets.mjs).
+ * Applied on top of raw photorealistic storyboard stills so stocks match real film
+ * color without AI drawing/bloom/halation artifacts or extra server RAM. */
+[data-vm-grade="sun-bleached-16mm"] img { filter: url(#vm-grade-sun-bleached-16mm); }
+[data-vm-grade="golden-haze-35mm"] img { filter: url(#vm-grade-golden-haze-35mm); }
+[data-vm-grade="soft-super-8"] img { filter: url(#vm-grade-soft-super-8); }
+[data-vm-grade="midnight-velvet"] img { filter: url(#vm-grade-midnight-velvet); }
+[data-vm-grade="editorial-daylight"] img { filter: url(#vm-grade-editorial-daylight); }
+[data-vm-grade="kodachrome-vintage"] img { filter: url(#vm-grade-kodachrome-vintage); }
+
+.vm-ticket-strip__thumb--co[data-vm-grade] {
+  position: relative;
+}
+
+[data-vm-grade]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 56%, rgba(12, 8, 6, var(--vm-grade-vig, 0.14)) 100%);
+  z-index: 1;
+}
+[data-vm-grade="sun-bleached-16mm"] { --vm-grade-vig: 0.14; }
+[data-vm-grade="golden-haze-35mm"] { --vm-grade-vig: 0.16; }
+[data-vm-grade="soft-super-8"] { --vm-grade-vig: 0.24; }
+[data-vm-grade="midnight-velvet"] { --vm-grade-vig: 0.22; }
+[data-vm-grade="editorial-daylight"] { --vm-grade-vig: 0.08; }
+[data-vm-grade="kodachrome-vintage"] { --vm-grade-vig: 0.16; }
+
+/* Keep lightbox buttons/overlays above the vignette ::after pseudo-element */
+.vm-lightbox__media > button,
+.vm-sb-card__frame > span,
+.vm-co-video > span {
+  z-index: 2;
+}
