@@ -1851,12 +1851,18 @@
 
   function openMediaIdb() {
     if (mediaIdbPromise) return mediaIdbPromise;
-    if (typeof window === "undefined" || !window.indexedDB) {
+    var idb = null;
+    try {
+      if (typeof window !== "undefined") idb = window.indexedDB;
+    } catch (_e) {
+      return Promise.resolve(null);
+    }
+    if (!idb) {
       return Promise.resolve(null);
     }
     mediaIdbPromise = new Promise(function (resolve) {
       try {
-        var req = window.indexedDB.open(MEDIA_IDB_NAME, 1);
+        var req = idb.open(MEDIA_IDB_NAME, 1);
         req.onupgradeneeded = function () {
           var db = req.result;
           if (!db.objectStoreNames.contains(MEDIA_IDB_STORE)) {

@@ -986,11 +986,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v5/
+    /vision-movie\.js\?v=20270101v6/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v5/
+    /vision-movie\.js\?v=20270101v6/
   );
   assert.match(vmScript, /var FILM_GRADE_FILTERS = \{/);
   assert.match(vmScript, /function ensureFilmGradeSvgDefs\(/);
@@ -1491,6 +1491,40 @@ test("vision-movie.js preserves checkout/preview step and restores local media o
   assert.match(vmScript, /function idbSaveBoard\(/);
   assert.match(vmScript, /vm-co-video__pill--ticket/);
   assert.match(vmCss, /\.vm-co-video__pill--ticket/);
+
+  // 5. Storage-blocked WebView: throwing localStorage/sessionStorage/indexedDB getters must not abort ?start=quiz routing
+  const secErr = () => { const e = new Error("Access denied"); e.name = "SecurityError"; throw e; };
+  const secRoot = { innerHTML: "", hidden: false, style: {}, classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, appendChild() {} };
+  const secWin = {
+    DECRETALO_VISION_API_BASE: "https://decretalo-api.onrender.com",
+    location: { search: "?start=quiz", hash: "", pathname: "/en/vision-movie/", href: "https://decretalo.app/en/vision-movie/?start=quiz" },
+    history: { replaceState() {} },
+    crypto: { randomUUID: () => "33333333-3333-4333-8333-333333333333" },
+    scrollTo() {}, setTimeout() { return 1; }, clearTimeout() {}, setInterval() { return 1; }, clearInterval() {},
+    requestAnimationFrame() { return 1; }, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {},
+    matchMedia: () => ({ matches: false }),
+  };
+  Object.defineProperty(secWin, "localStorage", { get: secErr });
+  Object.defineProperty(secWin, "sessionStorage", { get: secErr });
+  Object.defineProperty(secWin, "indexedDB", { get: secErr });
+  const secDoc = {
+    documentElement: { lang: "en" },
+    body: { dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, appendChild() {}, setAttribute() {} },
+    head: { appendChild() {} },
+    getElementById(id) { return id === "vm-app" ? secRoot : null; },
+    querySelector() { return null; }, querySelectorAll() { return []; },
+    addEventListener() {}, removeEventListener() {},
+    createElement() { return { id: "", className: "", style: {}, innerHTML: "", setAttribute() {}, addEventListener() {}, appendChild() {}, remove() {}, querySelector() { return null; }, querySelectorAll() { return []; } }; },
+  };
+  vm.runInNewContext(vmScript, {
+    window: secWin, document: secDoc, navigator: { userAgent: "Mozilla/5.0 FBAN/FBIOS" },
+    URLSearchParams, URL: { createObjectURL: () => "", revokeObjectURL() {} },
+    encodeURIComponent, decodeURIComponent, setTimeout: secWin.setTimeout, clearTimeout: secWin.clearTimeout,
+    setInterval: secWin.setInterval, clearInterval: secWin.clearInterval, Date, Math, JSON, Promise,
+    fetch: async () => ({ ok: false, status: 500, json: async () => ({}) }),
+  });
+  await new Promise((r) => setImmediate(r));
+  assert.match(secRoot.innerHTML, /0\/6 picked/, "expected ?start=quiz to still open builder when storage getters throw SecurityError");
 });
 
 test("site.js initializes PostHog only on production hosts and captures first-touch UTMs", () => {
