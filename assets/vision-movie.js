@@ -1622,6 +1622,8 @@
 
   var PREVIEW_SESSION_STORAGE_KEY = "vm_preview_session_key_v1";
   var PREVIEW_VIDEO_STORAGE_KEY = "vm_preview_video_v1";
+  var PREVIEW_STILLS_STORAGE_KEY = "vm_preview_stills_v1";
+  var PREVIEW_STILLS_TTL_MS = 2 * 60 * 60 * 1000;
   function loadOrCreatePreviewSessionKey() {
     try {
       var existing = window.sessionStorage.getItem(PREVIEW_SESSION_STORAGE_KEY);
@@ -1648,7 +1650,70 @@
       else window.sessionStorage.removeItem(PREVIEW_VIDEO_STORAGE_KEY);
     } catch (_) {}
   }
+  function loadSavedPreviewStills() {
+    try {
+      var raw = window.sessionStorage.getItem(PREVIEW_STILLS_STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || parsed.status !== "ok" || !Array.isArray(parsed.frames) || !parsed.frames.length) return null;
+      if (parsed.savedAt && Date.now() - parsed.savedAt > PREVIEW_STILLS_TTL_MS) {
+        window.sessionStorage.removeItem(PREVIEW_STILLS_STORAGE_KEY);
+        return null;
+      }
+      var safeFrames = parsed.frames.filter(function (f) {
+        if (!f || typeof f !== "object") return false;
+        var src = (typeof f.url === "string" && f.url) || (typeof f.dataUrl === "string" && f.dataUrl) || "";
+        return /^https:\/\//i.test(src);
+      });
+      if (!safeFrames.length) return null;
+      return {
+        status: "ok",
+        key: String(parsed.key || ""),
+        frames: safeFrames,
+        model: String(parsed.model || ""),
+        usedStyle: String(parsed.usedStyle || ""),
+        usedEnding: String(parsed.usedEnding || ""),
+        seq: 0,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+  function savePreviewStills(previewState) {
+    try {
+      if (!previewState || previewState.status !== "ok" || !Array.isArray(previewState.frames) || !previewState.frames.length) {
+        window.sessionStorage.removeItem(PREVIEW_STILLS_STORAGE_KEY);
+        return;
+      }
+      // Persist only lightweight HTTPS frame URLs (never multi-MB base64 data URLs).
+      var safeFrames = previewState.frames.map(function (f) {
+        if (!f || typeof f !== "object") return null;
+        var src = (typeof f.url === "string" && f.url) || (typeof f.dataUrl === "string" && f.dataUrl) || "";
+        if (!/^https:\/\//i.test(src)) return null;
+        var copy = {};
+        Object.keys(f).forEach(function (k) {
+          if (k === "dataUrl" && typeof f[k] === "string" && f[k].indexOf("data:") === 0) return;
+          copy[k] = f[k];
+        });
+        return copy;
+      }).filter(Boolean);
+      if (!safeFrames.length) {
+        window.sessionStorage.removeItem(PREVIEW_STILLS_STORAGE_KEY);
+        return;
+      }
+      window.sessionStorage.setItem(PREVIEW_STILLS_STORAGE_KEY, JSON.stringify({
+        status: "ok",
+        key: String(previewState.key || ""),
+        frames: safeFrames,
+        model: String(previewState.model || ""),
+        usedStyle: String(previewState.usedStyle || ""),
+        usedEnding: String(previewState.usedEnding || ""),
+        savedAt: Date.now(),
+      }));
+    } catch (_) {}
+  }
   var initialSavedVid = loadSavedPreviewVideo();
+  var initialSavedStills = loadSavedPreviewStills();
 
   /* Non-persistent local file previews (stay strictly on device until checkout) */
   var session = {
@@ -1658,7 +1723,7 @@
     selfies: [], // { name, file, url }
     selfieCheck: { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: 0 },
     previewSessionKey: loadOrCreatePreviewSessionKey(),
-    preview: { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: 0 },
+    preview: initialSavedStills || { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: 0 },
     previewVideo: {
       status: "idle",
       key: (initialSavedVid && initialSavedVid.key) || "",
@@ -2448,6 +2513,7 @@
     session.selfies = [];
     session.selfieCheck = { status: "idle", provider: "", model: "", photos: [], warnings: [], seq: (session.selfieCheck.seq || 0) + 1 };
     session.preview = { status: "idle", key: "", frames: [], model: "", seq: (session.preview.seq || 0) + 1 };
+    savePreviewStills(null);
     if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
     // Keep session.previewSessionKey and any generated previewVideo intact so Reset cannot bypass the 1-video-per-session cap.
     session.guestPhotos = {};
@@ -5921,6 +5987,7 @@
     if (session.sbReel && session.sbReel.tick) { clearInterval(session.sbReel.tick); session.sbReel.tick = null; }
     session.sbReel = { idx: 0, paused: false, tick: null };
     session.preview = { status: "idle", key: "", frames: [], model: "", usedStyle: "", usedEnding: "", seq: prevSeq + 1 };
+    savePreviewStills(null);
     if (session.previewVideoTick) { clearInterval(session.previewVideoTick); session.previewVideoTick = null; }
     if (session.previewVideo && session.previewVideo.blobUrl) revokeSoon(session.previewVideo.blobUrl);
     session.previewVideo = { status: "idle", key: "", taskId: "", blobUrl: "", seq: ((session.previewVideo && session.previewVideo.seq) || 0) + 1, startedAt: 0 };
@@ -6286,6 +6353,7 @@
     var hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
     if (!API_BASE || (!isDeferred && !session.selfies.length) || (!hasValidEmail && !session.previewSessionKey)) {
       session.preview = { status: "fallback", key: key, frames: [], model: "", usedStyle: "", usedEnding: "", seq: nextSeq };
+      savePreviewStills(null);
       if (draft.step === "preview" || draft.step === "film_preview") render();
       return;
     }
@@ -6295,6 +6363,7 @@
     if (session.sbReel && session.sbReel.tick) { clearInterval(session.sbReel.tick); session.sbReel.tick = null; }
     session.sbReel = { idx: 0, paused: false, tick: null };
     session.preview = { status: "loading", key: key, frames: [], model: "", usedStyle: reqStyle, usedEnding: reqEnding, seq: nextSeq, startedAt: startedAt };
+    savePreviewStills(null);
     if (chainVideo) {
       var vidSeq = ((session.previewVideo && session.previewVideo.seq) || 0) + 1;
       session.previewVideo = { status: "loading", key: "", taskId: "", style: reqStyle, blobUrl: "", seq: vidSeq, startedAt: startedAt };
@@ -6415,6 +6484,7 @@
           usedEnding: reqEnding,
           seq: nextSeq,
         };
+        savePreviewStills(session.preview);
         var previewPlan = getPlanObj();
         trackMetaPixel(
           "ViewContent",
@@ -6704,7 +6774,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lang: lang, sessionKey: session.previewSessionKey, images: images }),
-        }, 15000)
+        }, 25000)
           .then(function (res) {
             return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data, sentIndices: sentIndices }; });
           });
@@ -6764,10 +6834,10 @@
         };
         updateSelfieCheckUI();
       })
-      .catch(function () {
+      .catch(function (err) {
         if (session.selfieCheck.seq !== nextSeq) return;
         trackPostHog("vm_selfie_validated", {
-          status: "network_error",
+          status: (err && err.name === "AbortError") ? "timeout" : "network_error",
           duration_ms: Date.now() - validateStartedAt,
           warning_count: 0,
           lang: lang,

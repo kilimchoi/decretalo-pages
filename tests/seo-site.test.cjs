@@ -986,11 +986,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v3/
+    /vision-movie\.js\?v=20270101v4/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v3/
+    /vision-movie\.js\?v=20270101v4/
   );
   assert.match(vmScript, /var FILM_GRADE_FILTERS = \{/);
   assert.match(vmScript, /function ensureFilmGradeSvgDefs\(/);
@@ -1434,6 +1434,57 @@ test("vision-movie.js preserves checkout/preview step and restores local media o
   assert.match(vmScript, /storyboard:\s*true/);
   assert.match(vmCss, /\.vm-sb-grid/);
   assert.match(vmCss, /\.vm-sb-reel__stage/);
+
+  // 3b. Valid HTTPS storyboard stills in sessionStorage survive reload (EN->ES / refresh) on checkout; data: URLs & expired entries are ignored
+  const restoredStills = await runReloadScenario({
+    search: "?start=quiz",
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "checkout",
+        style: "kodachrome-vintage",
+        selectedScenes: ["travel_paris"],
+        sceneOrder: ["travel_paris"],
+        updatedAt: now - 5_000,
+      }),
+    },
+    sessionSeed: {
+      vm_preview_stills_v1: JSON.stringify({
+        status: "ok",
+        key: "en|build|kodachrome-vintage",
+        model: "gpt-image-2.6-flare",
+        usedStyle: "kodachrome-vintage",
+        usedEnding: "sea",
+        savedAt: now - 5_000,
+        frames: [
+          { slot: "S01", label: "Paris morning", url: "https://cdn.example.com/s01.png" },
+          { slot: "S02", label: "Should skip data", dataUrl: "data:image/png;base64,AAAA" },
+        ],
+      }),
+    },
+  });
+  assert.match(restoredStills.rootEl.innerHTML, /https:\/\/cdn\.example\.com\/s01\.png/, "expected HTTPS storyboard frame to restore on checkout reload");
+  assert.ok(!restoredStills.rootEl.innerHTML.includes("data:image/png;base64,AAAA"), "expected base64 data URLs to be excluded from persisted stills");
+
+  const expiredStills = await runReloadScenario({
+    search: "?start=quiz",
+    storageSeed: {
+      decretalo_vision_movie_draft_v1: JSON.stringify({
+        step: "checkout",
+        style: "kodachrome-vintage",
+        selectedScenes: ["travel_paris"],
+        sceneOrder: ["travel_paris"],
+        updatedAt: now - 5_000,
+      }),
+    },
+    sessionSeed: {
+      vm_preview_stills_v1: JSON.stringify({
+        status: "ok",
+        savedAt: now - (3 * 60 * 60 * 1000),
+        frames: [{ slot: "S01", label: "Old shot", url: "https://cdn.example.com/old.png" }],
+      }),
+    },
+  });
+  assert.ok(!expiredStills.rootEl.innerHTML.includes("https://cdn.example.com/old.png"), "expected expired storyboard stills (>2h) not to restore");
 
   // 4. Static checks for guest/board IDB persistence & CSS ticket pill modifier
   assert.match(vmScript, /function idbSaveGuestPhotos\(/);
