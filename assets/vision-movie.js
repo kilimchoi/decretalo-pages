@@ -5305,35 +5305,82 @@
     var selfieS3Keys = [];
     var guestS3Keys = [];
     var audioS3Key = null;
+    var MAX_SAFE_IMAGE_UPLOAD_BYTES = 14000000;
+
+    function dataUrlToJpegFile(dataUrl, origName) {
+      try {
+        if (!dataUrl || typeof atob !== "function" || typeof Uint8Array !== "function" || typeof Blob !== "function") {
+          return null;
+        }
+        var comma = dataUrl.indexOf(",");
+        if (comma === -1) return null;
+        var bin = atob(dataUrl.slice(comma + 1));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        var blob = new Blob([bytes], { type: "image/jpeg" });
+        var baseName = String(origName || "photo").replace(/\.[^.]+$/, "") || "photo";
+        return typeof File === "function" ? new File([blob], baseName + ".jpg", { type: "image/jpeg" }) : blob;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function prepareUploadSpec(spec) {
+      if (spec.role === "voice") {
+        if (spec.contentType === "video/mp4") spec.contentType = "audio/mp4";
+        else if (spec.contentType === "video/webm") spec.contentType = "audio/webm";
+        return Promise.resolve(spec);
+      }
+      if (!spec.file || !spec.file.size || spec.file.size <= MAX_SAFE_IMAGE_UPLOAD_BYTES) {
+        return Promise.resolve(spec);
+      }
+      return downscaleSelfieDataUrl(spec.file, 2048, 0.86)
+        .then(function (dataUrl) {
+          var compressed = dataUrlToJpegFile(dataUrl, spec.file.name);
+          if (compressed && compressed.size <= MAX_SAFE_IMAGE_UPLOAD_BYTES) return compressed;
+          return downscaleSelfieDataUrl(spec.file, 1600, 0.80).then(function (smallerUrl) {
+            return dataUrlToJpegFile(smallerUrl, spec.file.name) || compressed;
+          });
+        })
+        .then(function (nextFile) {
+          if (nextFile && nextFile.size > 0 && nextFile.size <= 15000000) {
+            return Object.assign({}, spec, { file: nextFile, contentType: "image/jpeg", ext: "jpg" });
+          }
+          return spec;
+        })
+        .catch(function () { return spec; });
+    }
 
     return Promise.all(
-      specs.map(function (spec) {
-        var qs =
-          "orderId=" + encodeURIComponent(orderId) +
-          "&role=" + encodeURIComponent(spec.role) +
-          "&ext=" + encodeURIComponent(spec.ext) +
-          "&contentType=" + encodeURIComponent(spec.contentType);
-        function doUpload(attempt) {
-          return fetchWithTimeout(API_BASE + "/api/vision-movie/uploads/direct?" + qs, {
-            method: "POST",
-            headers: { "Content-Type": spec.contentType },
-            body: spec.file,
-          }, 25000).catch(function (err) {
-            if (attempt < 1) return doUpload(attempt + 1);
-            throw err;
-          });
-        }
-        return doUpload(0).then(function (upRes) {
-          return upRes.json().catch(function () { return {}; }).then(function (data) {
-            if (!upRes.ok || !data || !data.key) {
-              throw new Error((data && data.error) || ("Failed uploading " + spec.role + " (" + upRes.status + ")."));
-            }
-            if (spec.role === "board") boardS3Key = data.key;
-            else if (spec.selfieIdx != null) selfieS3Keys[spec.selfieIdx] = data.key;
-            else if (spec.guestIdx != null && spec.guestMeta) {
-              guestS3Keys[spec.guestIdx] = { role: spec.guestMeta.role, name: spec.guestMeta.name, key: data.key };
-            }
-            else if (spec.role === "voice") audioS3Key = data.key;
+      specs.map(function (rawSpec) {
+        return prepareUploadSpec(rawSpec).then(function (spec) {
+          var qs =
+            "orderId=" + encodeURIComponent(orderId) +
+            "&role=" + encodeURIComponent(spec.role) +
+            "&ext=" + encodeURIComponent(spec.ext) +
+            "&contentType=" + encodeURIComponent(spec.contentType);
+          function doUpload(attempt) {
+            return fetchWithTimeout(API_BASE + "/api/vision-movie/uploads/direct?" + qs, {
+              method: "POST",
+              headers: { "Content-Type": spec.contentType },
+              body: spec.file,
+            }, 25000).catch(function (err) {
+              if (attempt < 1) return doUpload(attempt + 1);
+              throw err;
+            });
+          }
+          return doUpload(0).then(function (upRes) {
+            return upRes.json().catch(function () { return {}; }).then(function (data) {
+              if (!upRes.ok || !data || !data.key) {
+                throw new Error((data && data.error) || ("Failed uploading " + spec.role + " (" + upRes.status + ")."));
+              }
+              if (spec.role === "board") boardS3Key = data.key;
+              else if (spec.selfieIdx != null) selfieS3Keys[spec.selfieIdx] = data.key;
+              else if (spec.guestIdx != null && spec.guestMeta) {
+                guestS3Keys[spec.guestIdx] = { role: spec.guestMeta.role, name: spec.guestMeta.name, key: data.key };
+              }
+              else if (spec.role === "voice") audioS3Key = data.key;
+            });
           });
         });
       })
@@ -5405,11 +5452,8 @@
     var heroMomentLabel = getHeroMomentLabel();
 
     uploadOrderAssets(orderId).then(function (uploaded) {
-      showCheckoutStatus(lang === "es" ? "Creando sesión segura de Stripe…" : "Creating secure Stripe session…");
-      return fetchWithTimeout(API_BASE + "/api/vision-movie/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      function requestCheckoutSession(modeOverride) {
+        var payloadObj = {
           orderId: orderId,
           lang: lang,
           currency: "usd",
@@ -5462,11 +5506,23 @@
               : undefined,
             metaAttribution: getMetaAttribution(),
           },
-        }),
+        };
+        if (modeOverride === "hosted") payloadObj.checkoutMode = "hosted";
+        return fetchWithTimeout(API_BASE + "/api/vision-movie/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadObj),
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+        });
+      }
+      showCheckoutStatus(lang === "es" ? "Creando sesión segura de Stripe…" : "Creating secure Stripe session…");
+      return requestCheckoutSession("").then(function (result) {
+        return { result: result, requestCheckoutSession: requestCheckoutSession };
       });
-    }).then(function (res) {
-      return res.json().then(function (data) { return { ok: res.ok, data: data }; });
-    }).then(function (result) {
+    }).then(function (bundle) {
+      var result = bundle.result;
+      var requestCheckoutSession = bundle.requestCheckoutSession;
       if (!result.ok || (!result.data.clientSecret && !result.data.checkoutUrl)) {
         showCheckoutStatus((result.data && result.data.error) || t.checkout.localNotice);
         return;
@@ -5518,6 +5574,22 @@
             if (curDock) curDock.classList.remove("is-hidden");
             if (curPage) curPage.classList.remove("has-stripe-open");
           };
+          var fallbackToHostedCheckout = function () {
+            if (result.data.checkoutUrl) {
+              window.location.href = result.data.checkoutUrl;
+              return;
+            }
+            showCheckoutStatus(lang === "es" ? "Abriendo pago seguro…" : "Opening secure checkout…");
+            requestCheckoutSession("hosted").then(function (hostedRes) {
+              if (hostedRes.ok && hostedRes.data && hostedRes.data.checkoutUrl) {
+                window.location.href = hostedRes.data.checkoutUrl;
+              } else {
+                showCheckoutStatus((hostedRes.data && hostedRes.data.error) || t.checkout.localNotice);
+              }
+            }).catch(function () {
+              showCheckoutStatus(t.checkout.localNotice);
+            });
+          };
           try {
             slot.innerHTML = '<div class="vm-stripe-mount" id="vm-embedded-checkout"></div>';
             var stripe = (stripeCtor || window.Stripe)(result.data.publishableKey);
@@ -5540,12 +5612,12 @@
               if (mountSeq !== session.stripeMountSeq) return;
               destroyEmbeddedCheckout();
               restoreCheckoutDock();
-              showCheckoutStatus(t.checkout.localNotice);
+              fallbackToHostedCheckout();
             });
           } catch (_stripeErr) {
             destroyEmbeddedCheckout();
             restoreCheckoutDock();
-            showCheckoutStatus(t.checkout.localNotice);
+            fallbackToHostedCheckout();
           }
         } else if (result.data.checkoutUrl) {
           window.location.href = result.data.checkoutUrl;
