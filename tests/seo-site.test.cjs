@@ -978,20 +978,32 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   assert.match(vmCss, /aspect-ratio:\s*3\s*\/\s*4/);
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261229v26/
+    /vision-movie\.css\?v=20270101v2/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.css\?v=20261229v26/
+    /vision-movie\.css\?v=20270101v2/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261229v49/
+    /vision-movie\.js\?v=20270101v2/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20261229v49/
+    /vision-movie\.js\?v=20270101v2/
   );
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
+    /js\.stripe\.com\/v3\//
+  );
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
+    /js\.stripe\.com\/v3\//
+  );
+  assert.match(vmScript, /function ensureStripeJs\(/);
+  assert.match(vmScript, /ensureStripeJs\(stripeTimeoutMs\)/);
+  assert.match(vmScript, /result\.data\.checkoutUrl \? 4000 : 12000/);
+  assert.match(vmScript, /rootMargin: "150px 0px"/);
   assert.match(vmScript, /data-action="trigger-selfie-upload"/);
   assert.match(vmScript, /action === "trigger-selfie-upload"/);
   assert.match(vmScript, /function savePreviewVoiceToS3\(/);
@@ -1362,7 +1374,7 @@ test("vision-movie.js preserves checkout/preview step and restores local media o
     },
   });
   assert.match(chk5.rootEl.innerHTML, /Secure checkout · \$49\.99/, "must stay on checkout after ?start=quiz reload");
-  assert.match(chk5.rootEl.innerHTML, /Animating 4s…/, "must show live preview loading pill on compact ticket while re-polling");
+  assert.match(chk5.rootEl.innerHTML, /Developing…/, "must show live storyboard developing pill on compact ticket while loading");
   assert.doesNotMatch(chk5.rootEl.innerHTML, /Re-upload your guest photo|Add 1 solo selfie|Re-upload your board/, "must restore selfie, guest photo, and board from IndexedDB without missing-file alerts");
   assert.doesNotMatch(chk5.rootEl.innerHTML, /data-action="start-checkout" disabled/, "checkout button must be enabled once local media hydrates");
   assert.ok(chk5.fetchCalls.some((u) => u.includes("/api/vision-movie/preview/video/task_1234567890_abc")), "must resume polling saved preview taskId on reload");
@@ -1394,7 +1406,7 @@ test("vision-movie.js preserves checkout/preview step and restores local media o
   assert.match(stale.rootEl.innerHTML, /1\/6 picked/, "stale >24h draft should route back to builder on fresh ad click");
   assert.equal(stale.phCalls[0][1].prev_step, "direct_ad");
 
-  // 3. Reloading on film_preview with ?start=quiz resumes film_preview and polls saved taskId
+  // 3. Reloading on film_preview with ?start=quiz stays on film_preview in storyboard mode (no /preview/video/ call)
   const prevReload = await runReloadScenario({
     search: "?start=quiz&utm_source=meta",
     storageSeed: {
@@ -1413,9 +1425,12 @@ test("vision-movie.js preserves checkout/preview step and restores local media o
       }),
     },
   });
-  assert.ok(prevReload.fetchCalls.some((u) => u.includes("/api/vision-movie/preview/video/task_film_preview_99999")));
+  assert.ok(!prevReload.fetchCalls.some((u) => u.includes("/api/vision-movie/preview/video/")), "storyboard mode must not hit /preview/video/ on film_preview reload");
   assert.equal(prevReload.phCalls[0][1].step, "film_preview");
   assert.equal(prevReload.phCalls[0][1].prev_step, "direct_ad_resume");
+  assert.match(vmScript, /storyboard:\s*true/);
+  assert.match(vmCss, /\.vm-sb-grid/);
+  assert.match(vmCss, /\.vm-sb-reel__stage/);
 
   // 4. Static checks for guest/board IDB persistence & CSS ticket pill modifier
   assert.match(vmScript, /function idbSaveGuestPhotos\(/);
