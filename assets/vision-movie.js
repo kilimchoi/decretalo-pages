@@ -1254,7 +1254,7 @@
           en: item[1],
           es: item[2],
           bg: SCENE_PALETTES[effCat],
-          img: "../../assets/scenes/" + id + ".jpg",
+          img: "../../assets/scenes/" + id + ".webp",
         });
       });
     });
@@ -1473,45 +1473,45 @@
   }
 
   var Q2_IMAGES = {
-    Adventure: "../../assets/scenes/travel_amalfi.jpg",
-    Love: "../../assets/scenes/love_arms.jpg",
-    Career: "../../assets/scenes/success_bigcity.jpg",
-    Home: "../../assets/scenes/home_balcony.jpg",
-    Wellness: "../../assets/scenes/wellness_matcha.jpg",
-    Freedom: "../../assets/scenes/travel_roadtrip.jpg",
+    Adventure: "../../assets/scenes/travel_amalfi.webp",
+    Love: "../../assets/scenes/love_arms.webp",
+    Career: "../../assets/scenes/success_bigcity.webp",
+    Home: "../../assets/scenes/home_balcony.webp",
+    Wellness: "../../assets/scenes/wellness_matcha.webp",
+    Freedom: "../../assets/scenes/travel_roadtrip.webp",
   };
 
   var Q4_IMAGES = {
-    home: "../../assets/scenes/home_keys.jpg",
-    trip: "../../assets/scenes/travel_cappadocia.jpg",
-    love: "../../assets/scenes/love_date.jpg",
-    job: "../../assets/scenes/success_bigcity.jpg",
-    savings: "../../assets/scenes/success_savings.jpg",
-    health: "../../assets/scenes/wellness_run.jpg",
+    home: "../../assets/scenes/home_keys.webp",
+    trip: "../../assets/scenes/travel_cappadocia.webp",
+    love: "../../assets/scenes/love_date.webp",
+    job: "../../assets/scenes/success_bigcity.webp",
+    savings: "../../assets/scenes/success_savings.webp",
+    health: "../../assets/scenes/wellness_run.webp",
   };
 
   var Q5_IMAGES = {
-    Paris: "../../assets/scenes/travel_paris.jpg",
-    Bali: "../../assets/scenes/travel_bali.jpg",
-    "New York": "../../assets/scenes/travel_nyc.jpg",
-    "Italian coast": "../../assets/scenes/travel_como.jpg",
-    "The Alps": "../../assets/scenes/travel_alps.jpg",
-    "Right here": "../../assets/scenes/home_fireside.jpg",
-    "Somewhere new": "../../assets/scenes/travel_desert.jpg",
+    Paris: "../../assets/scenes/travel_paris.webp",
+    Bali: "../../assets/scenes/travel_bali.webp",
+    "New York": "../../assets/scenes/travel_nyc.webp",
+    "Italian coast": "../../assets/scenes/travel_como.webp",
+    "The Alps": "../../assets/scenes/travel_alps.webp",
+    "Right here": "../../assets/scenes/home_fireside.webp",
+    "Somewhere new": "../../assets/scenes/travel_desert.webp",
   };
 
   var Q7_IMAGES = {
-    dream: "../../assets/scenes/joy_aurora.jpg",
-    timing: "../../assets/scenes/joy_golden.jpg",
-    space: "../../assets/scenes/home_archway.jpg",
-    choose: "../../assets/scenes/love_peaceful.jpg",
+    dream: "../../assets/scenes/joy_aurora.webp",
+    timing: "../../assets/scenes/joy_golden.webp",
+    space: "../../assets/scenes/home_archway.webp",
+    choose: "../../assets/scenes/love_peaceful.webp",
   };
 
   var ENDING_IMAGES = {
-    sea: "../../assets/scenes/joy_sunset.jpg",
-    rooftop: "../../assets/scenes/success_win.jpg",
-    smile: "../../assets/scenes/ending_smile.jpg",
-    home: "../../assets/scenes/home_linen.jpg",
+    sea: "../../assets/scenes/joy_sunset.webp",
+    rooftop: "../../assets/scenes/success_win.webp",
+    smile: "../../assets/scenes/ending_smile.webp",
+    home: "../../assets/scenes/home_linen.webp",
   };
 
   var ES_BECOMING_PHRASES = {
@@ -3249,9 +3249,9 @@
           '<label class="vm-route-card" data-board-upload-label>' +
             '<input type="file" id="vm-board-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif">' +
             '<div class="vm-route-card__polaroids" aria-hidden="true">' +
-              '<div class="vm-polaroid vm-polaroid--1"><img src="../../assets/scenes/travel_amalfi.jpg" alt="" loading="eager"></div>' +
-              '<div class="vm-polaroid vm-polaroid--2"><img src="../../assets/scenes/love_coffee.jpg" alt="" loading="eager"></div>' +
-              '<div class="vm-polaroid vm-polaroid--3"><img src="../../assets/scenes/home_balcony.jpg" alt="" loading="eager"></div>' +
+              '<div class="vm-polaroid vm-polaroid--1"><img src="../../assets/scenes/travel_amalfi.webp" alt="" loading="eager"></div>' +
+              '<div class="vm-polaroid vm-polaroid--2"><img src="../../assets/scenes/love_coffee.webp" alt="" loading="eager"></div>' +
+              '<div class="vm-polaroid vm-polaroid--3"><img src="../../assets/scenes/home_balcony.webp" alt="" loading="eager"></div>' +
             "</div>" +
             '<div class="vm-route-card__body">' +
               '<span class="vm-route-card__icon" aria-hidden="true">' + SVG_UPLOAD + "</span>" +
@@ -3262,9 +3262,9 @@
           '<div class="vm-or-divider" aria-hidden="true"><span>' + esc(t.q9.orLabel) + "</span></div>" +
           '<button type="button" class="vm-route-card" data-action="route-build">' +
             '<div class="vm-route-card__banner" aria-hidden="true">' +
-              '<img src="../../assets/scenes/wellness_matcha.jpg" alt="" loading="eager">' +
-              '<img src="../../assets/scenes/success_bizclass.jpg" alt="" loading="eager">' +
-              '<img src="../../assets/scenes/joy_flowers.jpg" alt="" loading="eager">' +
+              '<img src="../../assets/scenes/wellness_matcha.webp" alt="" loading="eager">' +
+              '<img src="../../assets/scenes/success_bizclass.webp" alt="" loading="eager">' +
+              '<img src="../../assets/scenes/joy_flowers.webp" alt="" loading="eager">' +
             "</div>" +
             '<div class="vm-route-card__body">' +
               '<span class="vm-route-card__icon" aria-hidden="true">' + SVG_GRID + "</span>" +
@@ -3770,15 +3770,15 @@
             : '<div id="vm-selfie-check-slot"></div>') +
           '<div class="vm-guide-grid">' +
             '<button type="button" class="vm-guide-card vm-guide-card--action" data-action="trigger-selfie-upload" aria-label="' + esc(t.people.dropBtn) + ' — ' + esc(t.people.guideYesCap) + '">' +
-              '<div class="vm-guide-card__img-wrap"><img src="../../assets/scenes/guide_yes.jpg" alt="' + esc(t.people.guideYesCap) + '"><span class="vm-guide-pill vm-guide-pill--yes">' + esc(t.people.guideYesPill) + "</span></div>" +
+              '<div class="vm-guide-card__img-wrap"><img src="../../assets/scenes/guide_yes.webp" alt="' + esc(t.people.guideYesCap) + '"><span class="vm-guide-pill vm-guide-pill--yes">' + esc(t.people.guideYesPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideYesCap) + "</p>" +
             "</button>" +
             '<div class="vm-guide-card vm-guide-card--muted" aria-hidden="true">' +
-              '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--glare"><img src="../../assets/scenes/guide_sunglasses.jpg" alt="' + esc(t.people.guideAvoidCap) + '"><span class="vm-guide-pill vm-guide-pill--no">' + esc(t.people.guideAvoidPill) + "</span></div>" +
+              '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--glare"><img src="../../assets/scenes/guide_sunglasses.webp" alt="' + esc(t.people.guideAvoidCap) + '"><span class="vm-guide-pill vm-guide-pill--no">' + esc(t.people.guideAvoidPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideAvoidCap) + "</p>" +
             "</div>" +
             '<div class="vm-guide-card vm-guide-card--muted" aria-hidden="true">' +
-              '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--group"><img src="../../assets/scenes/guide_group.jpg" alt="' + esc(t.people.guideGroupCap) + '"><span class="vm-guide-pill vm-guide-pill--warn">' + esc(t.people.guideGroupPill) + "</span></div>" +
+              '<div class="vm-guide-card__img-wrap vm-guide-card__img-wrap--group"><img src="../../assets/scenes/guide_group.webp" alt="' + esc(t.people.guideGroupCap) + '"><span class="vm-guide-pill vm-guide-pill--warn">' + esc(t.people.guideGroupPill) + "</span></div>" +
               '<p class="vm-guide-card__cap">' + esc(t.people.guideGroupCap) + "</p>" +
             "</div>" +
           "</div>"
