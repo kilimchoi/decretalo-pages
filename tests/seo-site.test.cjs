@@ -986,11 +986,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v6/
+    /vision-movie\.js\?v=20270101v7/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v6/
+    /vision-movie\.js\?v=20270101v7/
   );
   assert.match(vmScript, /var FILM_GRADE_FILTERS = \{/);
   assert.match(vmScript, /function ensureFilmGradeSvgDefs\(/);
@@ -1624,5 +1624,22 @@ test("llms.txt covers every canonical URL in sitemap.xml with zero stale links",
     staleInLlms,
     [],
     `llms.txt contains URLs not in sitemap.xml:\n  ${staleInLlms.join("\n  ")}`
+  );
+});
+
+test("vision-movie.js hard-blocks advancing on people and upload_photos when selfie validation reports any error including sunglasses", () => {
+  const vmScript = fs.readFileSync(path.join(ROOT, "assets", "vision-movie.js"), "utf8");
+  assert.match(vmScript, /function hasSelfieCheckErrors\(\)/);
+  assert.match(vmScript, /checkWarnTitle:\s*"Fix flagged photo\(s\) to continue"/);
+  assert.match(vmScript, /checkWarnTitle:\s*"Corrige las fotos marcadas para continuar"/);
+  assert.doesNotMatch(vmScript, /you can still continue|or continue anyway|puedes continuar|continúa así/i);
+  assert.match(vmScript, /reason:\s*"selfie_validation_error"/);
+  assert.match(vmScript, /data-action="submit-people"[\s\S]{0,120}selfieChecking \|\| selfieHasErrors \? " disabled"/);
+  assert.match(vmScript, /data-action="submit-deferred-photos"[\s\S]{0,120}upChecking \|\| upHasErrors \? " disabled"/);
+  assert.match(vmScript, /if \(added > 0\) runSelfieValidation\(\);/);
+  assert.match(vmScript, /revokeSoon\(oldSelfieUrl\);\s*\n\s*runSelfieValidation\(\);/);
+  assert.match(
+    vmScript,
+    /function submitDeferredPhotos\(\) \{[\s\S]{0,500}if \(hasSelfieCheckErrors\(\)\)/
   );
 });
