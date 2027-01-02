@@ -986,11 +986,11 @@ test("vision-movie.js fires Meta Pixel Purchase once per order with eventID dedu
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "en", "vision-movie", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v7/
+    /vision-movie\.js\?v=20270101v8/
   );
   assert.match(
     fs.readFileSync(path.join(ROOT, "es", "pelicula-de-vision", "index.html"), "utf8"),
-    /vision-movie\.js\?v=20270101v7/
+    /vision-movie\.js\?v=20270101v8/
   );
   assert.match(vmScript, /var FILM_GRADE_FILTERS = \{/);
   assert.match(vmScript, /function ensureFilmGradeSvgDefs\(/);
@@ -1642,4 +1642,6 @@ test("vision-movie.js hard-blocks advancing on people and upload_photos when sel
     vmScript,
     /function submitDeferredPhotos\(\) \{[\s\S]{0,500}if \(hasSelfieCheckErrors\(\)\)/
   );
+  assert.match(vmScript, /id="vm-skip-selfie-slot"/);
+  assert.match(vmScript, /getElementById\("vm-skip-selfie-slot"\)/);
 });

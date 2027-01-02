@@ -3834,11 +3834,13 @@
             '<span class="vm-upload-zone__sub">' + esc(t.people.dropSub) + "</span>" +
             '<span class="vm-upload-zone__btn">' + SVG_CAMERA + "<span>" + esc(t.people.dropBtn) + "</span></span>" +
           "</label>" +
-          (session.selfies.length && !(session.selfieCheck && session.selfieCheck.warnings && session.selfieCheck.warnings.length)
+          '<div id="vm-skip-selfie-slot">' +
+          (session.selfies.length && !hasSelfieCheckErrors()
             ? ""
             : '<div class="vm-skip-selfie-wrap">' +
                 '<button type="button" class="vm-btn-link" data-action="skip-selfie">' + esc(t.people.skipSelfie) + " →</button>" +
               "</div>") +
+          "</div>" +
           (session.selfies.length
             ? '<div class="vm-thumbs" id="vm-selfie-thumbs">' + session.selfies.map(function (sf, si) {
                 var badgeHtml = renderSelfieThumbBadge(si);
@@ -6711,6 +6713,16 @@
       if (hintEl) {
         hintEl.textContent = pHint;
         hintEl.hidden = !pHint;
+      }
+      if (!isUp && !isDef) {
+        var skipSlot = document.getElementById("vm-skip-selfie-slot");
+        if (skipSlot) {
+          skipSlot.innerHTML = (hasS && !hasErrors)
+            ? ""
+            : '<div class="vm-skip-selfie-wrap">' +
+                '<button type="button" class="vm-btn-link" data-action="skip-selfie">' + esc(t.people.skipSelfie) + " →</button>" +
+              "</div>";
+        }
       }
       var btnSelector = isUp ? '[data-action="submit-deferred-photos"]' : '[data-action="submit-people"]';
       var subBtn = document.querySelector && document.querySelector(btnSelector);
